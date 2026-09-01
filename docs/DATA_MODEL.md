@@ -1,0 +1,156 @@
+# Data Model
+
+## Modeling principles
+
+- PostgreSQL is the source of truth; TypeScript types are generated or derived from schemas, not independently invented.
+- Canonical places are separate from external source records and community submissions.
+- Coordinates use PostGIS types and spatial indexes, not unrelated latitude/longitude columns.
+- Traits are normalized, bounded, explainable values; tags are descriptive labels, not ranking vectors.
+- Community content has explicit author, moderation, provenance, and lifecycle state.
+- User interaction names and payloads are versioned from the first release.
+- Migrations are forward-only, reviewed SQL stored under `supabase/migrations/`.
+
+Use UUID primary keys, `timestamptz` for instants, UTC storage, explicit local time zones for schedules, `created_at`/`updated_at`, and constrained status values. Prefer soft archival/status transitions for moderated content; do not add generic soft-delete columns to every table.
+
+## Domain relationships
+
+```text
+auth.users ── profiles ── user_preferences ── trait_definitions
+     │              └──── user_place_interactions ──── places
+     │                                                    ├─ place_traits
+     ├─ reviews ── review_traits                          ├─ place_tags
+     ├─ collections ── collection_places                 ├─ place_sources
+     ├─ routes ── route_points                           ├─ place_photos
+     └─ submissions ── submission_votes                  ├─ events
+                              └──────── reports ──────────┘
+```
+
+## Core entities
+
+### Identity and taste
+
+| Table | Essential fields and rules |
+| --- | --- |
+| `profiles` | `id` references `auth.users`; display name, avatar path, home locale, onboarding state, contributor status. Public profile fields must be separable from private settings. |
+| `trait_definitions` | Stable key such as `quiet` or `local_authenticity`, label, description, polarity, active/version fields. Product-managed. |
+| `user_preferences` | `(user_id, trait_id)` unique; `value numeric` constrained to `[-1,1]`, confidence `[0,1]`, source (`onboarding`, `behavior`, `manual`), updated timestamp. Keep explicit preferences distinguishable from inferred values. |
+
+### Places and provenance
+
+| Table | Essential fields and rules |
+| --- | --- |
+| `places` | UUID, slug, canonical name, editorial summary, `location geography(Point,4326)`, category, neighborhood, price band, time zone, status, provenance class (`curated`, `community`, `sourced`, `hybrid`), moderation state. GiST index on `location`; partial indexes for published/current rows. |
+| `place_traits` | `(place_id, trait_id)` unique; value `[0,1]`, confidence `[0,1]`, origin and model/rule version. Curated overrides remain traceable. |
+| `place_tags` | Controlled or editorial tag plus origin; for display/search, not a substitute for traits. |
+| `place_sources` | Provider, source record ID, source URL, license/attribution, source release, raw confidence, imported/observed time, operating state, normalized payload hash. Unique by provider and source ID. |
+| `place_source_links` | Optional many-to-one link/history between source records and a canonical place, including match method, confidence, and reviewer. Supports merges/splits without replacing canonical IDs. |
+| `place_photos` | Storage path or licensed remote URL, rights owner/source/license, alt text, dimensions, focal point, sort order, moderation state. |
+| `opening_periods` | Place, day or effective date range, local open/close time, exceptional closure marker, source and observed time. Treat “open now” as derived, never a stale boolean. |
+
+`operating_status` means active/temporarily closed/permanently closed; it is distinct from current opening hours. Coordinates are supplied to PostGIS in longitude/latitude order and SRID 4326.
+
+### Time, routes, and collections
+
+| Table | Essential fields and rules |
+| --- | --- |
+| `events` | Host/place, title, summary, `starts_at`, `ends_at`, venue location override, timezone, price, booking URL, source, source event ID, moderation/status. Index time range and spatial point. |
+| `collections` | Owner, title, slug, description, cover treatment, visibility, collaboration mode (deferred), status. |
+| `collection_places` | Collection/place unique pair, position, contributor, note, added time. Stable ordered positions; avoid storing a place ID array. |
+| `routes` | Owner/curator, title, summary, mode, expected duration/distance, optional `path geometry(LineString,4326)`, visibility/status. Path is editorial in V1, not an optimized navigation result. |
+| `route_points` | Route, ordered position, optional place, `location geography(Point,4326)`, stop note, dwell minutes. |
+
+### Reviews, behavior, and moderation
+
+| Table | Essential fields and rules |
+| --- | --- |
+| `reviews` | Author/place, overall value, body, visit context/date (coarse), moderation state, timestamps. One active review per user/place for V1. |
+| `review_traits` | Review plus structured dimension key/value and optional applicability context. Validate allowed dimensions by place category. |
+| `user_place_interactions` | Append-only ID, user, place, canonical event name, occurred time, session ID, lens, coarse context, rank/version, privacy-safe metadata JSON. Deduplicate with an optional idempotency key. |
+| `submissions` | Author, submission type, proposed canonical fields/geometry, target place when correcting, evidence, workflow state, assigned moderator, resolution. Do not write community proposals directly into published places. |
+| `submission_votes` | Submission/user unique pair, vote type, reason, timestamp. A vote is evidence, not automatic publication authority. |
+| `reports` | Reporter, target type/ID, reason, details, state, resolution metadata. Restrict reporter/moderator visibility. |
+
+Canonical interaction names begin with:
+
+```text
+discovery_impression, discovery_opened, discovery_saved,
+discovery_unsaved, discovery_liked, discovery_disliked,
+discovery_dismissed, discovery_visited, review_submitted,
+discovery_shared, route_started, route_completed
+```
+
+Names describe completed domain events, not UI controls such as `button_clicked`.
+
+## Spatial access patterns
+
+Expose narrowly scoped database functions rather than arbitrary client queries:
+
+- `discoveries_in_view(bounds, lens, context, limit)` for viewport candidates;
+- `discoveries_near(point, radius_m, context, limit)` using `ST_DWithin`;
+- nearest-neighbor ordering using the indexed geography distance operator;
+- route candidates intersecting a viewport or corridor;
+- events filtered by a `tstzrange` overlap and spatial radius.
+
+Every common spatial query needs `EXPLAIN (ANALYZE, BUFFERS)` evidence before launch. Add bounding, status, and maximum-limit guards to RPCs. Return a compact map DTO rather than full place/review records.
+
+## Recommendation-facing views
+
+Create versioned, read-focused views/functions that yield one candidate row with:
+
+- place identity and compact display fields;
+- point geometry serialized for the client;
+- current operational/event context;
+- normalized trait vector and confidence;
+- quality/community aggregates with sample counts;
+- user interaction summaries;
+- provenance/moderation flags.
+
+Do not persist one timeless `match_score` on `places`. Scores depend on user, lens, time, location, and ranking version. Log the displayed score/version with the impression for reproducibility.
+
+## RLS and authorization matrix
+
+| Data | Anonymous | Authenticated owner/user | Moderator/service |
+| --- | --- | --- | --- |
+| Published places/events/curated routes | Read | Read | Manage through trusted workflow |
+| Profiles | Public projection only | Read/update own private fields | Restricted support access |
+| Preferences/interactions/saves | None | Own rows only | Aggregated or audited access only |
+| Collections | Read public | CRUD own; follow visible | Moderate reported content |
+| Submissions/reviews | Read published projection | Create/read own; limited edit while pending | Review and resolve |
+| Source/import tables | No client access | No client access | Service/admin only |
+| Reports | None | Create/read own status | Review and resolve |
+
+Enable RLS on every exposed relation and pair policies with explicit grants. Security-definer functions require a fixed empty `search_path`, schema-qualified objects, least-privilege execution grants, and tests for anonymous, owner, other-user, and moderator roles.
+
+## Seed and import strategy
+
+The first dataset is a reviewed, version-controlled Vilnius seed file, not a production scrape. Keep stable seed IDs and validation for required editorial, spatial, trait, rights, and provenance fields.
+
+Overture Places is a candidate source, not a canonical truth set: its own documentation notes duplicates, junk, and incomplete properties. Import a geographic/category subset to a staging schema, preserve GERS/source identifiers and release version, filter confidence, then curate matches into canonical places. The Overture category schema is changing; adapters must map provider taxonomy to internal stable categories rather than leaking it into product logic.
+
+Use OSM-derived data for appropriate geography/trails with attribution and an explicit license review. Do not build production traffic on public OSM tile or Nominatim endpoints; use Mapbox or a contracted/self-hosted service. Never erase source attribution during merges.
+
+## Stage 5 implementation evidence
+
+The local Supabase implementation now realizes this model across intentionally exposed `public`, server-only `private`, audit-only `ingest`, and `extensions` schemas. The reviewed migrations create all named foundation tables plus a separate `profile_settings` relation so public profile fields do not expose locale/onboarding state. Canonical places, private provider records, audited candidates, and community proposals have independent identities and lifecycle constraints.
+
+Twenty-six audited Vilnius records seed as approved published canonical places; eight `needs_review` and two `unverified` records remain non-exposed import candidates. PostGIS geography, GiST indexes, bounded `discoveries_near` / `discoveries_in_view` functions, generated TypeScript types, explicit grants/RLS, pgTAP role tests, reset/idempotence, and fixture/database parity are evidenced in `SUPABASE_FOUNDATION.md`.
+
+The implementation does not resolve the deferred opening-hour exception library or category-specific review dimension catalogue. Their tables enforce safe structural bounds without claiming final semantics.
+
+## Deferred decisions
+
+- Opening-hours representation library and exception semantics.
+- Multilingual editorial content model for Lithuanian/English.
+- Review dimension catalogue per category.
+- Canonical merge/split moderator interface.
+- Storage of raw imported payloads versus object-storage snapshots.
+- Retention window and consent model for precise interaction context.
+
+Resolve these before their implementation milestone, not during the initial visual prototype.
+
+## Sources
+
+- [Supabase PostGIS guide](https://supabase.com/docs/guides/database/extensions/postgis)
+- [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Overture Places guide](https://docs.overturemaps.org/guides/places/) and [place schema](https://docs.overturemaps.org/schema/reference/places/place/)
+- [Overture attribution and licensing](https://docs.overturemaps.org/attribution/)

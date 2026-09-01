@@ -1,0 +1,342 @@
+# Decision Log
+
+This is a lightweight architecture and product decision record. Use stable IDs. Never rewrite the historical rationale silently: mark a decision superseded and add the replacement. Proposed decisions may be tested before adoption.
+
+## Template
+
+```text
+## D-XXX — Title
+Date: YYYY-MM-DD
+Status: proposed | accepted | superseded by D-XXX
+Decision: ...
+Why: ...
+Consequences: ...
+Review trigger: ...
+```
+
+## D-001 — Vilnius-first curated vertical slice
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** Begin with 30–100 curated/seed Vilnius discoveries and prove discovery quality before broad imports or geographic coverage.
+
+**Why:** Editorial quality, trait calibration, and ranking usefulness are the highest-risk product assumptions. Millions of records would obscure them.
+
+**Consequences:** Seed provenance and quality are first-class work. Import infrastructure and multi-city architecture remain extensible but unimplemented.
+
+**Review trigger:** A validated Vilnius slice needs a second geography or content volume beyond manual curation.
+
+## D-002 — Modular monolith
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** Use one Next.js TypeScript application with domain modules and one Supabase/PostgreSQL backend.
+
+**Why:** It supports the V1 product surface with the fewest deployment and consistency boundaries.
+
+**Consequences:** Domain code must remain modular, but no microservices, Kubernetes, or dedicated rank service are introduced.
+
+**Review trigger:** Measured scaling, isolation, deployment cadence, or ownership needs cannot be solved within the monolith.
+
+## D-003 — Mapbox Standard as a spike-backed basemap
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** Prototype Pocket World with Mapbox GL JS v3 and Mapbox Standard before choosing a production basemap treatment.
+
+**Why:** Standard provides 3D buildings/landmarks/trees, terrain, dynamic lighting, and featuresets without a custom renderer.
+
+**Consequences:** The design must respect style-import configuration, slots, layer-order behavior, WebGL2, vendor pricing, and limited classic layer access. A controlled custom Mapbox style remains the fallback.
+
+**Review trigger:** Stage 3 cannot achieve Vilnius hierarchy, performance, or custom-layer placement.
+
+**Stage 3 checkpoint (2026-08-30):** The direct Standard implementation, three treatment configurations, fallback path, hybrid layer, and lifecycle tests exist. Live visual and device evidence is blocked because the repository has no public Mapbox development token. D-003 therefore authorizes the spike only; it does not yet accept a production basemap treatment. Candidate B is a provisional startup configuration, not a winner. Complete `docs/MAPBOX_SPIKE.md` before accepting or superseding this decision.
+
+**Stage 3 token-backed checkpoint (2026-08-30):** The earlier token blocker is resolved. Four revised Editorial Earth treatments render against real Vilnius geography with attribution, geographic Beacons, day/dusk/night, and high/low quality evidence. D · Contemporary Atlas is the evidence-backed recommendation, but production treatment acceptance remains open for product-owner review and a mid-range physical-device thermal session.
+
+**Stage 3.5 checkpoint (2026-08-31):** The product owner approved Editorial Earth as the working visual foundation and provisionally approved Contemporary Atlas, Aperture, and Editorial Folio. The implementation now tests city, district, and local scales through eight authored cameras. The local z15.25 / p67 / b−32 model is the working proposal; D-014 records it separately because screenshot review and physical-device evidence remain open.
+
+## D-004 — Direct Mapbox integration in a persistent client island
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** Integrate `mapbox-gl` directly through one adapter/client component, dynamically loaded without SSR, and preserve the instance across Explore detail state.
+
+**Why:** Mapbox recommends direct React integration; an additional wrapper would obscure lifecycle and imperative performance behavior before requirements exist.
+
+**Consequences:** The adapter owns initialization, event cleanup, sources, layers, markers, camera, and capability tiers. React owns semantic application state.
+
+**Review trigger:** Repeated map patterns show a wrapper would remove verified complexity without blocking new Mapbox features.
+
+**Stage 3 evidence (2026-08-30):** Adapter tests prove a single map construction across lens, selection, and ranked-discovery changes, plus marker/listener/map cleanup on final teardown.
+
+## D-005 — Hybrid Beacon rendering
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** Use expressive HTML/SVG markers for the final 5–15 recommendations and WebGL style layers for clusters, density, routes, and future large sets.
+
+**Why:** DOM markers enable accessible bespoke states at small counts; WebGL layers scale and integrate spatially.
+
+**Consequences:** Both paths share one Beacon data/state contract and must remain visually related.
+
+**Review trigger:** Mobile profiling shows even the ranked DOM set is too costly or Mapbox adds a stronger accessible custom-layer path.
+
+**Stage 3 evidence (2026-08-30):** The existing React Beacon is portaled into nine geographic DOM marker hosts while a related GeoJSON circle layer exercises the style-layer path. Token-backed mobile profiling remains open.
+
+## D-006 — Supabase PostgreSQL/PostGIS, Auth, and Storage
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** Use Supabase for V1 data, geospatial queries, authentication, and moderated media storage.
+
+**Why:** It fits the modular monolith and supports geography, RLS, SSR auth, migrations, and backups without operating multiple systems.
+
+**Consequences:** Every exposed table requires explicit grants, RLS, and tests. PostGIS functions and the service role stay on trusted boundaries.
+
+**Review trigger:** Reliability, regional, compliance, or cost requirements exceed the managed setup.
+
+## D-007 — Canonical places separated from sources and submissions
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** External records and community proposals never write directly over canonical places.
+
+**Why:** Deduplication, correction, licensing, moderation, and provenance require an auditable boundary.
+
+**Consequences:** Imports land in staging/source records; reviewed links/merges create or update canonical places.
+
+**Review trigger:** None expected; implementation details may evolve without removing provenance.
+
+## D-008 — Interpretable, versioned ranking
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** V1 ranking uses centralized normalized factors, configurable weights/lens modifiers, confidence adjustment, diversity reranking, and evidence-backed reasons.
+
+**Why:** This is testable with small data, debuggable, and honest about uncertainty.
+
+**Consequences:** No ML, embeddings, vector search, or hard-coded frontend scores. Every impression records its rank version.
+
+**Review trigger:** Sufficient behavior data and offline evaluation show a specific limitation that learned methods improve.
+
+## D-009 — Living Cartography as the working design direction
+
+Date: 2026-08-29  
+Status: superseded by D-012
+
+**Decision:** Adopt Living Cartography as the working product direction, use Quiet Field Notes as the utility/list language, and restrict Orbital Theatre to bounded signature moments.
+
+**Why:** It best balances distinction, map primacy, mobile use, technical feasibility, and brand potential.
+
+**Consequences:** Production work uses the Living tokens and composition rules. Quiet provides the semantic non-map fallback. Orbital effects require a separately measured need and may not reduce map clarity or mobile ergonomics.
+
+**Stage 1 evidence (2026-08-29):** The isolated design lab produced comparable desktop Explore, selected, onboarding, and nine-state Beacon boards plus 390×844 Explore and selected studies. Living Cartography scored 90/100, Quiet Field Notes 88/100, and Orbital Theatre 77/100 in the documented comparative review. Living led in product-thesis fit, selected-place storytelling, and onboarding expression; Quiet led in clarity and implementation confidence; Orbital led in distinctiveness but lost map area and ergonomic confidence.
+
+**Acceptance after evidence (2026-08-29):** The product owner accepted the evidence-backed recommendation and authorized Stage 2. The Stage 2 browser QA preserves the same hierarchy across desktop, list, 390×844 mobile, selected mobile, and 320px narrow states.
+
+**Supersession (2026-08-30):** The product owner retained Living Cartography's interaction hierarchy but rejected its dark green/lime visual skin. D-012 replaces the visual language without rewriting the Stage 1/2 evidence that led here.
+
+**Review trigger:** Measured Stage 3 Mapbox or mobile evidence shows the direction cannot preserve world primacy, accessibility, or performance.
+
+## D-010 — Minimal dependency policy
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** Pin a supported Next.js 16 release and use pnpm/Corepack at scaffold time; add Tailwind, motion, state, Spline, and component packages only against an identified need.
+
+**Why:** The product's visual distinction and mobile performance are harmed by unnecessary defaults and bundle weight.
+
+**Consequences:** Each significant dependency requires a purpose, maintenance/license check, bundle/runtime impact, and removal path.
+
+**Review trigger:** During each implementation stage when a concrete capability cannot be met cleanly by the existing stack.
+
+## D-011 — Stage 2 adapter and mock-ranking boundary
+
+Date: 2026-08-29  
+Status: accepted
+
+**Decision:** Put the temporary CSS/SVG Vilnius surface behind `WorldScene`, keep URL/lens/selection state in one client island, and label the deterministic Stage 2 ranker and all supporting evidence as development-only mocks.
+
+**Why:** Stage 2 must prove product structure, Beacon behavior, mobile composition, and accessibility without prematurely introducing Mapbox, backend state, or false ranking precision.
+
+**Consequences:** `Stage2SpatialSurface` is replaceable rather than a production map abstraction. The 36 fixtures remain draft, require verification, and cannot be treated as launch content. Session save and directions make no backend claims.
+
+**Review trigger:** Stage 3 begins the Mapbox spike or Stage 5 replaces fixtures with canonical database records.
+
+## D-012 — Editorial Earth visual language
+
+Date: 2026-08-30  
+Status: rejected for continuation; retained as a useful transition
+
+**Decision:** Replace the Living Cartography visual skin with Editorial Earth: light-first neutral surfaces, charcoal type, muted forest, cobalt and vermilion signals, restrained sans-led typography, real architecture/travel photography, minimal chrome, and no HUD/cyber/neon/AI-startup styling. Retain the world → discovery → why it matches → community → utilities hierarchy.
+
+**Why:** The Stage 2/early Stage 3 skin communicated a development interface rather than a credible city-discovery product. Editorial Earth preserves the differentiated spatial interaction while making the content, city, and photography feel natural and culturally grounded.
+
+**Consequences:** Manrope serves all regular UI and Instrument Serif only editorial display moments. Developer language moves off product surfaces. Licensed media carries explicit attribution and exact-place status. Earlier dark green/lime token evidence remains historical only.
+
+**Review trigger:** Product-owner review finds the direction too editorial, insufficiently ownable, or incompatible with real content density.
+
+**Product-owner review (2026-08-31):** Editorial Earth proved the value of warm neutral surfaces, real photography, disciplined hierarchy, and reduced chrome, but the resulting whole felt too sterile and conventionally editorial. Those useful transition lessons remain; the visual direction does not continue unchanged.
+
+## D-013 — Contemporary Atlas, aperture Beacon, and editorial folio
+
+Date: 2026-08-30  
+Status: accepted
+
+**Decision:** Use D · Contemporary Atlas as the default Mapbox treatment, the aperture as the primary Beacon form, and A · Editorial Folio as the selected-place composition.
+
+**Why:** The token-backed scorecard gives this combination the best balance of sophistication, naturalness, product fit, geographic readability, photo compatibility, Beacon clarity, responsive continuity, day/night behavior, and non-generated visual character.
+
+**Consequences:** The implementation uses these as locked working components during the bounded Pocket World refinement. A · Natural Editorial, B · Monochrome Earth, C · Soft Realistic, orbit/quiet-ring Beacons, and the split field note remain review evidence, not competing redesign work.
+
+**Acceptance checkpoint (2026-08-31):** The product owner provisionally approved the combination within the approved Editorial Earth foundation. “Accepted” here means approved working components, not a final production basemap or final Pocket World camera.
+
+**Review trigger:** Pocket World screenshot review, physical-device profiling, or a documented custom-style need shows that a component cannot meet spatial, accessibility, or performance goals.
+
+## D-014 — Local Pocket World as the default Explore scale
+
+Date: 2026-08-31  
+Status: rejected
+
+**Decision:** Use a local current-area model as the default Explore composition: approximately 1.2km, desktop z15.25 / p67 / b−32, high-quality 3D, daylight, restrained fog and edge haze, and terrain off. Use city z14 and district z14.65 as controlled continuity states rather than the default. Use desktop z16.05 / p68 / b−26 for selection, and mobile z15.5 / p62 / b−27 with at most six visible geographic Beacons.
+
+**Why:** Among eight serious cameras spanning z14–16 and p45–72, local is the first scale where building volumes, trees, lighting, and Beacon depth make Vilnius feel like a place-sized physical model while streets and nearby discovery context remain readable. City remains the most map-like; district is a useful transitional scale.
+
+**Consequences:** Mapbox Standard POI, transit, indoor, admin-boundary, and landmark-icon noise stays off. Place/road labels stay on for orientation. Beacons gain 2m altitude, restrained occlusion, zoom-based disclosure, and a six-marker mobile visual cap. Terrain is separate and opt-in at 0.3×. No coordinate warping, circular mask, void, or Stage 4 gesture work is authorized.
+
+**Evidence status:** Prettier, ESLint, strict TypeScript, 24 tests, and the production build pass. The clean review route and dev-only controls are implemented. The supported browser blocked localhost during the final capture run, so six fresh screenshots and Stage 3.5 runtime metrics are still required before acceptance.
+
+**Product-owner rejection (2026-08-31):** The local z15.25 / p67 / b−32 Pocket World did not provide the intended emotional entry into Vilnius. It over-indexed on a close 3D model, narrowed discovery too early, and inherited Editorial Earth's sterile tone. The implementation remains historical camera evidence; it is not the default.
+
+**Review trigger:** Product-owner review of the six token-backed camera captures, plus mobile and physical-device performance evidence, accepts the proposal or selects another authored candidate.
+
+## D-015 — Journey Playground visual proposal
+
+Date: 2026-08-31  
+Status: accepted
+
+**Decision:** Evaluate **Journey Playground** in an isolated review route before product propagation. The system combines road-trip scrapbook narrative, a city poster wall, verified geography, travel ephemera, restrained street texture, and the Journey Line as its primary brand primitive. It preserves **world → discovery → why it matches → community context → utilities**.
+
+**Why:** The references support confident object scale, collage, printed texture, irregular editorial composition, and human marks. This gives Vilnius a more adventurous and ownable entry without becoming childish, game-like, cyber, luxury-editorial, or random sticker decoration.
+
+**Working recommendation:** Direction A · Road Trip Scrapbook provides the clearest narrative. Combine it with Direction C's map scale and Direction B's category-object language. Bright Journey, Route Stop, and the “I found something” selected-place composition are recommendations, not approvals.
+
+**Consequences:** `/design-review/journey-playground` contains the three homepage directions, three Mapbox Standard custom-theme palettes, three Beacon families, selected place, six design-only event posters, category objects, route motion, verified-only maps, and independent 390×844 compositions. No product route adopts this visual system before approval.
+
+**Product-owner approval (2026-08-31):** Road Trip Scrapbook is the homepage foundation; Living Poster Map supplies map scale/layering; City Sticker Book remains a secondary category-object language; the Journey Line, colorful flat-print palette, Route Stop Beacon, “I found something” selected state, and Nuggets-like fictional event posters are accepted. The flat Stage 3.75 map treatment is not accepted as the final world. D-017 evaluates the approved system on a pitched 3D Pocket World before any product propagation. Stage 4 remains blocked.
+
+## D-016 — Verified-only seed rendering
+
+Date: 2026-08-31  
+Status: accepted product-owner guardrail
+
+**Decision:** A real map may render only a seed whose name, official address, longitude/latitude, existence, category, official source, and independent coordinate cross-check are recorded. Conflicts remain `needs_review`; unsupported editorial route labels remain `unverified`.
+
+**Why:** A real place at an approximate or invented point is more misleading than an explicit gap. Geographic trust is a product feature.
+
+**Consequences:** Discovery records now carry `location`, `officialAddress`, `verificationStatus`, `coordinateSource`, `sourceUrl`, `secondarySourceUrl`, and `verifiedAt`. Of 36 audited records, 26 are map-eligible, eight need review, and two are unverified. The latter ten appear only in a labeled development queue. See `docs/SEED_DATA_AUDIT.md`.
+
+**Review trigger:** New primary or cross-check evidence resolves a conflict, or a canonical Stage 4 data pipeline replaces these development fixtures.
+
+## D-017 — Bright Pocket as the Stage 3.8 merge recommendation
+
+Date: 2026-08-31  
+Status: accepted
+
+**Decision:** Recommend **Bright Pocket** as the Journey Playground × 3D Pocket World foundation. Keep Mapbox Standard, high-quality 3D buildings/trees/landmarks/facades, dynamic light, restrained fog, neutral architecture, cream land, blue water, green parks, tomato journey signal, and terrain off. Use desktop z15.1 / p64 / b−28 and mobile z15.45 / p60 / b−26 for Explore.
+
+**Why:** Bright Pocket best preserves the approved Road Trip Scrapbook optimism and Journey Line while restoring the physical buildings, perspective, vegetation, shadow, and atmospheric depth lost in Stage 3.75. Printed Pocket is the strongest restrained geographic alternative; Street Pocket is the strongest expressive/event alternative but has more orientation risk.
+
+**Consequences:** `/design-review/playful-3d` contains exactly these three treatments on one persistent Mapbox instance, seven verified Beacons, an authored four-stop geographic connector, selected MO and fictional event-to-map states, mobile compositions, and day/golden/dusk/night controls. Product data remains the strongest color; buildings stay neutral. Mapbox Standard building feature state is applied only when the selected audited coordinate resolves to a rendered `building-3d` feature. No fake footprint is drawn when it does not.
+
+**Evidence:** Ten local Chrome/Playwright captures cover all three treatments, recommended Explore/route/selection/event, 390×844 Explore/selection, and sequential day/dusk. The MO query returned one rendered 3D building feature. Prettier, ESLint, strict TypeScript, 29 tests, and the production build pass. Same-instance treatment moves remained 689–695ms in local development; heap readings were GC-sensitive and no stable palette-specific cost appeared.
+
+**Product-owner approval (2026-08-31):** “APPROVE BRIGHT POCKET FOR PROPAGATION INTO THE EXISTING EXPLORE ROUTE.” This approval selects the existing Bright Pocket camera and visual hierarchy. It does not authorize Stage 4, turn-by-turn navigation, live event ingestion, or unresolved seed data.
+
+## D-018 — Propagate Bright Pocket through a bounded production Explore layer
+
+Date: 2026-09-01  
+Status: accepted
+
+**Decision:** The real `/explore` route uses the accepted Bright Pocket Mapbox Standard configuration on one persistent client island. Browse shows eight verified discoveries with exact-place media. Journey uses the fixed Lukiškės Prison 2.0 → MO Museum → Užupis Art Incubator → Bernardine Garden coordinate sequence as a direct geographic connector, not routing. Browse/Journey, lens, lighting, selected place, and list state are URL-addressable.
+
+**Why:** This preserves the approved world → discovery → match → community → utilities sequence while moving only validated Stage 3.8 language into production. Requiring verified coordinates and exact-place media prevents design-review specimens, fictional events, and unresolved records from leaking into the product route.
+
+**Consequences:** Design-review controls remain isolated from `/explore`. Selection, lens, lighting, and mode changes reuse the same Mapbox canvas. Mobile retains visible world context; list and reduced-motion fallbacks remain complete. The daylight refinement is limited to documented basemap/fog/overlay values. Stage 4, live data, authentication, routing, and production recommendation infrastructure remain out of scope.
+
+**Evidence:** Nine captures are indexed in `artifacts/stage-3-9/explore-propagation/README.md`. A local production run kept Mapbox initialization at one through Journey, selection, and lens changes; the selected move settled in 693ms. Prettier, ESLint, strict TypeScript, 36 tests across eight files, and the Next.js production build pass. Physical mid-range thermal profiling remains a release gate, not a claimed result.
+
+## D-019 — Native mobile interaction system on the persistent Explore map
+
+Date: 2026-09-01  
+Status: accepted
+
+**Decision:** Implement the Stage 4 mobile interaction layer on the existing Bright Pocket `/explore` route. Use one semantic active discovery for rail, Beacon, and camera preview; native horizontal rail scrolling; and a three-state selected sheet with a pointer-drag handle plus keyboard control. Keep map pan/pinch, rail swipe, sheet drag, content scroll, and Back behavior in separate interaction zones.
+
+**Why:** Mobile discovery needs direct manipulation without turning a map into a stack of competing gestures. Keeping the map alive and separating preview from selection preserves spatial continuity while allowing the field-guide narrative to remain accessible without gestures.
+
+**Consequences:** The persistent Mapbox adapter adds a reduced-motion-aware, center-only preview reframe. URL query state stays shareable; native history retains only `peek` / `partial` / `full`, and no pixel offset is serialized. Found Journey stops and saves stay local to the visit. Local Chrome Playwright coverage is added for the rail/sheet/Back and Journey/found paths; it uses installed Chrome, not a bundled browser download. Stage 5 remains blocked.
+
+**Evidence:** Eleven reviewed local-Chrome captures are indexed in `artifacts/stage-4/mobile-interaction/README.md`. The final gate results are recorded with that evidence. This is not physical-device thermal, FPS, or deployed-token evidence; those remain release work.
+
+## D-020 — Intentional exposed/private/ingest schema layout
+
+Date: 2026-09-01  
+Status: accepted
+
+**Decision:** Keep product-facing, RLS-protected relations in the exposed `public` schema; keep provider/source links in non-exposed `private`; keep audited import candidates in non-exposed `ingest`; reserve `extensions` for PostGIS/pgTAP. Disable automatic table exposure and grant every client privilege explicitly.
+
+**Why:** Supabase exposes `public` through the Data API by default. Separating operational product projections from source/import internals makes browser exposure intentional and lets grants fail before RLS where a client should have no relation access at all.
+
+**Consequences:** `anon` and `authenticated` have no schema usage or table grants in `private`/`ingest`. Public profile fields live in `profiles`; locale/onboarding state lives in owner-only `profile_settings`. New public tables require an explicit migration containing both grants and RLS.
+
+**Evidence:** Two clean resets, application-schema lint, and 59 pgTAP assertions pass. Normal clients receive permission errors for source/import access; trusted service tests retain intended access.
+
+## D-021 — Audited seed queue before canonical promotion
+
+Date: 2026-09-01  
+Status: accepted
+
+**Decision:** Generate local seed SQL deterministically from the accepted TypeScript fixtures, preserve all 36 audit records and 72 evidence sources internally, and promote only the 26 `verified` records to published canonical places. Stable `vno-###` keys map to deterministic canonical/source UUIDs.
+
+**Why:** The accepted verified-only rendering rule must survive persistence without treating blocked coordinates or provider records as canonical truth.
+
+**Consequences:** Eight `needs_review` and two `unverified` candidates have no canonical place ID and cannot enter spatial results. Provider records remain replaceable; photo rights and audit URLs survive the import. No ratings, visits, contributors, popularity, or confidence values are fabricated.
+
+**Evidence:** Seed drift checks and two resets retain identical hashes/counts. Database tests assert 26/8/2 promotion gates and live anonymous repository parity passes for all 26 published records.
+
+## D-022 — Compact security-definer spatial projection
+
+Date: 2026-09-01  
+Status: accepted
+
+**Decision:** Expose bounded `discoveries_near` and `discoveries_in_view` RPCs as compact candidate DTOs. Use `security definer` only to project three reviewed provenance fields from private source tables; fix `search_path` to empty, schema-qualify every reference/operator, avoid dynamic SQL, and restrict execution to intended API roles.
+
+**Why:** Map candidate reads need public provenance without granting browser access to source/import relations or returning giant joins. PostGIS geography and status predicates keep candidate retrieval correct and indexable without implementing ranking.
+
+**Consequences:** Radius, bounds, viewport span, and result limits are enforced in PostgreSQL. The partial discoverable-place GiST index serves both inner query shapes. Production-scale natural plans must be re-profiled because the seed corpus has only 26 rows.
+
+**Evidence:** pgTAP covers bounds, limits, longitude/latitude order, unpublished filtering, role execution, and blocked-record exclusion. `artifacts/stage-5/spatial-explain.txt` records both RPC timing and the explicit GiST index paths.
+
+## D-023 — Repository-controlled data source with fixture-default production behavior
+
+Date: 2026-09-01  
+Status: accepted
+
+**Decision:** Route server-side discovery reads through one `DiscoveryRepository` contract. Keep fixtures as the default; allow Supabase only through a development server environment switch after schema/security/parity gates. Use a typed `fetch` boundary to the Supabase REST RPC instead of adding an SDK whose current release requires a newer Node/WebSocket runtime.
+
+**Why:** React and Mapbox should not know the persistence source, and Stage 5 must not force a Node 22 upgrade or scatter Supabase clients merely to call one RPC.
+
+**Consequences:** The Supabase implementation accepts only URL plus publishable key; no service-role key or client-side configuration exists. The switch throws in production, has no product UI, and preserves the accepted Stage 4 mock-ranking/presentation overlay until later ranking work replaces it.
+
+**Evidence:** Generated schema types, four repository unit tests, live anonymous Data API parity for 26 records, fixture/Supabase browser verification, existing mobile E2E, and production build pass without Mapbox changes.

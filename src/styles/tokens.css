@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+
+  /* Editorial Earth semantic color roles */
+  --world-background: #e8e5de;
+  --world-background-deep: #cbc8c0;
+  --world-surface: #d8d5ce;
+  --world-surface-raised: #f4f1ea;
+  --world-line: #85877f;
+  --world-river: #929f9c;
+  --surface-paper: #f7f4ed;
+  --surface-paper-muted: #e9e4da;
+  --surface-quiet: #dedad1;
+  --text-primary: #20221f;
+  --text-muted: #666963;
+  --text-quiet-ink: #20221f;
+  --signal-relevance: #234e3f;
+  --signal-event: #d94a2f;
+  --signal-community: #8c6844;
+  --signal-focus: #265ec8;
+  --line-subtle: rgb(32 34 31 / 18%);
+  --line-quiet: rgb(32 34 31 / 12%);
+  --scrim: rgb(20 22 20 / 66%);
+
+  /* Type roles */
+  --type-display: var(--font-display), Georgia, serif;
+  --type-interface: var(--font-interface), Arial, sans-serif;
+  --type-data: var(--type-interface);
+
+  /* Spacing and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --control-target: 44px;
+  --radius-control: 999px;
+  --radius-sheet: 18px;
+
+  /* Motion */
+  --motion-fast: 140ms;
+  --motion-scene: 520ms;
+  --ease-scene: cubic-bezier(0.2, 0.78, 0.2, 1);
+}

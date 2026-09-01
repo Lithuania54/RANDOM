@@ -1,0 +1,71 @@
+                                   version                                    
+------------------------------------------------------------------------------
+ PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit
+(1 row)
+
+                                                                        postgis_full_version                                                                        
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ POSTGIS="3.3.7 a0c7967" [EXTENSION] PGSQL="170" GEOS="3.14.1-CAPI-1.20.5" PROJ="9.7.1" LIBXML="2.15.1" LIBJSON="0.18" LIBPROTOBUF="1.5.2" WAGYU="0.5.0 (Internal)"
+(1 row)
+
+ANALYZE
+NEARBY NATURAL PLAN
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Function Scan on public.discoveries_near  (cost=0.25..10.25 rows=1000 width=32) (actual time=10.118..10.119 rows=15 loops=1)
+   Output: id
+   Function Call: discoveries_near('25.2866'::double precision, '54.6872'::double precision, 15000, 15)
+   Buffers: shared hit=1649
+ Query Identifier: 838927660341386672
+ Planning Time: 0.024 ms
+ Execution Time: 10.138 ms
+(7 rows)
+
+VIEWPORT NATURAL PLAN
+                                                                      QUERY PLAN                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ Function Scan on public.discoveries_in_view  (cost=0.25..10.25 rows=1000 width=32) (actual time=2.008..2.010 rows=26 loops=1)
+   Output: id
+   Function Call: discoveries_in_view('25.2'::double precision, '54.64'::double precision, '25.41'::double precision, '54.76'::double precision, 100)
+   Buffers: shared hit=377
+ Query Identifier: 2458826048791741953
+ Planning Time: 0.027 ms
+ Execution Time: 2.028 ms
+(7 rows)
+
+NEARBY INDEX PATH
+SET
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.25..662.77 rows=1 width=16) (actual time=0.126..0.147 rows=15 loops=1)
+   Output: stable_key, ((location <-> '0101000020E61000009A081B9E5E493940D5E76A2BF6574B40'::geography))
+   Buffers: shared hit=32
+   ->  Index Scan using places_discoverable_location_gist on public.places  (cost=0.25..662.77 rows=1 width=16) (actual time=0.125..0.146 rows=15 loops=1)
+         Output: stable_key, (location <-> '0101000020E61000009A081B9E5E493940D5E76A2BF6574B40'::geography)
+         Index Cond: (places.location && _st_expand('0101000020E61000009A081B9E5E493940D5E76A2BF6574B40'::geography, '15000'::double precision))
+         Order By: (places.location <-> '0101000020E61000009A081B9E5E493940D5E76A2BF6574B40'::geography)
+         Filter: st_dwithin(places.location, '0101000020E61000009A081B9E5E493940D5E76A2BF6574B40'::geography, '15000'::double precision, true)
+         Buffers: shared hit=32
+ Query Identifier: 7994504659224714987
+ Planning Time: 0.129 ms
+ Execution Time: 0.162 ms
+(12 rows)
+
+VIEWPORT INDEX PATH
+                                                                                                                               QUERY PLAN                                                                                                                               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.12..662.71 rows=1 width=16) (actual time=0.016..0.057 rows=26 loops=1)
+   Output: stable_key, ((location <-> '0101000020E6100000AE47E17A144E39409A99999999594B40'::geography))
+   Buffers: shared hit=7
+   ->  Index Scan using places_discoverable_location_gist on public.places  (cost=0.12..662.71 rows=1 width=16) (actual time=0.016..0.055 rows=26 loops=1)
+         Output: stable_key, (location <-> '0101000020E6100000AE47E17A144E39409A99999999594B40'::geography)
+         Index Cond: (places.location && '0103000020E61000000100000005000000333333333333394052B81E85EB514B403333333333333940E17A14AE47614B40295C8FC2F5683940E17A14AE47614B40295C8FC2F568394052B81E85EB514B40333333333333394052B81E85EB514B40'::geography)
+         Order By: (places.location <-> '0101000020E6100000AE47E17A144E39409A99999999594B40'::geography)
+         Filter: st_covers('0103000020E61000000100000005000000333333333333394052B81E85EB514B403333333333333940E17A14AE47614B40295C8FC2F5683940E17A14AE47614B40295C8FC2F568394052B81E85EB514B40333333333333394052B81E85EB514B40'::geometry, (places.location)::geometry)
+         Buffers: shared hit=7
+ Query Identifier: 86136897366318134
+ Planning Time: 0.103 ms
+ Execution Time: 0.070 ms
+(12 rows)
+
+RESET
