@@ -1,0 +1,311 @@
+.shell {
+  background:
+    linear-gradient(
+      115deg,
+      transparent 0 63%,
+      rgb(22 22 22 / 7%) 63% 63.1%,
+      transparent 63.1%
+    ),
+    #fff8ea;
+  display: grid;
+  grid-template-columns: minmax(300px, 1.08fr) minmax(320px, 0.92fr);
+  min-height: 100svh;
+  padding: clamp(22px, 4vw, 56px);
+  position: relative;
+}
+
+.identity {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  left: clamp(22px, 4vw, 56px);
+  position: absolute;
+  top: clamp(22px, 4vw, 48px);
+  z-index: 2;
+}
+
+.identity > span:last-child {
+  display: grid;
+}
+
+.identity strong {
+  font-size: 13px;
+  letter-spacing: -0.025em;
+}
+
+.identity small {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.identityMark {
+  background: var(--journey-tomato, #f05a43);
+  border: 5px double #fff8ea;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--text-primary);
+  height: 32px;
+  width: 32px;
+}
+
+.introduction {
+  align-self: end;
+  max-width: 680px;
+  padding: 120px clamp(20px, 4vw, 64px) clamp(30px, 7vh, 76px) 0;
+}
+
+.introduction > p:first-child {
+  color: #b83e2e;
+  font-size: 11px;
+  font-weight: 780;
+  letter-spacing: 0.08em;
+  margin: 0 0 18px;
+  text-transform: uppercase;
+}
+
+.introduction h1 {
+  font: 400 clamp(58px, 8vw, 118px) / 0.82 var(--type-display);
+  letter-spacing: -0.055em;
+  margin: 0;
+  max-width: 760px;
+}
+
+.introduction > p:nth-of-type(2) {
+  color: #5e5a52;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 28px 0 0;
+  max-width: 480px;
+}
+
+.routeMark {
+  align-items: center;
+  display: flex;
+  margin-top: 44px;
+  width: min(360px, 70%);
+}
+
+.routeMark::before,
+.routeMark::after {
+  background: #f05a43;
+  content: "";
+  height: 3px;
+  flex: 1;
+}
+
+.routeMark i {
+  background: #fff8ea;
+  border: 3px solid #f05a43;
+  border-radius: 50%;
+  height: 14px;
+  width: 14px;
+}
+
+.panel {
+  align-self: center;
+  background: rgb(247 244 237 / 88%);
+  border: 1px solid rgb(22 22 22 / 22%);
+  margin-left: auto;
+  max-width: 500px;
+  padding: clamp(28px, 5vw, 58px);
+  width: 100%;
+}
+
+.form {
+  display: grid;
+  gap: 22px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field > span {
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.field input {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgb(22 22 22 / 42%);
+  border-radius: 0;
+  color: var(--text-primary);
+  font: 500 16px/1.2 var(--type-interface);
+  min-height: 48px;
+  padding: 8px 2px;
+  width: 100%;
+}
+
+.field input:focus-visible {
+  border-color: var(--signal-focus);
+  outline: 2px solid transparent;
+  box-shadow: 0 2px 0 var(--signal-focus);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #b83e2e;
+}
+
+.field small,
+.fieldError {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.fieldError {
+  color: #9b3023;
+}
+
+.submit,
+.secondaryAction,
+.textAction {
+  align-items: center;
+  border-radius: var(--radius-control);
+  display: inline-flex;
+  font: 720 12px/1 var(--type-interface);
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+}
+
+.submit {
+  background: var(--text-primary);
+  border: 1px solid var(--text-primary);
+  color: #fff8ea;
+  margin-top: 4px;
+  width: 100%;
+}
+
+.submit:disabled,
+.secondaryAction:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+.secondaryAction,
+.textAction {
+  background: transparent;
+  border: 1px solid rgb(22 22 22 / 28%);
+  color: var(--text-primary);
+}
+
+.status,
+.inlineStatus {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.status[data-status="error"] {
+  color: #9b3023;
+}
+
+.status[data-status="success"] {
+  border-left: 3px solid var(--signal-relevance);
+  color: var(--text-primary);
+  padding-left: 12px;
+}
+
+.inlineStatus {
+  margin-top: 10px;
+  min-height: 17px;
+}
+
+.footer {
+  border-top: 1px solid rgb(22 22 22 / 14%);
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+  gap: 8px 14px;
+  justify-content: space-between;
+  margin-top: 28px;
+  padding-top: 20px;
+}
+
+.footer a {
+  color: var(--text-primary);
+  font-weight: 720;
+  text-decoration: underline;
+  text-decoration-color: rgb(22 22 22 / 30%);
+  text-underline-offset: 3px;
+}
+
+.accountList {
+  border-bottom: 1px solid rgb(22 22 22 / 14%);
+  display: grid;
+  gap: 18px;
+  margin: 0 0 26px;
+  padding: 0 0 26px;
+}
+
+.accountList div {
+  display: grid;
+  gap: 4px;
+}
+
+.accountList dt {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.accountList dd {
+  font-size: 14px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.notice {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 24px;
+}
+
+@media (max-width: 760px) {
+  .shell {
+    display: block;
+    padding: 20px 16px 44px;
+  }
+
+  .identity {
+    left: 20px;
+    top: 18px;
+  }
+
+  .introduction {
+    padding: 112px 4px 36px;
+  }
+
+  .introduction h1 {
+    font-size: clamp(54px, 20vw, 78px);
+  }
+
+  .introduction > p:nth-of-type(2) {
+    font-size: 13px;
+    margin-top: 20px;
+  }
+
+  .routeMark {
+    margin-top: 26px;
+  }
+
+  .panel {
+    margin: 0;
+    max-width: none;
+    padding: 28px 20px;
+  }
+}

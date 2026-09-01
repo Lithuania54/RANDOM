@@ -2,13 +2,13 @@
 
 ## Product Intent
 
-This is a Vilnius-first product, not universal map search. Preserve **world → discovery → why it matches → community context → utilities**. Stages 2–4 establish the application shell and development-only spatial experience; Stage 5 adds a local Supabase/PostGIS foundation while keeping fixtures as the default repository.
+This is a Vilnius-first product, not universal map search. Preserve **world → discovery → why it matches → community context → utilities**. Stages 2–4 establish the application shell and spatial experience; Stage 5 adds local Supabase/PostGIS while fixtures remain the default discovery repository; Stage 6 adds cookie-based Supabase identity without gating anonymous Explore.
 
 Before product or architecture work, read every file in `docs/`. Record changes in the relevant document and `docs/DECISIONS.md`; do not silently replace earlier evidence.
 
 ## Project Structure
 
-Routes live in `src/app/`, domain code in `src/features/`, semantic tokens in `src/styles/`, and Vilnius fixtures in `src/data/seed/`. Tests are split between `tests/unit/` and `tests/integration/`. Keep Stage 1 evidence isolated in `design-lab/` and durable context in `docs/`. Create later-stage folders only when used.
+Routes live in `src/app/`, domain code in `src/features/`, semantic tokens in `src/styles/`, and Vilnius fixtures in `src/data/seed/`. Auth clients stay in `src/lib/supabase/`; product auth behavior stays in `src/features/auth/`. Tests are split between `tests/unit/`, `tests/integration/`, and `tests/e2e/`. Keep Stage 1 evidence isolated in `design-lab/` and durable context in `docs/`. Create later-stage folders only when used.
 
 ## Development Commands
 
@@ -18,6 +18,8 @@ Use Corepack and the committed pnpm lockfile.
 - `pnpm lint` checks Next.js, React, TypeScript, and accessibility rules.
 - `pnpm typecheck` runs strict TypeScript without emitting files.
 - `pnpm test` runs Vitest and Testing Library coverage.
+- `pnpm test:auth:integration` proves authenticated RLS against local Supabase.
+- `pnpm test:e2e:auth` runs confirmation, recovery, session, and route Chrome flows.
 - `pnpm build` creates the production build.
 
 ## Code, Tests, and Contributions
@@ -28,7 +30,7 @@ Write imperative commits, for example `Add Quiet lens interaction tests`. Pull r
 
 ## Product and Security Guardrails
 
-Keep Explore world-dominant with roughly 5–15 ranked Beacons, a one-handed mobile system, a semantic list, reduced-motion behavior, and explicit community provenance. Never invent users, ratings, metrics, sources, testimonials, or AI claims. Keep credentials out of the client and repository. Do not add Mapbox, Supabase, ML, embeddings, pgvector, microservices, Spline, or broad animation/state libraries before their documented stage and measured need.
+Keep Explore world-dominant with roughly 5–15 ranked Beacons, a one-handed mobile system, a semantic list, reduced-motion behavior, and explicit community provenance. Never invent users, ratings, metrics, sources, testimonials, or AI claims. Keep credentials out of the client and repository; ordinary requests use the publishable key plus caller session, never service role. Do not add ML, embeddings, pgvector, microservices, Spline, OAuth, or broad animation/state libraries before their documented stage and measured need.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -14,6 +14,8 @@ Stage 3 adds only pinned `mapbox-gl@3.29.0`; no React map wrapper, Supabase, aut
 
 Stage 5 adds pinned project-local Supabase tooling, PostgreSQL 17/PostGIS migrations, generated schema types, RLS/privilege tests, and a server-only repository boundary. `/explore` now asks `DiscoveryRepository` for initial data but still selects `FixtureDiscoveryRepository` by default. A development-only environment switch can exercise `SupabaseDiscoveryRepository`; React and the persistent Mapbox adapter remain unchanged and never import database credentials or raw rows.
 
+Stage 6 adds pinned Supabase JavaScript/SSR clients and raises the supported Node.js runtime to 22+. Request-scoped server clients, a narrow Next.js 16 `proxy.ts`, and cookie-based PKCE sessions provide server-rendered account state. Anonymous Explore remains fixture-default; authentication is isolated under `src/features/auth/` and does not move identity into the Mapbox client island.
+
 ## System shape
 
 ```text
@@ -48,6 +50,9 @@ src/
   app/
     (product)/
       explore/
+      account/          # Minimal server-authorized identity surface
+      contribute/       # Protected Stage 6 authorization proof only
+    (auth)/             # Signup, signin, recovery, callback/error routes
   features/
     world/             # Direct Mapbox adapter, surface, study lab, Beacons
     discoveries/       # Domain contract and world/list/detail/mobile UI
@@ -64,6 +69,7 @@ docs/MAPBOX_SPIKE.md    # Stage 3 evidence, blocker, and acceptance matrix
 supabase/               # Local config, forward-only migrations, seed, pgTAP tests
 src/lib/supabase/       # Generated types and minimal server RPC boundary
 docs/SUPABASE_FOUNDATION.md # Stage 5 setup, security, query, and recovery evidence
+docs/AUTHENTICATION.md  # Stage 6 session, profile, email, RLS, and test evidence
 ```
 
 Use route groups for marketing, authentication, and product shells. A future intercepting route can present `discoveries/[slug]` as an overlay from Explore while preserving a standalone, linkable detail page; validate this in the shell prototype before adopting it.
@@ -93,6 +99,12 @@ Authenticated routes must not use shared ISR responses that can refresh or cache
 `ExploreExperience` remains the sole client coordinator. It separates `activeDiscoveryId` (the preview shared by the rail, Beacon, and gentle camera reframe) from `selectedId` (an opened detail). That avoids two competing recommendation sources. `MobileDiscoveryRail` uses native horizontal scrolling and scroll snap; it emits an active candidate only after a request-animation-frame boundary. `SelectedDiscovery` owns a three-state semantic sheet (`peek`, `partial`, `full`) and applies drag pixels only to a CSS variable during the gesture, committing React state once on release.
 
 The Mapbox instance is still initialized only for the token/container lifetime. Rail changes call `MapboxAdapter.framePreview`—a small center-only reframe—while selection uses the existing padded detail camera. Journey state, selection, and rail changes therefore do not remount the surface. URL query state remains lens, selected discovery, view, Journey mode, and lighting. The native history entry carries only the non-shareable sheet state, so Back returns full → partial → prior place/browse without putting transient pixels in the URL. Found stops and saves remain local session state.
+
+### Stage 6 identity boundary
+
+`src/lib/supabase/server.ts` creates one cookie-aware Supabase client per request; authorization uses verified claims and database RLS, never a browser-supplied user ID. `src/proxy.ts` refreshes sessions only on Explore, account, contribution, and authentication paths, copying changed cookies to both request and response. Authenticated routes are dynamic and emit private, no-store responses. Server Actions own password mutations, route handlers exchange PKCE codes, and the browser client is limited to auth lifecycle synchronization and sign-out.
+
+The database owns the user/profile invariant through an idempotent `auth.users` trigger. This keeps signup transactional and prevents browser metadata from setting contributor or onboarding status. See `AUTHENTICATION.md` for exact flows and evidence.
 
 ## Map architecture
 

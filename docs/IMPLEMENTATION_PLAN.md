@@ -128,7 +128,11 @@ Completion criteria:
 
 ## Stage 6 — authentication
 
+Status: **complete (2026-09-01)**
+
 Add Supabase cookie-based SSR auth, sign-up/login/logout/recovery, protected contribution routes, and profile creation. Preserve useful anonymous browsing.
+
+Evidence: Next.js 16 `proxy.ts` refreshes request-scoped cookie sessions; Server Components validate claims and RLS before rendering `/account` or `/contribute`. Local email confirmation and full recovery/password reuse pass through Mailpit and PKCE callbacks. The database profile trigger is deterministic/idempotent, 71 pgTAP checks and real-session User A/User B/anonymous/public access checks pass, 63 Vitest assertions pass, all six Stage 6 Chrome flows pass, and both Stage 4 mobile regressions remain green. Screenshots and sanitized email evidence are under `artifacts/stage-6/authentication/`; architecture and operational details are in `AUTHENTICATION.md`.
 
 Completion criteria:
 
@@ -209,4 +213,4 @@ For every implemented stage:
 
 ## Recommended next prompt
 
-Begin **Stage 6 — authentication** only after the product owner explicitly authorizes it. Read `AGENTS.md`, `docs/SUPABASE_FOUNDATION.md`, `docs/DATA_MODEL.md`, and the relevant architecture/security decisions first. Add cookie-based Supabase SSR signup, login, logout, recovery, and profile creation against the existing RLS model. Preserve the accepted Bright Pocket `/explore`, persistent Mapbox instance, anonymous browsing, repository boundary, and private source schemas. Do not begin onboarding, recommendation Stage 8, community UI, routes/events, or redesign work.
+Begin **Stage 7 — taste onboarding and Explorer identity** only after the product owner explicitly authorizes it. Read `AGENTS.md`, `docs/AUTHENTICATION.md`, `docs/RECOMMENDATION_ENGINE.md`, `docs/DATA_MODEL.md`, and the relevant identity/ranking decisions first. Build a comparative, explainable calibration that persists only the current user's versioned preferences through the established Supabase session/RLS boundary. Preserve anonymous Explore, Bright Pocket, the persistent Mapbox instance, and Stage 6 auth semantics. Do not begin Stage 8 production ranking, saves, community UI, Spline, or redesign work.

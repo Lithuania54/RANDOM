@@ -340,3 +340,27 @@ Status: accepted
 **Consequences:** The Supabase implementation accepts only URL plus publishable key; no service-role key or client-side configuration exists. The switch throws in production, has no product UI, and preserves the accepted Stage 4 mock-ranking/presentation overlay until later ranking work replaces it.
 
 **Evidence:** Generated schema types, four repository unit tests, live anonymous Data API parity for 26 records, fixture/Supabase browser verification, existing mobile E2E, and production build pass without Mapbox changes.
+
+## D-024 — Cookie-based Supabase SSR auth on Node.js 22+
+
+Date: 2026-09-01 · Status: accepted
+
+**Decision:** Raise the repository runtime floor to Node.js 22 and pin `@supabase/supabase-js@2.112.4` plus `@supabase/ssr@0.12.5`. Use request-scoped browser/server clients, async Next.js cookies, verified claims, and a narrow Next.js 16 `proxy.ts` session-refresh boundary.
+
+**Why:** Current supported SSR auth requires cookie-aware PKCE exchange and the current Supabase client peer/runtime set. Server Components need authenticated identity on first render without trusting stale client state.
+
+**Consequences:** This supersedes only D-023's reason for avoiding the SDK; its fixture-default repository and typed discovery fetch remain unchanged. Auth/private routes are dynamic and private/no-store. No application path imports a service-role credential, and the browser client exists only for auth lifecycle behavior.
+
+**Evidence:** Node.js 24.20 validation, unit tests, real-session integration, local confirmation/recovery E2E, multi-tab sign-out, Stage 4 regression E2E, and production build.
+
+## D-025 — Transactional, idempotent auth-profile synchronization
+
+Date: 2026-09-01 · Status: accepted
+
+**Decision:** Create `profiles` and `profile_settings` from an `auth.users` after-insert trigger. Call one private conflict-safe helper for both signup and backfill; accept only a bounded display name from user metadata and retain database defaults for system fields.
+
+**Why:** A database-owned invariant is atomic with user creation, works across every signup channel, and avoids a client/server retry gap that could leave a valid auth user without a product profile.
+
+**Consequences:** A broken trigger can block signup, so its function is deliberately small, schema-qualified, non-executable by client roles, and covered by pgTAP. Stage 7 receives `onboarding_state = 'not_started'` but no onboarding behavior.
+
+**Evidence:** Fresh reset, schema lint, 12 trigger-specific assertions within the 71-test database suite, real Supabase session checks, and confirmation E2E.

@@ -30,6 +30,7 @@ interface ExploreHistoryState {
 }
 
 interface ExploreExperienceProps {
+  accountDisplayName?: string | null;
   discoveries: Discovery[];
   initialLens: LensId;
   initialSelectedId: string | null;
@@ -39,6 +40,7 @@ interface ExploreExperienceProps {
 }
 
 export function ExploreExperience({
+  accountDisplayName = null,
   discoveries,
   initialLens,
   initialSelectedId,
@@ -375,7 +377,15 @@ export function ExploreExperience({
           Explore
         </Link>
         <span aria-disabled="true">Saved {savedIds.size || ""}</span>
-        <span aria-disabled="true">Profile</span>
+        <Link
+          className="product-nav__account"
+          href={accountDisplayName ? "/account" : "/sign-in?returnTo=%2Fexplore"}
+          aria-label={
+            accountDisplayName ? `Open account for ${accountDisplayName}` : "Sign in"
+          }
+        >
+          {accountDisplayName ?? "Sign in"}
+        </Link>
       </nav>
 
       <div id="primary-explore-content">

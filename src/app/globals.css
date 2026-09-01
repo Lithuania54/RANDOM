@@ -146,9 +146,18 @@ a:focus-visible {
   padding: 0 15px;
 }
 
-.product-nav a {
+.product-nav a[aria-current="page"] {
   background: var(--text-primary);
   color: var(--surface-paper);
+}
+
+.product-nav a.product-nav__account {
+  background: transparent;
+  color: var(--text-primary);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .product-nav button {
@@ -1973,9 +1982,15 @@ a:focus-visible {
     top: 14px;
   }
 
-  .product-nav a,
+  .product-nav a:not(.product-nav__account),
   .product-nav span {
     display: none;
+  }
+
+  .product-nav a.product-nav__account {
+    display: flex;
+    min-height: 36px;
+    padding: 0 13px;
   }
 
   .product-nav button {

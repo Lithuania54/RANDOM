@@ -12,12 +12,16 @@ on conflict (id) do nothing;
 insert into public.profiles (id, display_name)
 values
   ('10000000-0000-4000-8000-000000000001', 'Stage 5 Owner'),
-  ('10000000-0000-4000-8000-000000000002', 'Stage 5 Other');
+  ('10000000-0000-4000-8000-000000000002', 'Stage 5 Other')
+on conflict (id) do update set display_name = excluded.display_name;
 
 insert into public.profile_settings (user_id, home_locale, onboarding_state)
 values
   ('10000000-0000-4000-8000-000000000001', 'lt-LT', 'completed'),
-  ('10000000-0000-4000-8000-000000000002', 'en-GB', 'in_progress');
+  ('10000000-0000-4000-8000-000000000002', 'en-GB', 'in_progress')
+on conflict (user_id) do update set
+  home_locale = excluded.home_locale,
+  onboarding_state = excluded.onboarding_state;
 
 insert into public.user_preferences (user_id, trait_id, value, confidence, source)
 select '10000000-0000-4000-8000-000000000001', id, 0.8, 1, 'manual'

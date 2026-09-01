@@ -7,6 +7,9 @@ out/
 
 # tests
 coverage/
+artifacts/**/test-results/
+artifacts/**/local-data-backup.sql
+artifacts/**/*.dump
 
 # local environment files
 .env*

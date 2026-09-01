@@ -14,6 +14,7 @@ if (!existsSync(localChromePath)) {
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  testMatch: "explore-mobile.spec.ts",
   outputDir: "artifacts/stage-4/test-results",
   fullyParallel: false,
   timeout: 30_000,

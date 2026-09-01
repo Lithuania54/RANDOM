@@ -1,4 +1,5 @@
 import type { LensId } from "@/features/discoveries/discovery";
+import { getCurrentAccount } from "@/features/auth/authorization";
 import { isLensId } from "@/features/discoveries/discovery";
 import { hasExactDiscoveryMedia } from "@/features/discoveries/discovery-media";
 import { ExploreExperience } from "@/features/explore/explore-experience";
@@ -15,7 +16,10 @@ function firstValue(value: string | string[] | undefined): string | undefined {
 }
 
 export default async function ExplorePage({ searchParams }: ExplorePageProps) {
-  const discoveries = await createServerDiscoveryRepository().listVerifiedDiscoveries();
+  const [discoveries, account] = await Promise.all([
+    createServerDiscoveryRepository().listVerifiedDiscoveries(),
+    getCurrentAccount(),
+  ]);
   const params = await searchParams;
   const lensParam = firstValue(params.lens);
   const selectedSlug = firstValue(params.selected);
@@ -42,6 +46,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
       initialView={initialView}
       initialMode={initialMode}
       initialLightPreset={initialLightPreset}
+      accountDisplayName={account?.displayName ?? null}
     />
   );
 }

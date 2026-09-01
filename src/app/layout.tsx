@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import "mapbox-gl/dist/mapbox-gl.css";
+import { AuthSessionSync } from "@/features/auth/auth-session-sync";
+import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import "@/styles/tokens.css";
 import "./globals.css";
 
@@ -28,9 +30,13 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const authEnabled = Boolean(getSupabasePublicConfig());
   return (
     <html lang="en" className={`${displayFont.variable} ${interfaceFont.variable}`}>
-      <body>{children}</body>
+      <body>
+        <AuthSessionSync enabled={authEnabled} />
+        {children}
+      </body>
     </html>
   );
 }

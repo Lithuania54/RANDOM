@@ -137,6 +137,12 @@ Twenty-six audited Vilnius records seed as approved published canonical places; 
 
 The implementation does not resolve the deferred opening-hour exception library or category-specific review dimension catalogue. Their tables enforce safe structural bounds without claiming final semantics.
 
+## Stage 6 identity evidence
+
+`auth.users` insertion now invokes `private.ensure_auth_profile` through an `after insert` trigger. The security-definer functions use an empty `search_path`, schema-qualified relations, and no client execution grant. An idempotent retry cannot replace `display_name`, `contributor_status`, or `onboarding_state`; protected values continue to come from database defaults. Existing auth users are backfilled by the same helper.
+
+The public projection remains `profiles`; `profile_settings` remains owner-only. Real authenticated Data API sessions prove own-setting access, cross-user invisibility/write denial, and anonymous denial without changing Stage 5 grants or policies. Signup initializes `profile_settings.onboarding_state = 'not_started'`, leaving Stage 7 to create preferences explicitly.
+
 ## Deferred decisions
 
 - Opening-hours representation library and exception semantics.

@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@10.34.5",
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "dev": "next dev",
@@ -16,6 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:auth:integration": "node scripts/with-local-supabase.mjs exec tsx scripts/verify-auth-integration.ts",
+    "test:e2e:auth": "node scripts/with-local-supabase.mjs exec playwright test --config=playwright.stage6.config.ts",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset --local",
@@ -32,6 +34,8 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.5",
+    "@supabase/supabase-js": "2.112.4",
     "mapbox-gl": "3.29.0",
     "next": "16.3.3",
     "react": "19.2.8",
