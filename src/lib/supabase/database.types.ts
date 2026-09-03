@@ -369,6 +369,88 @@ export type Database = {
           },
         ]
       }
+      onboarding_answers: {
+        Row: {
+          answer_key: string
+          answered_at: string
+          onboarding_version: string
+          question_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answer_key: string
+          answered_at?: string
+          onboarding_version: string
+          question_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answer_key?: string
+          answered_at?: string
+          onboarding_version?: string
+          question_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_answers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      onboarding_events: {
+        Row: {
+          answer_key: string | null
+          created_at: string
+          event_type: string
+          id: string
+          onboarding_version: string | null
+          operation_id: string
+          previous_answer_key: string | null
+          question_id: string | null
+          revision: number
+          user_id: string
+        }
+        Insert: {
+          answer_key?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          onboarding_version?: string | null
+          operation_id: string
+          previous_answer_key?: string | null
+          question_id?: string | null
+          revision: number
+          user_id: string
+        }
+        Update: {
+          answer_key?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          onboarding_version?: string | null
+          operation_id?: string
+          previous_answer_key?: string | null
+          question_id?: string | null
+          revision?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       opening_periods: {
         Row: {
           closes_at: string | null
@@ -643,21 +725,33 @@ export type Database = {
         Row: {
           created_at: string
           home_locale: string | null
+          onboarding_completed_at: string | null
+          onboarding_question_id: string | null
+          onboarding_revision: number
           onboarding_state: string
+          onboarding_version: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
           home_locale?: string | null
+          onboarding_completed_at?: string | null
+          onboarding_question_id?: string | null
+          onboarding_revision?: number
           onboarding_state?: string
+          onboarding_version?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
           home_locale?: string | null
+          onboarding_completed_at?: string | null
+          onboarding_question_id?: string | null
+          onboarding_revision?: number
           onboarding_state?: string
+          onboarding_version?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1271,6 +1365,42 @@ export type Database = {
           traits: string[]
           verification_status: string
           verified_at: string
+        }[]
+      }
+      reset_onboarding: {
+        Args: { p_expected_revision: number; p_operation_id: string }
+        Returns: {
+          new_revision: number
+          was_duplicate: boolean
+        }[]
+      }
+      save_onboarding_answer: {
+        Args: {
+          p_answer_key: string
+          p_current_question_id: string
+          p_expected_revision: number
+          p_onboarding_version: string
+          p_operation_id: string
+          p_preferences: Json
+          p_question_id: string
+          p_state: string
+        }
+        Returns: {
+          new_revision: number
+          was_duplicate: boolean
+        }[]
+      }
+      set_onboarding_state: {
+        Args: {
+          p_current_question_id: string
+          p_expected_revision: number
+          p_onboarding_version: string
+          p_operation_id: string
+          p_state: string
+        }
+        Returns: {
+          new_revision: number
+          was_duplicate: boolean
         }[]
       }
     }

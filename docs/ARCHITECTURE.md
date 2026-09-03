@@ -169,6 +169,12 @@ Use Vitest for pure domain/ranking tests, Testing Library for behavior, Playwrig
 
 Capture product events through a typed event catalogue. Capture technical metrics for map initialization, WebGL fallback, layer/source errors, viewport query latency, rank version, LCP, INP, CLS, memory, and map FPS samples. Do not log raw precise location or sensitive profile data into general analytics.
 
+## Stage 7 taste boundary
+
+`/onboarding` and `/account/taste` are dynamic, authenticated server routes. They read a compact owner-only snapshot and pass serializable data into one client interaction surface. Server Actions re-authenticate, validate the active definition and answer shape, deterministically derive the complete preference projection, then invoke a database transaction. No mutation accepts a user ID or uses a service-role credential.
+
+The transaction locks `profile_settings`, checks its monotonic revision, upserts the current answer, replaces only onboarding-sourced preferences, appends a private operation event, and advances state atomically. A unique operation ID makes uncertain retries safe. Stage 7 remains isolated from Explore and ranking: it stores explainable preference evidence but does not score or reorder discoveries.
+
 ## Risk register
 
 | Risk | Likelihood / impact | Mitigation and decision gate |

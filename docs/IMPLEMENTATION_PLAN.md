@@ -144,6 +144,8 @@ Completion criteria:
 
 Build comparative calibration, preference persistence, skip/resume, initial profile generation, and a restrained Explorer DNA result. Use no heavy Spline scene until the HTML/CSS interaction is validated.
 
+Status: complete on 2026-09-01. The versioned ten-question definition, deterministic recomputation, current-answer and append-only-history model, authenticated transactional RPCs, skip/resume/revise/reset flows, evidence-based identities, HTML/CSS/SVG Explorer DNA, responsive product routes, and development review route are implemented. See `ONBOARDING.md` and D-026.
+
 Completion criteria:
 
 - Choices map transparently to versioned preference updates.
@@ -213,4 +215,4 @@ For every implemented stage:
 
 ## Recommended next prompt
 
-Begin **Stage 7 — taste onboarding and Explorer identity** only after the product owner explicitly authorizes it. Read `AGENTS.md`, `docs/AUTHENTICATION.md`, `docs/RECOMMENDATION_ENGINE.md`, `docs/DATA_MODEL.md`, and the relevant identity/ranking decisions first. Build a comparative, explainable calibration that persists only the current user's versioned preferences through the established Supabase session/RLS boundary. Preserve anonymous Explore, Bright Pocket, the persistent Mapbox instance, and Stage 6 auth semantics. Do not begin Stage 8 production ranking, saves, community UI, Spline, or redesign work.
+Begin **Stage 8 — recommendation V1** only after the product owner explicitly reviews and authorizes the Stage 7 evidence. Read `AGENTS.md`, `docs/ONBOARDING.md`, `docs/RECOMMENDATION_ENGINE.md`, `docs/DATA_MODEL.md`, and D-026 first. Consume current signed preference evidence through a versioned, interpretable ranking boundary; implement candidate retrieval, context fit, distance, confidence adjustment, diversity, reasons, rank versioning, and instrumentation. Preserve anonymous Explore, Bright Pocket, the persistent Mapbox instance, Stage 7 revision/reset semantics, and the existing auth/RLS boundary. Do not begin saves, community UI, Spline, or a visual redesign.

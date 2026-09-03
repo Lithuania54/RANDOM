@@ -16,7 +16,7 @@ export default async function AccountPage() {
     <AuthShell
       eyebrow="Account"
       title={`Hello, ${account.displayName}.`}
-      introduction="This is the authenticated identity foundation. Taste, saves, reviews, and social profile features remain deliberately out of scope."
+      introduction="Your account keeps private taste calibration and authenticated contribution access. Explore remains open to everyone."
       footer={<Link href="/explore">Return to Explore</Link>}
     >
       <dl className={styles.accountList} data-auth-state="authenticated">
@@ -30,6 +30,9 @@ export default async function AccountPage() {
         </div>
       </dl>
       <div className={styles.actionRow}>
+        <Link className={styles.textAction} href="/account/taste">
+          Taste profile
+        </Link>
         <Link className={styles.textAction} href="/contribute">
           Contribution access
         </Link>

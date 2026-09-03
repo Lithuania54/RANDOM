@@ -143,6 +143,12 @@ The implementation does not resolve the deferred opening-hour exception library 
 
 The public projection remains `profiles`; `profile_settings` remains owner-only. Real authenticated Data API sessions prove own-setting access, cross-user invisibility/write denial, and anonymous denial without changing Stage 5 grants or policies. Signup initializes `profile_settings.onboarding_state = 'not_started'`, leaving Stage 7 to create preferences explicitly.
 
+## Stage 7 taste-onboarding evidence
+
+Migration `20260901000800_taste_onboarding.sql` extends `profile_settings` with the active definition version, next question, monotonic revision, completion time, and a `skipped` state. `onboarding_answers` is the current source of truth: one owner/version/question row holds the latest validated answer. `onboarding_events` is private append-only operation history containing prior/current answers, revision, timestamp, and a unique idempotency key.
+
+Authenticated users can select only their own answer and event rows. They receive no direct write grant. The schema-qualified, empty-`search_path` functions `save_onboarding_answer`, `set_onboarding_state`, and `reset_onboarding` authenticate with `auth.uid()`, reject stale revisions, and perform each transition atomically. A save recomputes and replaces only `user_preferences.source = 'onboarding'`; reset removes current onboarding answers and that derived projection while retaining operation history and future manual or behavioral evidence.
+
 ## Deferred decisions
 
 - Opening-hours representation library and exception semantics.

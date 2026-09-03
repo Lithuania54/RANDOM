@@ -364,3 +364,15 @@ Date: 2026-09-01 · Status: accepted
 **Consequences:** A broken trigger can block signup, so its function is deliberately small, schema-qualified, non-executable by client roles, and covered by pgTAP. Stage 7 receives `onboarding_state = 'not_started'` but no onboarding behavior.
 
 **Evidence:** Fresh reset, schema lint, 12 trigger-specific assertions within the 71-test database suite, real Supabase session checks, and confirmation E2E.
+
+## D-026 — Current answers plus append-only onboarding operations
+
+Date: 2026-09-01 · Status: accepted
+
+**Decision:** Treat one row per user/version/question in `onboarding_answers` as current truth, retain every start/answer/skip/reset operation in private `onboarding_events`, and replace the complete onboarding preference projection inside the same revision-checked transaction.
+
+**Why:** Users must be able to revise answers without accumulating duplicate influence, while uncertain retries, definition changes, and support investigations still need a trustworthy history. Recomputing from the full current set is easier to explain and test than incrementally mutating weights.
+
+**Consequences:** Client writes use authenticated, schema-qualified functions with monotonic revisions and unique operation IDs. `skipped` is distinct from incomplete or completed; question skips contribute no evidence. Reset removes current answers and onboarding-derived preferences but preserves history and future manual/behavioral evidence. Stage 8 owns candidate scoring and ranking separately.
+
+**Evidence:** Fourteen focused domain tests, 43 Stage 7 pgTAP assertions within the 114-assertion database suite, real User A/User B/anonymous sessions, and five local-Chrome onboarding flows cover completion, resume, skip, revision, reset, privacy, and retry behavior.
