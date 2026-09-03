@@ -9,10 +9,10 @@ import {
   toggleMobileSheetState,
   type MobileSheetState,
 } from "@/features/explore/mobile-sheet-state";
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 
 interface SelectedDiscoveryProps {
-  discovery: RankedDiscovery;
+  discovery: RankedDiscoveryView;
   saved: boolean;
   notice: string;
   layout?: "folio" | "split";
@@ -21,7 +21,7 @@ interface SelectedDiscoveryProps {
   journeyContext?: {
     position: number;
     total: number;
-    nextDiscovery: RankedDiscovery | null;
+    nextDiscovery: RankedDiscoveryView | null;
     found: boolean;
   };
   onClose: () => void;
@@ -232,7 +232,7 @@ export function SelectedDiscovery({
         <div className="discovery-detail__reason">
           <span>Why it fits</span>
           <ul>
-            {discovery.demoReasons.slice(0, 3).map((reason) => (
+            {discovery.reasons.slice(0, 3).map((reason) => (
               <li key={reason}>{reason}</li>
             ))}
           </ul>

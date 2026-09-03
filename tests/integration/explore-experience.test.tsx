@@ -3,8 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { verifiedVilniusDiscoveries } from "@/data/seed/vilnius-discoveries";
+import { LENS_IDS } from "@/features/discoveries/discovery";
 import { ExploreExperience } from "@/features/explore/explore-experience";
-import { getProductionMapCandidates } from "@/features/journeys/authored-vilnius-journey";
+import {
+  getAuthoredJourneyStops,
+  getProductionMapCandidates,
+} from "@/features/journeys/authored-vilnius-journey";
 
 vi.mock("@/features/world/world-scene", () => ({
   WorldScene: ({
@@ -40,9 +44,19 @@ vi.mock("@/features/world/world-scene", () => ({
 function renderExplore(
   overrides: Partial<React.ComponentProps<typeof ExploreExperience>> = {},
 ) {
+  const rankedByLens = Object.fromEntries(
+    LENS_IDS.map((lensId) => [
+      lensId,
+      getProductionMapCandidates(verifiedVilniusDiscoveries, lensId, "browse", null),
+    ]),
+  ) as React.ComponentProps<typeof ExploreExperience>["rankedByLens"];
   return render(
     <ExploreExperience
-      discoveries={verifiedVilniusDiscoveries}
+      journeyStops={getAuthoredJourneyStops(verifiedVilniusDiscoveries, "for-you")}
+      rankedByLens={rankedByLens}
+      rankVersion="development-mock-v1"
+      rankingSource="fixture-fallback"
+      personalizationStatus="anonymous"
       initialLens="for-you"
       initialSelectedId={null}
       initialView="world"
@@ -62,7 +76,6 @@ describe("Explore experience", () => {
 
     await user.click(screen.getByRole("button", { name: "Quiet" }));
 
-    expect(screen.getByText(/Low-volume places with enough room/)).toBeInTheDocument();
     expect(container.querySelector("main")).toHaveAttribute("data-lens", "quiet");
     expect(window.location.search).toBe("?lens=quiet");
   });

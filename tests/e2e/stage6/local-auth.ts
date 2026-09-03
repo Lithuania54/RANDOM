@@ -55,6 +55,11 @@ export async function deleteUserByEmail(email: string) {
   assert.ifError(error);
   const user = data.users.find((candidate) => candidate.email === email);
   if (!user) return;
+  const { error: interactionError } = await admin
+    .from("user_place_interactions")
+    .delete()
+    .eq("user_id", user.id);
+  assert.ifError(interactionError);
   const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
   assert.ifError(deleteError);
 }

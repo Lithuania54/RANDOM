@@ -2,7 +2,7 @@
 
 ## Objective and boundary
 
-Stage 7 learns how an authenticated person usually likes to experience Vilnius through concrete trade-offs. Anonymous Explore remains open. The output is explicit private preference evidence for Stage 8; it does not change the current mock ranking, claim personalization, or add saves/community behavior.
+Stage 7 learns how an authenticated person usually likes to experience Vilnius through concrete trade-offs. Anonymous Explore remains open. At Stage 7 completion the output was private evidence only; Stage 8 now consumes that frozen evidence through `vilnius-rank-v1` without changing the onboarding definition or adding saves/community behavior.
 
 Current definition: `vilnius-taste-v1` · 10 skippable comparisons · expected completion time 60–120 seconds. The data-driven definition is in `src/features/onboarding/onboarding-definition.ts`.
 
@@ -71,4 +71,4 @@ Verification includes 14 focused onboarding/identity unit tests, 114 pgTAP asser
 
 ## Stage 8 handoff
 
-Stage 8 may consume current signed preferences as explicit evidence, but owns candidate scoring, context fit, distance, confidence adjustment, diversity, ranking versions, and instrumentation. Stage 7 deliberately adds no ranking adapter and makes no “before/after recommendation” claim.
+Stage 8 consumes current signed preferences as explicit evidence and owns candidate scoring, context fit, distance, confidence adjustment, diversity, ranking versions, and instrumentation. It accepts only `source = 'onboarding'` rows whose `rule_version` is the frozen `vilnius-taste-v1`; behavioral preference rows remain outside taste match. Real-session tests prove current answers recompute that persisted projection, different answer sets change the ranked field, and User B cannot read or rank from User A's vector. Calibration findings are recorded in `RANKING_EVALUATION.md`; no Stage 7 deltas or confidences were silently changed.

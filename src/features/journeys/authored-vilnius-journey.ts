@@ -71,6 +71,6 @@ export function getProductionMapCandidates(
 
   return candidates.map((discovery, index) => ({
     ...discovery,
-    demoRank: index + 1,
+    rank: index + 1,
   }));
 }

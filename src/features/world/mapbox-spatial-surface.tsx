@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 import { Beacon, resolveBeaconState, type BeaconVariant } from "@/features/world/beacon";
 import {
   MapboxAdapter,
@@ -19,7 +19,7 @@ import type {
 
 interface MapboxSpatialSurfaceProps {
   accessToken: string | undefined;
-  discoveries: RankedDiscovery[];
+  discoveries: RankedDiscoveryView[];
   selectedId: string | null;
   activeDiscoveryId?: string | null;
   recenterToken: number;

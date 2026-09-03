@@ -149,6 +149,14 @@ Migration `20260901000800_taste_onboarding.sql` extends `profile_settings` with 
 
 Authenticated users can select only their own answer and event rows. They receive no direct write grant. The schema-qualified, empty-`search_path` functions `save_onboarding_answer`, `set_onboarding_state`, and `reset_onboarding` authenticate with `auth.uid()`, reject stale revisions, and perform each transition atomically. A save recomputes and replaces only `user_preferences.source = 'onboarding'`; reset removes current onboarding answers and that derived projection while retaining operation history and future manual or behavioral evidence.
 
+## Stage 8 recommendation evidence
+
+No Stage 8 migration is required. The existing `discoveries_near` RPC is the bounded spatial candidate boundary; the rank service joins its canonical IDs to RLS-visible `places`, `place_traits`, and `trait_definitions` for versioned domain features. Stored place-trait confidence remains null for the binary seed import. `vilnius-rank-v1` applies a documented conservative curated/source-rule confidence prior in code without rewriting database evidence.
+
+The existing `user_place_interactions` contract already supports `discovery_impression`, `discovery_opened`, and `discovery_dismissed`, plus rank position/version, Lens, coarse context, privacy-safe metadata, session ID, and owner-scoped idempotency. Stage 8 uses that table directly. Impressions and opens do not become Stage 9 saves; a detail close is not a dismissal. Normal writes use the authenticated caller and remain owner-only under the existing grants/RLS.
+
+Rank configuration stays in typed version-controlled code rather than a runtime table. This keeps `vilnius-rank-v1` reproducible from Git and avoids an untracked administrative configuration path. Result diagnostics are transient server-domain values, not database columns. Only canonical events needed for evaluation persist.
+
 ## Deferred decisions
 
 - Opening-hours representation library and exception semantics.

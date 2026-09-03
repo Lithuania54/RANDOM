@@ -1,11 +1,12 @@
 import type { LensId } from "@/features/discoveries/discovery";
 import { getCurrentAccount } from "@/features/auth/authorization";
 import { isLensId } from "@/features/discoveries/discovery";
-import { hasExactDiscoveryMedia } from "@/features/discoveries/discovery-media";
 import { ExploreExperience } from "@/features/explore/explore-experience";
 import type { ExploreMode } from "@/features/explore/explore-experience";
-import { createServerDiscoveryRepository } from "@/features/discoveries/server-discovery-repository";
+import { createExploreRankingBundle } from "@/features/recommendations/recommendation-server";
 import type { MapLightPreset } from "@/features/world/mapbox-spatial-model";
+
+export const dynamic = "force-dynamic";
 
 interface ExplorePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -16,21 +17,26 @@ function firstValue(value: string | string[] | undefined): string | undefined {
 }
 
 export default async function ExplorePage({ searchParams }: ExplorePageProps) {
-  const [discoveries, account] = await Promise.all([
-    createServerDiscoveryRepository().listVerifiedDiscoveries(),
-    getCurrentAccount(),
-  ]);
   const params = await searchParams;
   const lensParam = firstValue(params.lens);
   const selectedSlug = firstValue(params.selected);
   const viewParam = firstValue(params.view);
   const modeParam = firstValue(params.mode);
   const lightParam = firstValue(params.light);
+  const simulatePreferenceFailure =
+    process.env.NODE_ENV !== "production" &&
+    firstValue(params.rankFailure) === "preferences";
+  const [rankingBundle, account] = await Promise.all([
+    createExploreRankingBundle(selectedSlug, { simulatePreferenceFailure }),
+    getCurrentAccount(),
+  ]);
+  const allRankedDiscoveries = [
+    ...rankingBundle.journeyStops,
+    ...Object.values(rankingBundle.rankedByLens).flat(),
+  ];
   const initialLens: LensId = isLensId(lensParam) ? lensParam : "for-you";
   const initialSelectedId =
-    discoveries.find(
-      (discovery) => discovery.slug === selectedSlug && hasExactDiscoveryMedia(discovery),
-    )?.id ?? null;
+    allRankedDiscoveries.find((discovery) => discovery.slug === selectedSlug)?.id ?? null;
   const initialView = viewParam === "list" ? "list" : "world";
   const initialMode: ExploreMode = modeParam === "journey" ? "journey" : "browse";
   const initialLightPreset: MapLightPreset =
@@ -40,7 +46,11 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   return (
     <ExploreExperience
-      discoveries={discoveries}
+      journeyStops={rankingBundle.journeyStops}
+      rankedByLens={rankingBundle.rankedByLens}
+      rankVersion={rankingBundle.rankVersion}
+      rankingSource={rankingBundle.source}
+      personalizationStatus={rankingBundle.personalizationStatus}
       initialLens={initialLens}
       initialSelectedId={initialSelectedId}
       initialView={initialView}

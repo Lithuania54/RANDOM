@@ -1,9 +1,9 @@
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 
 import styles from "./journey-panel.module.css";
 
 interface JourneyPanelProps {
-  stops: RankedDiscovery[];
+  stops: RankedDiscoveryView[];
   selectedId: string | null;
   visitedIds: ReadonlySet<string>;
   nextStopId: string | null;

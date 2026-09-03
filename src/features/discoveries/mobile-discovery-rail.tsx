@@ -4,10 +4,10 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 
 import { getDiscoveryMedia } from "@/features/discoveries/discovery-media";
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 
 interface MobileDiscoveryRailProps {
-  discoveries: RankedDiscovery[];
+  discoveries: RankedDiscoveryView[];
   activeDiscoveryId: string | null;
   onActiveChange: (id: string) => void;
   onOpen: (id: string) => void;
@@ -104,9 +104,14 @@ export function MobileDiscoveryRail({
                 <Image
                   src={media.src}
                   alt=""
-                  fill
-                  sizes="(max-width: 760px) 88px, 1px"
-                  style={{ objectPosition: media.objectPosition }}
+                  width={78}
+                  height={108}
+                  style={{
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: media.objectPosition,
+                    width: "100%",
+                  }}
                 />
               </div>
               <button

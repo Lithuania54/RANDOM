@@ -13,9 +13,11 @@ describe("development-only mock ranking", () => {
 
     expect(firstPass).toHaveLength(9);
     expect(secondPass.map((item) => item.id)).toEqual(firstPass.map((item) => item.id));
-    expect(firstPass.map((item) => item.demoRank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(firstPass.every((item) => item.demoReasons.length === 3)).toBe(true);
-    expect(firstPass.every((item) => item.demoReason === item.demoReasons[0])).toBe(true);
+    expect(firstPass.map((item) => item.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(firstPass.every((item) => item.reasons.length === 3)).toBe(true);
+    expect(firstPass.every((item) => item.rankVersion === "development-mock-v1")).toBe(
+      true,
+    );
   });
 
   it("changes the ordered field when the active lens changes", () => {
@@ -35,7 +37,7 @@ describe("development-only mock ranking", () => {
 
   it("maps numeric demo values to human-readable bands", () => {
     expect(formatDemoRelevance(0.9)).toBe("strong");
-    expect(formatDemoRelevance(0.75)).toBe("considered");
-    expect(formatDemoRelevance(0.5)).toBe("exploratory");
+    expect(formatDemoRelevance(0.75)).toBe("worth-a-look");
+    expect(formatDemoRelevance(0.5)).toBe("different-direction");
   });
 });

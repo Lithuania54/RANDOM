@@ -1,135 +1,104 @@
 # Recommendation Engine V1
 
-## Goal
+## Implemented boundary
 
-Rank a small set of nearby, eligible discoveries in a way that is useful, diverse, explainable, and reproducible. V1 is deterministic TypeScript/SQL with versioned configuration. It does not require embeddings, collaborative filtering, or a separate ranking service.
+Stage 8 is deterministic TypeScript over bounded Stage 5 PostGIS candidates. The active version is **`vilnius-rank-v1`**. Version-controlled `rank-config.ts` identifies factor weights, distance curve, evidence policy, qualitative thresholds, diversity, exploration, stability, and the frozen `vilnius-taste-v1` input. Lens copy and rank modifiers share `lenses.ts`.
 
-## Ranking pipeline
-
-```text
-context + user + lens
-  → eligibility filters
-  → spatial candidate retrieval
-  → normalized feature calculation
-  → weighted score
-  → confidence adjustment
-  → diversity rerank
-  → 5–15 results + reasons + rank version
-```
-
-### 1. Context
-
-Inputs may include location or selected map area, radius/viewport, current or chosen time, lens, budget, available duration, mobility mode, and authenticated taste profile. Missing inputs remain unknown; do not invent precision.
-
-### 2. Hard eligibility
-
-Remove candidates that are unpublished, rejected, permanently closed, outside hard geographic/time constraints, inaccessible under a selected constraint, blocked by the user, or lacking the minimum content/provenance required for display. Hard constraints are never softened by a high taste score.
-
-### 3. Candidate generation
-
-Use PostGIS to retrieve a bounded pool near the point or inside the viewport. Apply coarse category/time/lens predicates in SQL. V1 may retrieve roughly 50–200 candidates before ranking, but the value must be profiled and capped rather than treated as a promise.
-
-## Features
-
-Normalize every factor to `[0,1]` and keep its raw evidence.
-
-| Factor | Meaning | Initial weight |
-| --- | --- | ---: |
-| `taste_match` | Similarity between confident user and place traits | 0.32 |
-| `context_fit` | Time, duration, open/event status, budget, mood/lens | 0.18 |
-| `quality` | Structured ratings/editorial quality with sample confidence | 0.12 |
-| `distance_fit` | Useful decay by mode/radius, not simply “nearest wins” | 0.12 |
-| `novelty` | Not recently shown/visited; less obvious discovery | 0.10 |
-| `behavior_fit` | Similarity to the user's explicit positive/negative history | 0.08 |
-| `community_confidence` | Confirmation, accuracy, provenance, moderation quality | 0.08 |
-
-Weights sum to 1.0 and live in a typed, versioned configuration, optionally overridden by lens. These are prototype priors, not learned truth.
-
-### Taste similarity
-
-Compute a confidence-weighted similarity across overlapping traits. A simple V1 form is weighted cosine similarity or one minus normalized weighted distance. Ignore dimensions with insufficient confidence rather than treating them as neutral evidence. Keep explicit preferences more influential than weak behavioral inference.
-
-### Distance fit
-
-Use a mode- and context-dependent decay curve. A 20-minute walk may be acceptable for a viewpoint and poor for a quick coffee. Distance cannot exceed the user's hard radius, but it should not dominate within a reasonable band.
-
-### Quality and community confidence
-
-Use Bayesian/shrunk aggregates so one five-star review does not beat a well-supported place. Curated editorial confidence, source freshness, confirmation counts, and report status are separate inputs. Community origin is a visible provenance state, not a negative score by itself.
-
-## Score
+`/explore` is forced dynamic. A server-only service retrieves candidates, validates hard eligibility, reads only the current session's RLS-protected preferences/interactions, ranks every Lens, and serializes product-safe views. Raw preferences, numeric scores, reliability, and factor diagnostics never cross into Explore. Development-only `/design-review/ranking` exposes diagnostics for product review.
 
 ```text
-base = Σ(weight[factor] × factor_value)
-adjusted = base × evidence_reliability
-final = clamp(adjusted - repetition_penalty, 0, 1)
-display_score = round(final × 100)
+request context + current session
+  → discoveries_near (PostGIS, 15 km, limit 100)
+  → public place/trait enrichment
+  → hard display eligibility
+  → available feature calculation
+  → renormalized weighted score
+  → evidence reliability
+  → deterministic diversity/exploration rerank
+  → 8 product results + reasons + rank version
 ```
 
-`evidence_reliability` reflects how much real user/place evidence exists and has a conservative floor so cold-start results remain useful. It must not hide new community places solely because they have fewer interactions. A separate editorial/community exploration quota protects discovery.
+## Inputs and hard eligibility
 
-A numeric match is shown only after UX research confirms users understand it and the score is calibrated. Until then, use labels such as “strong match” with specific reasons. Seed/mock scores must be marked as demonstration data in development.
+Production V1 knows the selected Lens, a documented central-Vilnius anchor, a 15 km radius, signed preferences when authenticated, and actual recorded interactions. Budget, duration, mobility mode, mood, live opening state, and event state remain unknown. `Tonight` means evidenced night-suitability/atmosphere only; it never means “open tonight.”
 
-## Discovery Lenses
+`discoveries_near` removes unpublished, rejected, unverified, permanently closed, and out-of-radius rows before TypeScript. The domain repeats explicit eligibility flags and additionally requires complete editorial/source fields plus an approved exact-place photo. The current RPC returns 26 published rows; eight pass the production display gate. A score can never restore a blocked row. Database failure uses a labeled deterministic fixture fallback; preference failure retains the PostGIS pool and falls back to anonymous-safe factors.
 
-A lens changes interpretation, not just visibility. Each lens configuration may:
+## Factors and missing evidence
 
-- adjust feature weights;
-- boost or suppress trait/category ranges;
-- change distance/duration tolerance;
-- require time/event eligibility;
-- set diversity quotas;
-- provide a short editorial explanation and atmosphere token.
+| Factor | Prior | Current evidence |
+| --- | ---: | --- |
+| Taste match | .32 | Current explicit onboarding/manual preferences and place traits |
+| Context fit | .18 | Shared Lens definition and audited positive traits |
+| Quality | .12 | Editorial completeness, exact-place media, known price context, two sources |
+| Distance fit | .12 | PostGIS geodesic distance from the current anchor |
+| Novelty | .10 | Actual recent impressions/opens/visits, otherwise a documented discovery prior |
+| Behavior fit | .08 | Available only for explicit saved/liked/visited/dismissed/disliked evidence |
+| Community confidence | .08 | Verification, moderation, provenance class, and source count; no fake votes |
 
-Lens IDs and configurations are versioned. Product copy and map styling consume the same lens definition so visual mood cannot drift from rank behavior.
+Unavailable factors do not receive zero. Their weights are removed and remaining available weights are renormalized. Separately:
 
-## Diversity reranking
+```text
+coverage = Σ(base weight × available factor confidence)
+reliability = 0.72 + 0.28 × clamp(coverage)
+final score = renormalized base score × reliability
+```
 
-After base scoring, greedily select the final set with explicit penalties/caps for near-duplicates:
+The `0.72` floor keeps cold start useful without disguising uncertainty. Scores remain internal. Product surfaces use `Strong match`, `Worth a look`, or `A different direction` and 1–3 factual reasons.
 
-- avoid adjacent records with the same category or source;
-- limit multiple discoveries at the same venue;
-- prefer geographic spread appropriate to zoom;
-- reserve at least one exploratory result when enough eligible evidence exists;
-- keep selected/saved items stable during small map movements.
+## Taste, context, and distance
 
-This can begin as deterministic category/geohash caps and later evolve to maximal marginal relevance. Never randomize the whole result list; “Surprise Me” samples from a high-quality eligible band with a logged seed.
+Taste uses only overlapping supported dimensions. For each overlap:
 
-## Explanations
+```text
+compatibility = (1 + userValue × placeValue) / 2
+weight = userConfidence × effectivePlaceConfidence
+tasteMatch = weighted mean(compatibility)
+```
 
-Generate “why it matches” from the largest positive, well-supported factor contributions and factual context. Examples: “quiet and architectural, 12 minutes away” or “open tonight and unlike places you usually see.” Do not infer unsupported identity claims or use generic AI copy. Return structured reason codes plus authored templates so copy is testable and localizable.
+User values are signed, so `quiet +0.8` yields `0.9` compatibility with a quiet place while `quiet -0.8` yields `0.1`. Absence of a place trait is not treated as its opposite. Seed place confidence is currently null; curated/source-rule presence receives a conservative versioned `0.65` ranking prior rather than rewriting seed evidence.
 
-## Cold start and learning
+Lens context starts from a restrained baseline, adds configured preferred traits, and subtracts configured suppressed traits. Lenses also modify factor weights and distance tolerance. Distance is quantized to 250 m for stability, then uses:
 
-Before onboarding, use contextual relevance, curated quality, distance, and a deliberate variety prior. Comparative onboarding writes explicit trait preferences and confidence. Later interactions update separate behavioral aggregates; they never silently overwrite explicit choices. Negative signals such as dismissal require context—one dismissal is not a permanent dislike.
+```text
+exp(-((quantizedDistance / (3500 × lensTolerance)) ^ 1.25))
+```
 
-Only track useful canonical events defined in `DATA_MODEL.md`. Down-weight repeated impressions and accidental opens; saves, explicit likes/dislikes, visits, and structured reviews carry progressively stronger evidence.
+This affects 12% of the prior and never claims travel time.
 
-## Reproducibility and privacy
+## Diversity, exploration, and stability
 
-Every impression records rank configuration version, lens, candidate/rank position, displayed score/label, reason codes, and only the coarse context needed to debug it. Avoid general analytics payloads containing exact location or full taste vectors. Define retention and consent before production behavior collection.
+The greedy reranker penalizes repeated category, neighborhood, and candidates within 350 m, with a soft maximum of three per category when alternatives exist. When supply exceeds output, the last slot may be replaced by a high-quality eligible candidate outside the strongest taste pattern. The policy is deterministic and cannot bypass eligibility.
 
-## Test strategy
+Stability comes from 250 m distance buckets, a `.004` near-tie band, quality/distance/stable-ID tie breaking, and selected-item pinning while still eligible. Markers update imperatively through the existing adapter; Lens, selection, rail, list, Journey, and Back do not remount Mapbox. Journey remains a fixed authored four-stop connector and is not dynamically routed.
 
-- Unit tests for factor normalization, missing evidence, decay curves, and score bounds.
-- Golden fixtures for representative Explorer profiles and Vilnius candidates.
-- Property tests: hard-ineligible items never surface; changing a positive trait cannot reduce its direct factor; outputs remain bounded.
-- Diversity tests for category, venue, geography, and exploratory quotas.
-- Explanation tests ensure each reason maps to actual evidence.
-- SQL integration tests confirm spatial limits and indexes.
-- Offline evaluation reports compare rank versions on the same fixtures before a configuration changes.
+## Reasons and result contracts
 
-## Acceptance criteria for V1 ranking
+The domain result contains rank, version, internal score, reliability, factor contributions, structured reason codes, qualitative band, and exploration state. `toRankedDiscoveryView` strips diagnostics before serialization. Authored templates render `taste_trait_match`, `lens_trait_fit`, `nearby_distance`, `curated_evidence`, and `novel_direction`. A reason is emitted only from present scoring evidence; no LLM or generic generated copy is used.
 
-- The same inputs and rank version produce the same ordered result.
-- Weights and lens modifiers are centralized and validated.
-- Every result includes factor contributions and at least one supported reason.
-- Hard constraints and moderation status cannot be bypassed by scoring.
-- The final set is 5–15 items and satisfies defined diversity rules when supply allows.
-- Rank latency is measured against the V1 candidate pool and fits the Explore interaction budget.
-- No embeddings, model API, or vector database are required.
+## Instrumentation and privacy
 
-## Later evolution
+The typed endpoint accepts `discovery_impression`, `discovery_opened`, and reserved explicit `discovery_dismissed`. Closing detail is not misclassified as dismissal. Stage 9 saves remain local and are not persisted. Impressions are deduplicated by session + rank version + Lens + discovery; database idempotency protects refresh/retry. Stored context includes rank version/position, Lens, qualitative label, reason-code names, exploration state, and city-level context—never raw taste, internal score, or precise location. Anonymous calls are acknowledged without private writes.
 
-Add collaborative signals, learned weights, embeddings, or pgvector only when behavior volume and offline evaluation demonstrate a specific ranking gap. Any learned system must preserve provenance, constraint enforcement, diversity, reason generation, and rollback to a known rank version.
+Normal ranking uses the caller's cookie session and publishable key. User A cannot read User B preferences or interactions; anonymous users cannot read either relation. No service credential exists in application ranking code.
 
+## Performance and evidence
+
+Twenty warm local development requests against 26 PostGIS candidates recorded:
+
+| Phase | Median | p95 |
+| --- | ---: | ---: |
+| Candidate retrieval + enrichment | 49.77 ms | 68.91 ms |
+| Feature calculation | 0.13 ms | 0.18 ms |
+| Diversity rerank | 0.06 ms | 0.14 ms |
+| Total | 49.94 ms | 69.11 ms |
+
+This is local small-corpus evidence, not a production-scale claim. Tests cover determinism, score bounds, signed negatives, missing factors, hard eligibility, reason grounding, diversity, exploration, selected stability, stable ties, and small movement. Real sessions prove the 26-row RPC pool and persisted `vilnius-taste-v1` preferences change results while RLS holds. Browser flows cover cold start, two profiles, Lens rerank, preference revision, safe fallback, event writes, and one Mapbox initialization.
+
+## Known limits
+
+- Only eight records currently meet the exact-media production gate, so all eight surface and exploration changes order rather than membership.
+- Outdoor/active, experimental, food-led, social, atmospheric, and night-friendly supply is thin; `Tonight` has no live eligibility.
+- Place traits are one-sided presence with null stored confidence; the conservative rank prior needs content-owner calibration.
+- Behavior fit is normally unavailable until meaningful explicit interaction evidence exists. Repeated impressions/opens primarily affect novelty.
+- Numeric match display remains blocked pending UX calibration. Learned weights, embeddings, collaborative filtering, pgvector, and model-generated reasons remain out of scope.

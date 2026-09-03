@@ -175,6 +175,16 @@ Capture product events through a typed event catalogue. Capture technical metric
 
 The transaction locks `profile_settings`, checks its monotonic revision, upserts the current answer, replaces only onboarding-sourced preferences, appends a private operation event, and advances state atomically. A unique operation ID makes uncertain retries safe. Stage 7 remains isolated from Explore and ranking: it stores explainable preference evidence but does not score or reorder discoveries.
 
+## Stage 8 recommendation boundary
+
+`/explore` now calls one server-only recommendation service on every request. It uses the caller's cookie-aware Supabase client to run the bounded `discoveries_near` PostGIS RPC, enrich the compact rows with public canonical state and trait evidence, and read only that caller's `user_preferences` and recent interactions. The pure `vilnius-rank-v1` domain ranker owns feature calculation, missing-factor renormalization, reliability, diversity, exploration, reasons, and stable ties. SQL remains responsible for spatial/hard database eligibility; React and Mapbox receive only final product-safe ranked views.
+
+Every Lens is ranked on the server during the request. The client switches among those final sets without receiving a preference vector or invoking rank code. The Explore route is explicitly dynamic and neither personalized output nor session data enters a shared cache. Candidate failure falls back to accepted verified fixtures; preference failure falls back to cold-start factors over the same PostGIS pool. Both states remain inspectable through non-sensitive root attributes and the development-only ranking review.
+
+`ExploreExperience → WorldScene → MapboxSpatialSurface → MapboxAdapter` remains unchanged as the persistent rendering path. Rank changes synchronize marker hosts and the hybrid layer imperatively. The authored Journey continues to use its fixed four eligible stops rather than personalized routing. Beacons, mobile rail, and semantic list consume the same ranked array, so accessibility order cannot drift from the map order.
+
+Recommendation instrumentation uses a narrow authenticated Route Handler and the existing owner-only `user_place_interactions` table. It records version, Lens, position, qualitative label, reason-code names, exploration state, and city-level context. It excludes raw taste, internal scores, and precise location; anonymous events produce no private row.
+
 ## Risk register
 
 | Risk | Likelihood / impact | Mitigation and decision gate |

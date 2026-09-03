@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import type { LensId } from "@/features/discoveries/discovery";
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 import type { BeaconVariant } from "@/features/world/beacon";
 import { MapboxFallback } from "@/features/world/mapbox-fallback";
 import {
@@ -25,7 +25,7 @@ const MapboxSpatialSurface = dynamic(
 );
 
 interface WorldSceneProps {
-  discoveries: RankedDiscovery[];
+  discoveries: RankedDiscoveryView[];
   selectedId: string | null;
   activeDiscoveryId?: string | null;
   activeLens: LensId;

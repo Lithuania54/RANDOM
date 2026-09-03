@@ -45,7 +45,7 @@ export default async function Playful3DPage({ searchParams }: Playful3DPageProps
   );
   const discoveries = [...required, ...remaining]
     .slice(0, 7)
-    .map((discovery, index) => ({ ...discovery, demoRank: index + 1 }));
+    .map((discovery, index) => ({ ...discovery, rank: index + 1 }));
 
   const treatment = PLAYFUL_3D_TREATMENTS.includes(treatmentParam as Playful3DTreatmentId)
     ? (treatmentParam as Playful3DTreatmentId)

@@ -376,3 +376,18 @@ Date: 2026-09-01 · Status: accepted
 **Consequences:** Client writes use authenticated, schema-qualified functions with monotonic revisions and unique operation IDs. `skipped` is distinct from incomplete or completed; question skips contribute no evidence. Reset removes current answers and onboarding-derived preferences but preserves history and future manual/behavioral evidence. Stage 8 owns candidate scoring and ranking separately.
 
 **Evidence:** Fourteen focused domain tests, 43 Stage 7 pgTAP assertions within the 114-assertion database suite, real User A/User B/anonymous sessions, and five local-Chrome onboarding flows cover completion, resume, skip, revision, reset, privacy, and retry behavior.
+
+## D-027 — Version-controlled deterministic recommendation V1
+
+Date: 2026-09-03
+Status: proposed for product-owner acceptance
+
+**Decision:** Use `vilnius-rank-v1` as a server-side, version-controlled TypeScript ranker over the existing bounded PostGIS candidate RPC. Keep the documented `.32/.18/.12/.12/.10/.08/.08` factor priors, renormalize genuinely available factors, apply a separate reliability floor, use signed confidence-weighted trait compatibility, then perform deterministic diversity/exploration reranking. The shared versioned Lens definitions feed both product copy and rank modifiers. Product Explore receives only qualitative ranked views and structured authored reasons; numeric diagnostics remain development-only.
+
+**Why:** Two people in the same Vilnius context must see defensibly different fields without introducing black-box models or leaking private taste. Keeping configuration in Git makes each order reproducible and reviewable. Separating score quality from evidence reliability keeps cold start useful and missing evidence honest.
+
+**Consequences:** `/explore` is dynamic and ranks with the caller's RLS session; no personalized result enters shared caching. The current 26-row spatial pool yields eight exact-media eligible results. A `0.65` effective confidence prior is applied only in ranking to curated/source-rule traits whose stored seed confidence is null. Distance uses 250 m buckets and an explicit decay. Mapbox remains persistent, Journey stays authored, and Stage 9 saves remain local. Canonical impression/open events use the existing owner-only interaction table without raw taste, exact location, or internal score. `Tonight` remains night-suitability, not live opening status.
+
+**Evidence:** Pure tests cover determinism, bounds, hard eligibility, signed negatives, missing factors, reasons, diversity, exploration, selection, tie breaking, and small movement. A real-session integration uses 26 PostGIS candidates and persisted `vilnius-taste-v1` projections; User A/User B top results differ and RLS hides cross-user evidence. Local Chrome covers anonymous, two profiles, Lens, revision, failure fallback, instrumentation, and one Mapbox initialization. Twenty warm local runs record 49.94 ms median / 69.11 ms p95 total on the small corpus. Captures and profile findings are indexed under `artifacts/stage-8/ranking/` and `RANKING_EVALUATION.md`.
+
+**Review trigger:** Product-owner acceptance of the factor/confidence priors, exact-media gate, `Tonight` limitation, and documented supply gaps. Any later weight, template, distance, reliability, or diversity change requires a new rank version and offline comparison; do not mutate `vilnius-rank-v1` in place.

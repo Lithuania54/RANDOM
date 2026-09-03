@@ -934,6 +934,11 @@ a:focus-visible {
   position: relative;
 }
 
+.discovery-detail__sheet-grab-area,
+.discovery-detail__sheet-status {
+  display: none;
+}
+
 .discovery-detail {
   background: var(--surface-paper);
   box-shadow: -16px 0 50px rgb(32 34 31 / 13%);
@@ -961,7 +966,7 @@ a:focus-visible {
 .discovery-detail__image {
   background: var(--surface-quiet);
   margin: 0;
-  min-height: 0;
+  min-height: 1px;
   overflow: hidden;
   position: relative;
 }

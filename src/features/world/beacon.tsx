@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 
 export type BeaconState =
   | "default"
@@ -26,7 +26,7 @@ export type BeaconVariant =
   "aperture" | "orbit" | "quiet" | "route-stop" | "sticker-mark" | "stamp";
 
 interface BeaconProps {
-  discovery: RankedDiscovery;
+  discovery: RankedDiscoveryView;
   state: BeaconState;
   variant?: BeaconVariant;
   position?: BeaconPosition;
@@ -43,7 +43,7 @@ export interface BeaconStateContext {
 }
 
 export function resolveBeaconState(
-  discovery: RankedDiscovery,
+  discovery: RankedDiscoveryView,
   selectedId: string | null,
   isTonightLens: boolean,
   context: BeaconStateContext = {},
@@ -56,8 +56,8 @@ export function resolveBeaconState(
   if (discovery.id === context.activeDiscoveryId) return "focus";
   if (isTonightLens && discovery.timeContext === "evening") return "now";
   if (discovery.communityFlag) return "community";
-  if (discovery.demoRelevance >= 0.82) return "high";
-  if (discovery.demoRelevance >= 0.68) return "medium";
+  if (discovery.qualitativeMatch === "strong") return "high";
+  if (discovery.qualitativeMatch === "worth-a-look") return "medium";
   return "default";
 }
 

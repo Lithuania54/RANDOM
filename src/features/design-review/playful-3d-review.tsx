@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 
 import { getDiscoveryMedia } from "@/features/discoveries/discovery-media";
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 import { WorldScene } from "@/features/world/world-scene";
 import {
   DEFAULT_WORLD_PRESENTATION,
@@ -20,7 +20,7 @@ import styles from "./playful-3d-review.module.css";
 export type Playful3DMode = "explore" | "journey" | "selected" | "event" | "lighting";
 
 interface Playful3DReviewProps {
-  discoveries: RankedDiscovery[];
+  discoveries: RankedDiscoveryView[];
   initialTreatment: Playful3DTreatmentId;
   initialMode: Playful3DMode;
   initialLight: MapLightPreset;
@@ -116,7 +116,7 @@ function JourneyPreview() {
   );
 }
 
-function SelectedPanel({ discovery }: { discovery: RankedDiscovery }) {
+function SelectedPanel({ discovery }: { discovery: RankedDiscoveryView }) {
   const media = getDiscoveryMedia(discovery);
 
   return (
@@ -138,7 +138,7 @@ function SelectedPanel({ discovery }: { discovery: RankedDiscovery }) {
       <div className={styles.selectedCopy}>
         <p>FOUND · JOURNEY STOP 02</p>
         <h1>{discovery.name}</h1>
-        <strong>{discovery.demoReason}</strong>
+        <strong>{discovery.reasons[0]}</strong>
         <p>{discovery.editorialSentence}</p>
         <dl>
           <div>
@@ -170,7 +170,7 @@ function EventPanel({
   onSelect,
 }: {
   activeIndex: number;
-  discoveries: RankedDiscovery[];
+  discoveries: RankedDiscoveryView[];
   onSelect: (index: number) => void;
 }) {
   const active = eventStudies[activeIndex];

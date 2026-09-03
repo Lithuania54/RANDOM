@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { isLensId, type Discovery, type LensId } from "@/features/discoveries/discovery";
+import { isLensId, type LensId } from "@/features/discoveries/discovery";
 import { DiscoveryList } from "@/features/discoveries/discovery-list";
 import { MobileDiscoveryRail } from "@/features/discoveries/mobile-discovery-rail";
 import { SelectedDiscovery } from "@/features/discoveries/selected-discovery";
-import {
-  getAuthoredJourneyStops,
-  getProductionMapCandidates,
-} from "@/features/journeys/authored-vilnius-journey";
 import { JourneyPanel } from "@/features/journeys/journey-panel";
 import { type MobileSheetState } from "@/features/explore/mobile-sheet-state";
 import { DiscoveryLensControl } from "@/features/recommendations/discovery-lens-control";
 import { getDiscoveryLens } from "@/features/recommendations/lenses";
+import { recordRecommendationEvent } from "@/features/recommendations/recommendation-events";
+import type {
+  PersonalizationStatus,
+  RankedDiscoveryView,
+  RankingSource,
+} from "@/features/recommendations/ranking-contract";
 import { WorldScene } from "@/features/world/world-scene";
 import {
   PRODUCTION_EXPLORE_PRESENTATION,
@@ -31,22 +33,53 @@ interface ExploreHistoryState {
 
 interface ExploreExperienceProps {
   accountDisplayName?: string | null;
-  discoveries: Discovery[];
+  journeyStops: RankedDiscoveryView[];
   initialLens: LensId;
   initialSelectedId: string | null;
   initialView: "world" | "list";
   initialMode?: ExploreMode;
   initialLightPreset?: MapLightPreset;
+  personalizationStatus: PersonalizationStatus;
+  rankedByLens: Record<LensId, RankedDiscoveryView[]>;
+  rankingSource: RankingSource;
+  rankVersion: string;
+}
+
+function uniqueDiscoveries(discoveries: readonly RankedDiscoveryView[]) {
+  return [...new Map(discoveries.map((discovery) => [discovery.id, discovery])).values()];
+}
+
+function rankedCandidates(
+  rankedByLens: Record<LensId, RankedDiscoveryView[]>,
+  journeyStops: readonly RankedDiscoveryView[],
+  lensId: LensId,
+  mode: ExploreMode,
+  selectedId: string | null,
+): RankedDiscoveryView[] {
+  const browse = rankedByLens[lensId];
+  const ordered =
+    mode === "journey" ? uniqueDiscoveries([...journeyStops, ...browse]) : browse;
+  const selected = uniqueDiscoveries([
+    ...Object.values(rankedByLens).flat(),
+    ...journeyStops,
+  ]).find((discovery) => discovery.id === selectedId);
+  if (!selected || ordered.some((discovery) => discovery.id === selected.id))
+    return ordered;
+  return [...ordered.slice(0, Math.max(0, ordered.length - 1)), selected];
 }
 
 export function ExploreExperience({
   accountDisplayName = null,
-  discoveries,
+  journeyStops,
   initialLens,
   initialSelectedId,
   initialView,
   initialMode = "browse",
   initialLightPreset = "day",
+  personalizationStatus,
+  rankedByLens,
+  rankingSource,
+  rankVersion,
 }: ExploreExperienceProps) {
   const [activeLens, setActiveLens] = useState(initialLens);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
@@ -54,8 +87,9 @@ export function ExploreExperience({
   const [mode, setMode] = useState<ExploreMode>(initialMode);
   const lightPreset = initialLightPreset;
   const [activeDiscoveryId, setActiveDiscoveryId] = useState<string | null>(() => {
-    const candidates = getProductionMapCandidates(
-      discoveries,
+    const candidates = rankedCandidates(
+      rankedByLens,
+      journeyStops,
       initialLens,
       initialMode,
       initialSelectedId,
@@ -69,14 +103,11 @@ export function ExploreExperience({
   const [notice, setNotice] = useState("");
   const [locationState, setLocationState] = useState("Centred on Vilnius");
   const [locationUnavailable, setLocationUnavailable] = useState(false);
+  const recordedImpressions = useRef(new Set<string>());
 
   const mapDiscoveries = useMemo(
-    () => getProductionMapCandidates(discoveries, activeLens, mode, selectedId),
-    [activeLens, discoveries, mode, selectedId],
-  );
-  const journeyStops = useMemo(
-    () => getAuthoredJourneyStops(discoveries, activeLens),
-    [activeLens, discoveries],
+    () => rankedCandidates(rankedByLens, journeyStops, activeLens, mode, selectedId),
+    [activeLens, journeyStops, mode, rankedByLens, selectedId],
   );
   const journeyStopIds = useMemo(
     () => journeyStops.map((discovery) => discovery.id),
@@ -120,7 +151,10 @@ export function ExploreExperience({
     ) => {
       const params = new URLSearchParams();
       if (nextLens !== "for-you") params.set("lens", nextLens);
-      const selected = discoveries.find((discovery) => discovery.id === nextSelectedId);
+      const selected = uniqueDiscoveries([
+        ...Object.values(rankedByLens).flat(),
+        ...journeyStops,
+      ]).find((discovery) => discovery.id === nextSelectedId);
       if (selected) params.set("selected", selected.slug);
       if (nextView === "list") params.set("view", "list");
       if (nextMode === "journey") params.set("mode", "journey");
@@ -136,7 +170,7 @@ export function ExploreExperience({
         window.history.replaceState(historyState, "", href);
       }
     },
-    [discoveries, lightPreset],
+    [journeyStops, lightPreset, rankedByLens],
   );
 
   const applyUrlState = useCallback(
@@ -146,7 +180,13 @@ export function ExploreExperience({
       const nextLens: LensId = isLensId(lensParam) ? lensParam : "for-you";
       const nextMode: ExploreMode = params.get("mode") === "journey" ? "journey" : "browse";
       const nextView = params.get("view") === "list" ? "list" : "world";
-      const candidates = getProductionMapCandidates(discoveries, nextLens, nextMode, null);
+      const candidates = rankedCandidates(
+        rankedByLens,
+        journeyStops,
+        nextLens,
+        nextMode,
+        null,
+      );
       const selectedSlug = params.get("selected");
       const nextSelectedId =
         candidates.find((discovery) => discovery.slug === selectedSlug)?.id ?? null;
@@ -159,7 +199,7 @@ export function ExploreExperience({
       setSheetState(nextSelectedId ? (historyState?.sheetState ?? "partial") : "partial");
       setNotice("");
     },
-    [discoveries],
+    [journeyStops, rankedByLens],
   );
 
   useEffect(() => {
@@ -171,9 +211,20 @@ export function ExploreExperience({
     return () => window.removeEventListener("popstate", handlePopState);
   }, [applyUrlState]);
 
+  useEffect(() => {
+    if (mode !== "browse") return;
+    for (const discovery of mapDiscoveries) {
+      const key = `${discovery.rankVersion}:${activeLens}:${discovery.id}`;
+      if (recordedImpressions.current.has(key)) continue;
+      recordedImpressions.current.add(key);
+      void recordRecommendationEvent("discovery_impression", discovery, activeLens);
+    }
+  }, [activeLens, mapDiscoveries, mode]);
+
   function changeLens(nextLens: LensId) {
-    const nextCandidates = getProductionMapCandidates(
-      discoveries,
+    const nextCandidates = rankedCandidates(
+      rankedByLens,
+      journeyStops,
       nextLens,
       mode,
       selectedId,
@@ -191,6 +242,10 @@ export function ExploreExperience({
   }
 
   function selectDiscovery(id: string) {
+    const discovery = mapDiscoveries.find((candidate) => candidate.id === id);
+    if (discovery && mode === "browse") {
+      void recordRecommendationEvent("discovery_opened", discovery, activeLens);
+    }
     setActiveDiscoveryId(id);
     setSelectedId(id);
     setView("world");
@@ -234,7 +289,8 @@ export function ExploreExperience({
     setMode("browse");
     setSelectedId(null);
     setActiveDiscoveryId(
-      getProductionMapCandidates(discoveries, activeLens, "browse", null)[0]?.id ?? null,
+      rankedCandidates(rankedByLens, journeyStops, activeLens, "browse", null)[0]?.id ??
+        null,
     );
     setView("world");
     setSheetState("partial");
@@ -353,6 +409,9 @@ export function ExploreExperience({
       data-production-candidates={mapDiscoveries.length}
       data-sheet-state={selectedId ? sheetState : "none"}
       data-active-discovery={visibleActiveDiscoveryId ?? "none"}
+      data-rank-version={rankVersion}
+      data-ranking-source={rankingSource}
+      data-personalization={personalizationStatus}
     >
       <a className="skip-link" href="#primary-explore-content">
         Skip to discoveries

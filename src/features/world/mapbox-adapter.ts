@@ -9,7 +9,7 @@ import type {
   TargetFeature,
 } from "mapbox-gl";
 
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 import {
   beaconDisclosureForZoom,
   cameraDuration,
@@ -157,7 +157,7 @@ function fogForPresentation(presentation: WorldPresentation) {
 }
 
 function journeyFeatureCollection(
-  stops: readonly RankedDiscovery[],
+  stops: readonly RankedDiscoveryView[],
 ): Parameters<GeoJSONSource["setData"]>[0] {
   return {
     type: "FeatureCollection",
@@ -179,7 +179,7 @@ function journeyFeatureCollection(
 }
 
 function discoveryFeatureCollection(
-  discoveries: readonly RankedDiscovery[],
+  discoveries: readonly RankedDiscoveryView[],
 ): Parameters<GeoJSONSource["setData"]>[0] {
   return {
     type: "FeatureCollection",
@@ -188,8 +188,13 @@ function discoveryFeatureCollection(
       id: discovery.id,
       properties: {
         id: discovery.id,
-        rank: discovery.demoRank,
-        relevance: discovery.demoRelevance,
+        rank: discovery.rank,
+        relevance:
+          discovery.qualitativeMatch === "strong"
+            ? 0.86
+            : discovery.qualitativeMatch === "worth-a-look"
+              ? 0.7
+              : 0.55,
       },
       geometry: {
         type: "Point",
@@ -212,7 +217,7 @@ export class MapboxAdapter {
   private longTaskObserver: PerformanceObserver | null = null;
   private initStartedAt = 0;
   private movementStartedAt: number | null = null;
-  private pendingBuildingSelection: RankedDiscovery | null = null;
+  private pendingBuildingSelection: RankedDiscoveryView | null = null;
   private selectedBuildingFeatures: TargetFeature[] = [];
   private ready = false;
 
@@ -373,7 +378,7 @@ export class MapboxAdapter {
     this.map.setTerrain(null);
   }
 
-  syncDiscoveries(discoveries: readonly RankedDiscovery[]): BeaconPortalTarget[] {
+  syncDiscoveries(discoveries: readonly RankedDiscoveryView[]): BeaconPortalTarget[] {
     if (!this.map || !this.ready) return [];
     const activeIds = new Set(discoveries.map((discovery) => discovery.id));
 
@@ -394,7 +399,7 @@ export class MapboxAdapter {
 
       const element = document.createElement("div");
       element.className = "mapbox-beacon-host";
-      element.dataset.rank = String(discovery.demoRank);
+      element.dataset.rank = String(discovery.rank);
       const marker = new this.runtime.Marker({
         element,
         anchor: "center",
@@ -431,7 +436,7 @@ export class MapboxAdapter {
     });
   }
 
-  private syncHybridLayer(discoveries: readonly RankedDiscovery[]) {
+  private syncHybridLayer(discoveries: readonly RankedDiscoveryView[]) {
     if (!this.map) return;
     const data = discoveryFeatureCollection(discoveries);
     const source = this.map.getSource(BEACON_SOURCE_ID) as GeoJSONSource | undefined;
@@ -458,7 +463,7 @@ export class MapboxAdapter {
     });
   }
 
-  syncJourney(stops: readonly RankedDiscovery[]) {
+  syncJourney(stops: readonly RankedDiscoveryView[]) {
     if (!this.map || !this.ready) return;
     if (stops.length < 2) {
       this.removeJourney();
@@ -518,7 +523,7 @@ export class MapboxAdapter {
     }
   }
 
-  frameDiscovery(discovery: RankedDiscovery | null) {
+  frameDiscovery(discovery: RankedDiscoveryView | null) {
     if (!this.map) return;
     if (!discovery) {
       this.pendingBuildingSelection = null;
@@ -538,7 +543,7 @@ export class MapboxAdapter {
     });
   }
 
-  framePreview(discovery: RankedDiscovery | null) {
+  framePreview(discovery: RankedDiscoveryView | null) {
     if (!this.map || !discovery) return;
     this.map.easeTo({
       center: toMapboxCoordinates(discovery.location),

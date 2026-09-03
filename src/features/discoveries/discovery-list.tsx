@@ -1,14 +1,14 @@
 import Image from "next/image";
 
 import { getDiscoveryMedia } from "@/features/discoveries/discovery-media";
-import type { RankedDiscovery } from "@/features/recommendations/mock-ranking";
+import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 
 interface DiscoveryListProps {
-  discoveries: RankedDiscovery[];
+  discoveries: RankedDiscoveryView[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   onClose: () => void;
-  journeyStops?: RankedDiscovery[];
+  journeyStops?: RankedDiscoveryView[];
 }
 
 export function DiscoveryList({
@@ -75,7 +75,7 @@ export function DiscoveryList({
                     {discovery.neighborhood} · {discovery.category}
                   </small>
                 </span>
-                <span className="discovery-list__reason">{discovery.demoReason}</span>
+                <span className="discovery-list__reason">{discovery.reasons[0]}</span>
                 <span className="discovery-list__match" aria-hidden="true">
                   ↗
                 </span>

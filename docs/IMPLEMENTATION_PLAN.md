@@ -156,11 +156,13 @@ Completion criteria:
 
 Implement candidate retrieval, centralized feature calculations, lens modifiers, confidence adjustment, diversity rerank, reasons, rank versioning, and fixtures.
 
+Status: complete on 2026-09-03 pending product-owner acceptance. `vilnius-rank-v1` ranks real bounded PostGIS candidates on the server, consumes owner-only `vilnius-taste-v1` preferences, handles missing factors and failures explicitly, synchronizes one product-safe order across Beacons/rail/list, preserves the persistent Mapbox/Journey systems, and records privacy-safe canonical recommendation events. The diagnostic review route, golden profile evaluation, local performance evidence, and Stage 8 browser matrix are documented in `RECOMMENDATION_ENGINE.md` and `RANKING_EVALUATION.md`.
+
 Completion criteria:
 
 - All acceptance criteria in `RECOMMENDATION_ENGINE.md` pass.
 - The map shows only the final ranked set and remains stable during small movements.
-- Product instrumentation distinguishes impressions, opens, dismissals, and saves.
+- Product instrumentation distinguishes impressions and opens, reserves explicit dismissals without misclassifying close, and leaves saves local until Stage 9.
 
 ## Stage 9 — discovery details and saving
 
@@ -215,4 +217,4 @@ For every implemented stage:
 
 ## Recommended next prompt
 
-Begin **Stage 8 — recommendation V1** only after the product owner explicitly reviews and authorizes the Stage 7 evidence. Read `AGENTS.md`, `docs/ONBOARDING.md`, `docs/RECOMMENDATION_ENGINE.md`, `docs/DATA_MODEL.md`, and D-026 first. Consume current signed preference evidence through a versioned, interpretable ranking boundary; implement candidate retrieval, context fit, distance, confidence adjustment, diversity, reasons, rank versioning, and instrumentation. Preserve anonymous Explore, Bright Pocket, the persistent Mapbox instance, Stage 7 revision/reset semantics, and the existing auth/RLS boundary. Do not begin saves, community UI, Spline, or a visual redesign.
+Begin **Stage 9 — save/unsave and discovery details persistence** only after the product owner accepts D-027 and the Stage 8 evidence. Read `AGENTS.md`, `RECOMMENDATION_ENGINE.md`, `RANKING_EVALUATION.md`, `DATA_MODEL.md`, and D-027 first. Preserve `vilnius-rank-v1`, anonymous Explore, Bright Pocket, the persistent Mapbox instance, the authored Journey, owner-only auth/RLS, and recommendation-event semantics. Implement real save/unsave persistence and factual detail loading without adding community UI, changing ranking priors, exposing numeric match, or redesigning Explore.

@@ -1,12 +1,11 @@
 import type { Discovery, DiscoveryTrait, LensId } from "@/features/discoveries/discovery";
 import { getDiscoveryLens } from "@/features/recommendations/lenses";
+import type {
+  QualitativeMatch,
+  RankedDiscoveryView,
+} from "@/features/recommendations/ranking-contract";
 
-export interface RankedDiscovery extends Discovery {
-  demoRank: number;
-  demoRelevance: number;
-  demoReason: string;
-  demoReasons: string[];
-}
+export type RankedDiscovery = RankedDiscoveryView;
 
 const reasonCopy: Record<DiscoveryTrait, string> = {
   active: "movement and an open-air route",
@@ -60,29 +59,31 @@ export function rankMockDiscoveries(
   discoveries: readonly Discovery[],
   lensId: LensId,
   limit = 9,
-): RankedDiscovery[] {
+): RankedDiscoveryView[] {
   return discoveries
     .map((discovery) => {
-      const demoReasons = buildReasons(discovery, lensId);
+      const reasons = buildReasons(discovery, lensId);
+      const score = scoreDiscovery(discovery, lensId);
       return {
         ...discovery,
-        demoRelevance: scoreDiscovery(discovery, lensId),
-        demoReason: demoReasons[0],
-        demoReasons,
+        score,
+        reasons,
       };
     })
-    .sort(
-      (left, right) =>
-        right.demoRelevance - left.demoRelevance || left.slug.localeCompare(right.slug),
-    )
+    .sort((left, right) => right.score - left.score || left.slug.localeCompare(right.slug))
     .slice(0, limit)
-    .map((discovery, index) => ({ ...discovery, demoRank: index + 1 }));
+    .map(({ score, ...discovery }, index) => ({
+      ...discovery,
+      rank: index + 1,
+      rankVersion: "development-mock-v1",
+      qualitativeMatch: formatDemoRelevance(score) as QualitativeMatch,
+      exploration: false,
+      reasonCodes: [],
+    }));
 }
 
-export function formatDemoRelevance(
-  value: number,
-): "strong" | "considered" | "exploratory" {
+export function formatDemoRelevance(value: number): QualitativeMatch {
   if (value >= 0.82) return "strong";
-  if (value >= 0.68) return "considered";
-  return "exploratory";
+  if (value >= 0.68) return "worth-a-look";
+  return "different-direction";
 }

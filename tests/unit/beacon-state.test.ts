@@ -24,11 +24,15 @@ describe("Beacon state resolution", () => {
   });
 
   it("maps relevance thresholds to high, medium, and default states", () => {
-    expect(resolveBeaconState(ranked({ demoRelevance: 0.82 }), null, false)).toBe("high");
-    expect(resolveBeaconState(ranked({ demoRelevance: 0.68 }), null, false)).toBe("medium");
-    expect(resolveBeaconState(ranked({ demoRelevance: 0.67 }), null, false)).toBe(
-      "default",
+    expect(resolveBeaconState(ranked({ qualitativeMatch: "strong" }), null, false)).toBe(
+      "high",
     );
+    expect(
+      resolveBeaconState(ranked({ qualitativeMatch: "worth-a-look" }), null, false),
+    ).toBe("medium");
+    expect(
+      resolveBeaconState(ranked({ qualitativeMatch: "different-direction" }), null, false),
+    ).toBe("default");
   });
 
   it("distinguishes event, next, journey, and visited route states", () => {
