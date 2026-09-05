@@ -4,6 +4,7 @@ import { isLensId } from "@/features/discoveries/discovery";
 import { ExploreExperience } from "@/features/explore/explore-experience";
 import type { ExploreMode } from "@/features/explore/explore-experience";
 import { createExploreRankingBundle } from "@/features/recommendations/recommendation-server";
+import { loadSavedSnapshot } from "@/features/saved-places/saved-repository";
 import type { MapLightPreset } from "@/features/world/mapbox-spatial-model";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,10 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
     ...Object.values(rankingBundle.rankedByLens).flat(),
   ];
   const initialLens: LensId = isLensId(lensParam) ? lensParam : "for-you";
+  const savedSnapshot = await loadSavedSnapshot(
+    account?.id ?? null,
+    allRankedDiscoveries.map((discovery) => discovery.id),
+  );
   const initialSelectedId =
     allRankedDiscoveries.find((discovery) => discovery.slug === selectedSlug)?.id ?? null;
   const initialView = viewParam === "list" ? "list" : "world";
@@ -46,6 +51,8 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   return (
     <ExploreExperience
+      initialSaved={savedSnapshot}
+      saveReady={firstValue(params.save) === "ready"}
       journeyStops={rankingBundle.journeyStops}
       rankedByLens={rankingBundle.rankedByLens}
       rankVersion={rankingBundle.rankVersion}

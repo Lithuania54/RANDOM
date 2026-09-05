@@ -7,6 +7,8 @@ import { isLensId, type LensId } from "@/features/discoveries/discovery";
 import { DiscoveryList } from "@/features/discoveries/discovery-list";
 import { MobileDiscoveryRail } from "@/features/discoveries/mobile-discovery-rail";
 import { SelectedDiscovery } from "@/features/discoveries/selected-discovery";
+import type { SavedSnapshot } from "@/features/saved-places/saved-contract";
+import { useSavedPlaces } from "@/features/saved-places/use-saved-places";
 import { JourneyPanel } from "@/features/journeys/journey-panel";
 import { type MobileSheetState } from "@/features/explore/mobile-sheet-state";
 import { DiscoveryLensControl } from "@/features/recommendations/discovery-lens-control";
@@ -29,9 +31,12 @@ export type ExploreMode = "browse" | "journey";
 
 interface ExploreHistoryState {
   sheetState?: MobileSheetState;
+  detailOrigin?: string;
 }
 
 interface ExploreExperienceProps {
+  initialSaved?: SavedSnapshot;
+  saveReady?: boolean;
   accountDisplayName?: string | null;
   journeyStops: RankedDiscoveryView[];
   initialLens: LensId;
@@ -69,6 +74,8 @@ function rankedCandidates(
 }
 
 export function ExploreExperience({
+  initialSaved = { ids: [], status: "anonymous", readMs: 0, ownerKey: null },
+  saveReady = false,
   accountDisplayName = null,
   journeyStops,
   initialLens,
@@ -97,10 +104,13 @@ export function ExploreExperience({
     return initialSelectedId ?? candidates[0]?.id ?? null;
   });
   const [sheetState, setSheetState] = useState<MobileSheetState>("partial");
-  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
+  const savedPlaces = useSavedPlaces(initialSaved, Boolean(accountDisplayName));
+  const [durableDetail, setDurableDetail] = useState(false);
   const [visitedIds, setVisitedIds] = useState<Set<string>>(() => new Set());
   const [recenterToken, setRecenterToken] = useState(0);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(
+    saveReady ? "You’re back at your place. Select Save to keep it in your account." : "",
+  );
   const [locationState, setLocationState] = useState("Centred on Vilnius");
   const [locationUnavailable, setLocationUnavailable] = useState(false);
   const recordedImpressions = useRef(new Set<string>());
@@ -160,6 +170,7 @@ export function ExploreExperience({
       if (nextMode === "journey") params.set("mode", "journey");
       if (lightPreset !== "day") params.set("light", lightPreset);
       const href = params.size ? `/explore?${params}` : "/explore";
+      setDurableDetail(false);
       const historyState: ExploreHistoryState = nextSelectedId
         ? { sheetState: nextSheetState }
         : {};
@@ -175,7 +186,12 @@ export function ExploreExperience({
 
   const applyUrlState = useCallback(
     (historyState: ExploreHistoryState | null) => {
-      const params = new URLSearchParams(window.location.search);
+      const isDetail = window.location.pathname.startsWith("/discoveries/");
+      const origin = new URL(
+        historyState?.detailOrigin ?? window.location.href,
+        window.location.origin,
+      );
+      const params = new URLSearchParams(isDetail ? origin.search : window.location.search);
       const lensParam = params.get("lens") ?? undefined;
       const nextLens: LensId = isLensId(lensParam) ? lensParam : "for-you";
       const nextMode: ExploreMode = params.get("mode") === "journey" ? "journey" : "browse";
@@ -187,10 +203,15 @@ export function ExploreExperience({
         nextMode,
         null,
       );
-      const selectedSlug = params.get("selected");
+      const selectedSlug = isDetail
+        ? window.location.pathname.split("/")[2]
+        : params.get("selected");
       const nextSelectedId =
-        candidates.find((discovery) => discovery.slug === selectedSlug)?.id ?? null;
+        uniqueDiscoveries([...Object.values(rankedByLens).flat(), ...journeyStops]).find(
+          (discovery) => discovery.slug === selectedSlug,
+        )?.id ?? null;
 
+      setDurableDetail(isDetail);
       setActiveLens(nextLens);
       setMode(nextMode);
       setView(nextView);
@@ -255,6 +276,10 @@ export function ExploreExperience({
   }
 
   function closeSelection() {
+    if (durableDetail) {
+      window.history.back();
+      return;
+    }
     if (sheetState === "full") {
       changeSheetState("partial");
       return;
@@ -324,18 +349,21 @@ export function ExploreExperience({
     selectDiscovery(mapDiscoveries[nextIndex].id);
   }
 
+  function openDurableDetail() {
+    if (!selectedDiscovery || durableDetail) return;
+    const detailOrigin = `${window.location.pathname}${window.location.search}`;
+    window.history.pushState(
+      { sheetState: "full", detailOrigin },
+      "",
+      `/discoveries/${selectedDiscovery.slug}`,
+    );
+    setDurableDetail(true);
+    setSheetState("full");
+  }
+
   function toggleSaved(id: string) {
-    setSavedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) {
-        next.delete(id);
-        setNotice("Removed from saved.");
-      } else {
-        next.add(id);
-        setNotice("Saved for this visit.");
-      }
-      return next;
-    });
+    setNotice("");
+    void savedPlaces.toggle(id, `${window.location.pathname}${window.location.search}`);
   }
 
   function toggleFound(id: string) {
@@ -355,6 +383,10 @@ export function ExploreExperience({
   function changeSheetState(nextState: MobileSheetState) {
     if (!selectedId) return;
     setSheetState(nextState);
+    if (durableDetail) {
+      window.history.replaceState({ ...window.history.state, sheetState: nextState }, "");
+      return;
+    }
     writeUrl(
       activeLens,
       selectedId,
@@ -410,12 +442,19 @@ export function ExploreExperience({
       data-sheet-state={selectedId ? sheetState : "none"}
       data-active-discovery={visibleActiveDiscoveryId ?? "none"}
       data-rank-version={rankVersion}
+      data-durable-detail={durableDetail}
+      data-saved-read-ms={initialSaved.readMs}
       data-ranking-source={rankingSource}
       data-personalization={personalizationStatus}
     >
       <a className="skip-link" href="#primary-explore-content">
         Skip to discoveries
       </a>
+      <p className={styles.saveStatus} role="status">
+        {selectedDiscovery && sheetState === "peek"
+          ? savedPlaces.control(selectedDiscovery.id).message
+          : ""}
+      </p>
 
       <header className="product-identity">
         <Link
@@ -435,7 +474,7 @@ export function ExploreExperience({
         <Link href="/explore" aria-current="page">
           Explore
         </Link>
-        <span aria-disabled="true">Saved {savedIds.size || ""}</span>
+        <Link href="/account/saved">Saved</Link>
         <Link
           className="product-nav__account"
           href={accountDisplayName ? "/account" : "/sign-in?returnTo=%2Fexplore"}
@@ -514,6 +553,7 @@ export function ExploreExperience({
         <DiscoveryList
           discoveries={mapDiscoveries}
           selectedId={selectedId}
+          savedIds={savedPlaces.ids}
           onSelect={selectDiscovery}
           onClose={closeList}
           journeyStops={mode === "journey" ? journeyStops : undefined}
@@ -523,8 +563,11 @@ export function ExploreExperience({
       {selectedDiscovery ? (
         <SelectedDiscovery
           discovery={selectedDiscovery}
-          saved={savedIds.has(selectedDiscovery.id)}
-          notice={notice}
+          saved={savedPlaces.ids.has(selectedDiscovery.id)}
+          saveControl={savedPlaces.control(selectedDiscovery.id)}
+          notice={savedPlaces.control(selectedDiscovery.id).message || notice}
+          onOpenDetail={openDurableDetail}
+          durableDetail={durableDetail}
           actionLabel={
             mode === "journey" && visitedIds.has(selectedDiscovery.id)
               ? "Continue to next stop"
@@ -558,6 +601,7 @@ export function ExploreExperience({
       ) : mode === "browse" && mapDiscoveries.length ? (
         <MobileDiscoveryRail
           discoveries={mapDiscoveries}
+          savedIds={savedPlaces.ids}
           activeDiscoveryId={visibleActiveDiscoveryId}
           onActiveChange={previewDiscovery}
           onOpen={selectDiscovery}

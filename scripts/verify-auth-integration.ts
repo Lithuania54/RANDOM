@@ -96,6 +96,30 @@ async function verifyPrivateBoundaries(
     display_name: "Stage 6 User A",
   });
 
+  assertDenied(
+    (
+      await userA.client
+        .from("profiles")
+        .update({ contributor_status: "trusted" })
+        .eq("id", userA.id)
+    ).error,
+  );
+  assertDenied(
+    (await userA.client.from("profiles").insert({ id: userA.id, display_name: "Forged" }))
+      .error,
+  );
+  const renamed = await userA.client
+    .from("profiles")
+    .update({ display_name: "Renamed explorer" })
+    .eq("id", userA.id)
+    .select("display_name,contributor_status")
+    .single();
+  assert.ifError(renamed.error);
+  assert.deepEqual(renamed.data, {
+    display_name: "Renamed explorer",
+    contributor_status: "member",
+  });
+
   const { data: ownSettings, error: ownSettingsError } = await userA.client
     .from("profile_settings")
     .select("onboarding_state")

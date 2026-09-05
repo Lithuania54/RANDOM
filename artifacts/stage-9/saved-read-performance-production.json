@@ -1,0 +1,16 @@
+{
+  "samples": 20,
+  "medianMs": 10.79,
+  "p95Ms": 16.13,
+  "readingsMs": [
+    6.3, 6.87, 7.12, 7.71, 7.78, 8.03, 8.09, 10.24, 10.51, 10.75, 10.83, 11.48, 11.88,
+    11.94, 12.39, 12.71, 12.75, 12.76, 16.13, 19.12
+  ],
+  "fullExploreHttpMedianMs": 81.63499999999999,
+  "fullExploreHttpP95Ms": 98.48,
+  "fullExploreHttpReadingsMs": [
+    72.26, 74.92, 75.71, 76.61, 76.78, 77.85, 79.25, 79.63, 80.64, 81.47, 81.8, 82.05,
+    84.51, 89.35, 90.31, 90.39, 90.82, 93.89, 98.48, 101.54
+  ],
+  "note": "Local production build; final-set saved-state server query only, excluding ranking, auth and network round trip. Re-entry/focus reconciliation adds one separate batch read."
+}

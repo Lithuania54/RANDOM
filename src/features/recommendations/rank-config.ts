@@ -1,6 +1,6 @@
 import type { RankFactor } from "@/features/recommendations/ranking-contract";
 
-export const RANK_VERSION = "vilnius-rank-v1" as const;
+export const RANK_VERSION = "vilnius-rank-v1.1" as const;
 
 export const RANK_CONFIG = {
   version: RANK_VERSION,

@@ -1,0 +1,13 @@
+{
+  "confirmation": {
+    "callbackRoute": "/auth/callback",
+    "generated": true,
+    "verifiedBy": "signup confirmation E2E"
+  },
+  "recovery": {
+    "callbackRoute": "/auth/recovery",
+    "generated": true,
+    "passwordUpdatedAndReused": true
+  },
+  "tokensCaptured": false
+}

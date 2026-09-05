@@ -2,6 +2,13 @@
 
 ## Implemented boundary
 
+**Current Stage 9 contract:** `vilnius-rank-v1.1` retains the Stage 8 priors and uses
+`vilnius-media-v2`: 26 eligible canonical discoveries, eight exact photographs and
+eighteen approved no-photo presentations. Current private saves supply the existing
+behavior factor; unsave cancels that evidence. The following sections through
+“Known limits” preserve the original Stage 8 baseline. Their eight-place and local-save
+statements describe that historical stage. The Stage 9 follow-up below is current.
+
 Stage 8 is deterministic TypeScript over bounded Stage 5 PostGIS candidates. The active version is **`vilnius-rank-v1`**. Version-controlled `rank-config.ts` identifies factor weights, distance curve, evidence policy, qualitative thresholds, diversity, exploration, stability, and the frozen `vilnius-taste-v1` input. Lens copy and rank modifiers share `lenses.ts`.
 
 `/explore` is forced dynamic. A server-only service retrieves candidates, validates hard eligibility, reads only the current session's RLS-protected preferences/interactions, ranks every Lens, and serializes product-safe views. Raw preferences, numeric scores, reliability, and factor diagnostics never cross into Explore. Development-only `/design-review/ranking` exposes diagnostics for product review.
@@ -102,3 +109,32 @@ This is local small-corpus evidence, not a production-scale claim. Tests cover d
 - Place traits are one-sided presence with null stored confidence; the conservative rank prior needs content-owner calibration.
 - Behavior fit is normally unavailable until meaningful explicit interaction evidence exists. Repeated impressions/opens primarily affect novelty.
 - Numeric match display remains blocked pending UX calibration. Learned weights, embeddings, collaborative filtering, pgvector, and model-generated reasons remain out of scope.
+
+## Stage 9 supersession — historical checkpoint (2026-09-04)
+
+The preceding eight-record results describe Stage 8, not the revised policy. D-028
+supersedes only its exact-photo gate: approved exact photography OR an explicitly
+approved no-photo presentation now satisfies the media requirement. `vilnius-media-v2`
+lists the 26 audited places; `vilnius-rank-v1.1` records the eligibility revision with
+unchanged scoring weights and priors. Exact photography retains its positive quality
+contribution. Publication, verification, moderation, operation, distance and source
+completeness are unchanged. Real PostGIS supply/profile re-evaluation is pending Docker
+startup recovery. Durable saves and unsave-signal cancellation are not implemented yet.
+
+### Stage 9 follow-up: implemented and evaluated
+
+The preceding checkpoint is superseded, not erased. Docker recovery restored the local
+database; the real supply comparison reports 26/26 eligible, with 8 exact images and 18
+explicitly approved no-photo layouts. Scores use the same priors; only eligibility and
+correct save/unsave semantics are revised in `vilnius-rank-v1.1`.
+
+Behavior enrichment now reads the caller's current saved rows in one batch and excludes
+historical save/unsave replay. Current saves use the existing behavior feature; unsave
+cancels that signal without becoming dislike. The pure ranker regression also proves this
+distinction. Immediate Save updates account state only; it does not trigger a new ranking
+bundle or Mapbox initialization. All original Stage 8 invariants remain required.
+
+Final verification passes the 102-test application suite (including ranking invariants),
+the real-session ranking integration and all seven Stage 8 browser regressions. Expanded
+supply and current-save behavior explain the expected changes; no scoring bug or broad
+weight retune was introduced. See `STAGE_9_REPORT.md` for the complete gate matrix.

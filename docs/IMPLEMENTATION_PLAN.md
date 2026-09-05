@@ -168,6 +168,17 @@ Completion criteria:
 
 Connect editorial discovery routes/overlays, media, source/community context, open/time facts, save/unsave, and optimistic states.
 
+Status: implementation and local reverification complete on 2026-09-05, ready for owner
+acceptance. The media policy now permits 26 audited candidates (8 exact photographs,
+18 intentional no-photo layouts); `vilnius-rank-v1.1` preserves scoring priors. Private
+atomic saves, canonical details, optimistic retry, safe auth return and persistent-map
+history are verified. All required gates pass; evidence, caveats and the 26-item handoff
+are in `SAVED_PLACES.md` and `STAGE_9_REPORT.md`. The independent adversarial audit also
+closed an inherited profile self-promotion grant; final totals are 102 app tests,
+142 database assertions and 29 browser tests. Forward and mobile Full-sheet restoration
+are explicitly verified. The separate Stage 9 commit excludes preliminary Stage 10
+decision notes; no Stage 10 implementation is included.
+
 Completion criteria:
 
 - Detail URLs work independently and from Explore without unnecessary map remount.
@@ -215,6 +226,19 @@ For every implemented stage:
 - performance and accessibility regressions are not deferred without a logged decision;
 - relevant docs and `DECISIONS.md` are updated in the same change.
 
-## Recommended next prompt
+## Historical pre-recovery next prompt
+
+Stage 9 checkpoint (2026-09-04): the owner supplied acceptance/supersession decisions in
+D-028. Media-policy code and unit tests are implemented; real supply evaluation is blocked
+by Docker Desktop's local runtime-socket startup failure. Resume with that evaluation,
+then durable saves and canonical details as specified in `SAVED_PLACES.md`. No Stage 10
+work has started. The historical suggested prompt below predates the owner review.
 
 Begin **Stage 9 — save/unsave and discovery details persistence** only after the product owner accepts D-027 and the Stage 8 evidence. Read `AGENTS.md`, `RECOMMENDATION_ENGINE.md`, `RANKING_EVALUATION.md`, `DATA_MODEL.md`, and D-027 first. Preserve `vilnius-rank-v1`, anonymous Explore, Bright Pocket, the persistent Mapbox instance, the authored Journey, owner-only auth/RLS, and recommendation-event semantics. Implement real save/unsave persistence and factual detail loading without adding community UI, changing ranking priors, exposing numeric match, or redesigning Explore.
+
+## Current next step — owner review, then an explicit Stage 10 request
+
+The preceding checkpoint is historical and resolved. Review `STAGE_9_REPORT.md`, the
+field-note fallback, safe post-auth prompt and native-history tradeoff. Item 26 contains
+the recommended Stage 10 prompt. Do not execute it automatically. Preserve the verified
+Stage 9 boundary and record any owner-requested revisions separately.

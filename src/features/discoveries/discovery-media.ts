@@ -119,5 +119,57 @@ export function getDiscoveryMedia(discovery: Discovery): DiscoveryMedia {
 }
 
 export function hasExactDiscoveryMedia(discovery: Discovery): boolean {
-  return mediaBySlug[discovery.slug]?.exactPlace === true;
+  return (
+    (discovery.media === undefined ? mediaBySlug[discovery.slug] : discovery.media)
+      ?.exactPlace === true
+  );
+}
+
+export const MEDIA_POLICY_VERSION = "vilnius-media-v2";
+
+// Stage 9 editorial approval: these audited places may use the field-note composition.
+// This is an explicit allowlist, not automatic approval of future/unknown records.
+const approvedFieldNotes = new Set([
+  "vno-001",
+  "vno-002",
+  "vno-003",
+  "vno-004",
+  "vno-005",
+  "vno-006",
+  "vno-007",
+  "vno-008",
+  "vno-009",
+  "vno-010",
+  "vno-011",
+  "vno-013",
+  "vno-014",
+  "vno-015",
+  "vno-016",
+  "vno-017",
+  "vno-020",
+  "vno-021",
+  "vno-023",
+  "vno-024",
+  "vno-025",
+  "vno-027",
+  "vno-029",
+  "vno-030",
+  "vno-031",
+  "vno-033",
+]);
+
+export type DiscoveryPresentation =
+  | { kind: "exact-photo" | "contextual-photo"; media: DiscoveryMedia }
+  | { kind: "intentional-no-photo"; approved: boolean };
+
+export function getDiscoveryPresentation(discovery: Discovery): DiscoveryPresentation {
+  const media =
+    discovery.media === undefined ? mediaBySlug[discovery.slug] : discovery.media;
+  // Legacy neutral study photography is retained only in historical seed evidence.
+  if (media?.exactPlace) return { kind: "exact-photo", media };
+  return { kind: "intentional-no-photo", approved: approvedFieldNotes.has(discovery.id) };
+}
+
+export function hasApprovedDiscoveryPresentation(discovery: Discovery): boolean {
+  return hasExactDiscoveryMedia(discovery) || approvedFieldNotes.has(discovery.id);
 }

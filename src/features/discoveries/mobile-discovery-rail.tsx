@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-import { getDiscoveryMedia } from "@/features/discoveries/discovery-media";
+import { DiscoveryVisual } from "@/features/discoveries/discovery-visual";
 import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 
 interface MobileDiscoveryRailProps {
+  savedIds?: ReadonlySet<string>;
   discoveries: RankedDiscoveryView[];
   activeDiscoveryId: string | null;
   onActiveChange: (id: string) => void;
@@ -16,6 +16,7 @@ interface MobileDiscoveryRailProps {
 }
 
 export function MobileDiscoveryRail({
+  savedIds,
   discoveries,
   activeDiscoveryId,
   onActiveChange,
@@ -89,7 +90,6 @@ export function MobileDiscoveryRail({
         aria-label={`Recommendation ${activeIndex + 1} of ${discoveries.length}`}
       >
         {discoveries.map((discovery, index) => {
-          const media = getDiscoveryMedia(discovery);
           const active = discovery.id === activeDiscoveryId;
 
           return (
@@ -101,18 +101,7 @@ export function MobileDiscoveryRail({
               aria-current={active ? "true" : undefined}
             >
               <div className="mobile-discovery-rail__image" aria-hidden="true">
-                <Image
-                  src={media.src}
-                  alt=""
-                  width={78}
-                  height={108}
-                  style={{
-                    height: "100%",
-                    objectFit: "cover",
-                    objectPosition: media.objectPosition,
-                    width: "100%",
-                  }}
-                />
+                <DiscoveryVisual discovery={discovery} compact eager={active} />
               </div>
               <button
                 type="button"
@@ -125,6 +114,7 @@ export function MobileDiscoveryRail({
                 <strong>{discovery.name}</strong>
                 <span>
                   {discovery.category} · {discovery.priceContext}
+                  {savedIds?.has(discovery.id) ? " · Saved" : ""}
                 </span>
               </button>
             </article>

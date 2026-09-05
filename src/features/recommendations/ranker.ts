@@ -210,9 +210,16 @@ function calculateBehaviorFit(
   candidate: RankCandidate,
   interactions: readonly RankingInteractionEvidence[],
 ): FeatureValue | null {
-  const explicit = recentInteractionsFor(interactions, candidate.discovery.id).filter(
+  const recent = recentInteractionsFor(interactions, candidate.discovery.id);
+  const latestSave = recent
+    .filter(
+      (event) =>
+        event.eventName === "discovery_saved" || event.eventName === "discovery_unsaved",
+    )
+    .sort((left, right) => right.occurredAt.localeCompare(left.occurredAt))[0];
+  const explicit = recent.filter(
     (interaction) =>
-      interaction.eventName === "discovery_saved" ||
+      (interaction === latestSave && interaction.eventName === "discovery_saved") ||
       interaction.eventName === "discovery_liked" ||
       interaction.eventName === "discovery_disliked" ||
       interaction.eventName === "discovery_dismissed" ||

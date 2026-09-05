@@ -11,7 +11,14 @@ import {
   type LocalTestIdentity,
 } from "../stage6/local-auth";
 
-const evidenceDirectory = path.resolve("artifacts/stage-7/onboarding");
+const evidenceDirectory = path.resolve(
+  process.env.STAGE9_REGRESSION
+    ? path.join(
+        process.env.STAGE9_EVIDENCE_ROOT ?? "artifacts/stage-9",
+        "regressions/stage-7",
+      )
+    : "artifacts/stage-7/onboarding",
+);
 mkdirSync(evidenceDirectory, { recursive: true });
 
 async function signInToOnboarding(page: Page, identity: LocalTestIdentity) {

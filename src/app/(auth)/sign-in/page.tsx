@@ -28,7 +28,10 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
       footer={
         <>
           <span>
-            New here? <Link href="/sign-up">Create an account</Link>
+            New here?{" "}
+            <Link href={`/sign-up?returnTo=${encodeURIComponent(returnTo)}`}>
+              Create an account
+            </Link>
           </span>
           <Link href="/forgot-password">Forgot password?</Link>
         </>

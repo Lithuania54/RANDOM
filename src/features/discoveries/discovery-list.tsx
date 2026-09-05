@@ -1,9 +1,8 @@
-import Image from "next/image";
-
-import { getDiscoveryMedia } from "@/features/discoveries/discovery-media";
+import { DiscoveryVisual } from "@/features/discoveries/discovery-visual";
 import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 
 interface DiscoveryListProps {
+  savedIds?: ReadonlySet<string>;
   discoveries: RankedDiscoveryView[];
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -12,6 +11,7 @@ interface DiscoveryListProps {
 }
 
 export function DiscoveryList({
+  savedIds,
   discoveries,
   selectedId,
   onSelect,
@@ -45,7 +45,10 @@ export function DiscoveryList({
             {journeyStops.map((discovery) => (
               <li key={discovery.id}>
                 <button type="button" onClick={() => onSelect(discovery.id)}>
-                  <strong>{discovery.name}</strong>
+                  <strong>
+                    {discovery.name}
+                    {savedIds?.has(discovery.id) ? " · Saved" : ""}
+                  </strong>
                   <span>{discovery.officialAddress}</span>
                 </button>
               </li>
@@ -56,21 +59,17 @@ export function DiscoveryList({
 
       <ol className="discovery-list__items">
         {discoveries.map((discovery) => {
-          const media = getDiscoveryMedia(discovery);
           return (
             <li key={discovery.id} data-selected={discovery.id === selectedId}>
               <button type="button" onClick={() => onSelect(discovery.id)}>
                 <span className="discovery-list__image" aria-hidden="true">
-                  <Image
-                    src={media.src}
-                    alt=""
-                    fill
-                    sizes="(max-width: 760px) 88px, 160px"
-                    style={{ objectPosition: media.objectPosition }}
-                  />
+                  <DiscoveryVisual discovery={discovery} compact />
                 </span>
                 <span className="discovery-list__name">
-                  <strong>{discovery.name}</strong>
+                  <strong>
+                    {discovery.name}
+                    {savedIds?.has(discovery.id) ? " · Saved" : ""}
+                  </strong>
                   <small>
                     {discovery.neighborhood} · {discovery.category}
                   </small>

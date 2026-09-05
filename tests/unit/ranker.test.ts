@@ -90,6 +90,35 @@ function rank(
 }
 
 describe(RANK_VERSION, () => {
+  it("cancels saved behavior on unsave without inventing dislike", () => {
+    const chosen = candidates[0];
+    const saved = {
+      discoveryId: chosen.discovery.id,
+      eventName: "discovery_saved" as const,
+      occurredAt: "2026-09-04T12:00:00Z",
+    };
+    const score = (
+      interactions: import("@/features/recommendations/ranking-contract").RankingInteractionEvidence[],
+    ) =>
+      rankDiscoveries({
+        candidates: [chosen],
+        context: { lensId: "for-you", location: centre, radiusMeters: 15_000 },
+        interactions,
+        limit: 1,
+      }).results[0].diagnostics.factorContributions.find(
+        (f) => f.factor === "behavior_fit",
+      );
+    expect(score([saved])?.normalizedValue).toBe(0.82);
+    expect(
+      score([
+        saved,
+        { ...saved, eventName: "discovery_unsaved", occurredAt: "2026-09-04T12:01:00Z" },
+      ])?.normalizedValue,
+    ).toBeNull();
+    expect(score([{ ...saved, eventName: "discovery_disliked" }])?.normalizedValue).toBe(
+      0.18,
+    );
+  });
   it("keeps versioned priors centralized and normalized", () => {
     expect(
       Object.values(RANK_CONFIG.baseWeights).reduce((sum, value) => sum + value, 0),

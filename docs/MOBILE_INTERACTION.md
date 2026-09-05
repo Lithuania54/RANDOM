@@ -29,3 +29,17 @@ The URL carries lens, selected place, view, mode, and light. Native history carr
 ## Verification boundary
 
 The local Chrome E2E suite covers rail/sheet/Back and Journey/found continuity. Captures cover 390×844 Browse, rail change, all sheet states, next recommendation, Journey overview/selection/found, 320×844, and 844×390 landscape. This is browser evidence, not physical-device performance or thermal profiling.
+
+## Stage 9 follow-up
+
+Save is now an authenticated durable account operation, superseding the local-save
+sentence above; Journey Found remains visit-local. One Save action remains reachable
+in Peek, Partial and Full at 390×844, 320×720 and 844×390, with at least 44×44 bounds,
+semantic pressed/busy state, rollback/retry and a Peek screen-reader status.
+
+Explore still owns query state and sheet history. An explicit canonical permalink adds
+one history entry containing the prior Explore URL and Full sheet state, without
+replacing the map. Sheet changes inside this entry replace its depth; Back restores
+the original Explore entry. Hard canonical loads are standalone factual pages, not
+an assumption that an invisible Explore page exists. See `SAVED_PLACES.md` for ownership
+and `artifacts/stage-9/screenshots/10-*`, `11-*`, `12-*` for browser evidence.

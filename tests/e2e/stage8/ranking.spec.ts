@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { RANK_VERSION } from "../../../src/features/recommendations/rank-config";
 
 import {
   admin,
@@ -11,7 +12,14 @@ import {
   type LocalTestIdentity,
 } from "../stage6/local-auth";
 
-const evidenceDirectory = path.resolve("artifacts/stage-8/ranking");
+const evidenceDirectory = path.resolve(
+  process.env.STAGE9_REGRESSION
+    ? path.join(
+        process.env.STAGE9_EVIDENCE_ROOT ?? "artifacts/stage-9",
+        "regressions/stage-8",
+      )
+    : "artifacts/stage-8/ranking",
+);
 mkdirSync(evidenceDirectory, { recursive: true });
 
 async function signIn(page: Page, identity: LocalTestIdentity, returnTo = "/onboarding") {
@@ -31,11 +39,15 @@ async function completeTaste(page: Page, answerKey: "a" | "b") {
     const currentId = await question.getAttribute("data-question-id");
     await question.locator(`[data-answer="${answerKey}"]`).click();
     await expect
-      .poll(async () => {
-        if (await page.locator('[data-onboarding-view="result"]').isVisible())
-          return "result";
-        return page.locator("[data-question-id]").getAttribute("data-question-id");
-      })
+      .poll(() =>
+        page.evaluate(() => {
+          // Read one DOM snapshot: the last question can unmount between locator calls.
+          if (document.querySelector('[data-onboarding-view="result"]')) return "result";
+          return document
+            .querySelector("[data-question-id]")
+            ?.getAttribute("data-question-id");
+        }),
+      )
       .not.toBe(currentId);
   }
 }
@@ -44,7 +56,7 @@ async function waitForExplore(page: Page) {
   await expect(page.locator(".explore-experience")).toBeVisible();
   await expect(page.locator(".explore-experience")).toHaveAttribute(
     "data-rank-version",
-    "vilnius-rank-v1",
+    RANK_VERSION,
   );
   await expect(page.locator(".explore-experience")).toHaveAttribute(
     "data-ranking-source",
@@ -118,7 +130,7 @@ test("ranking inspector captures five deterministic profile comparisons", async 
     await expect(
       page.getByRole("heading", { name: "Recommendation Engine V1" }),
     ).toBeVisible();
-    await expect(page.locator('[data-rank-version="vilnius-rank-v1"]')).toBeVisible();
+    await expect(page.locator(`[data-rank-version="${RANK_VERSION}"]`)).toBeVisible();
     await page.screenshot({
       path: path.join(evidenceDirectory, fileName),
       fullPage: false,
@@ -160,7 +172,7 @@ test("Flow B — an onboarded profile gets grounded reasons and canonical events
           .select("id", { count: "exact", head: true })
           .eq("user_id", user!.id)
           .in("event_name", ["discovery_impression", "discovery_opened"])
-          .eq("ranking_version", "vilnius-rank-v1");
+          .eq("ranking_version", RANK_VERSION);
         return count ?? 0;
       })
       .toBeGreaterThan(0);

@@ -62,3 +62,27 @@ User copy covers invalid credentials, weak input, duplicate signup, rate limitin
 ## Known limits and Stage 7 handoff
 
 Stage 6 intentionally omits OAuth, MFA, production SMTP/template validation, a full profile editor, saves, reviews, submissions, and taste calibration. Before production, configure hosted environment values/redirects, test real email delivery, review cookie/domain behavior behind HTTPS, and apply deployed rate-limit/abuse controls. Stage 7 may build comparative taste onboarding on `profile_settings.onboarding_state` and `user_preferences`; it must reuse this server identity/RLS boundary and must not change authentication semantics opportunistically.
+
+## Stage 9 follow-up — safe Save return
+
+The preceding Stage 6 evidence is historical. Save now preserves a validated internal
+destination through both sign-in and sign-up. Confirmation consumes a callback-scoped,
+30-minute HttpOnly/SameSite=Lax `discovery-auth-return` cookie (Secure in production).
+Only a safe path is stored, never a mutation or credentials. In the original browser,
+confirmation returns to the discovery with a clear Save prompt; another browser falls
+back to Explore. Authentication never automatically saves a place. Recovery semantics
+are unchanged. Private saved routes reuse existing server authorization and RLS.
+
+The local stack now uses `553xx` ports; Mailpit is `http://127.0.0.1:55324`.
+This avoids a Windows-reserved TCP range without resetting the existing database.
+See `SAVED_PLACES.md` for current validation and `SUPABASE_FOUNDATION.md` for recovery.
+
+## Stage 9 adversarial review — 2026-09-05
+
+The original owner-profile UPDATE grant also covered `contributor_status`. Save does
+not use that field for authority, but members could promote or unsuspend themselves.
+Migration `20260905001000_profile_update_privileges.sql` revokes client INSERT and
+table-wide UPDATE; authenticated owners retain only `display_name` and `avatar_path`
+updates through existing RLS. The auth trigger still creates profiles atomically.
+Six new pgTAP assertions and real-session auth tests prove permitted rename, denied
+status changes/inserts and cross-owner isolation. No moderator system is introduced.

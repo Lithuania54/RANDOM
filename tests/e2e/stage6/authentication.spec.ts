@@ -10,7 +10,14 @@ import {
   waitForMailLink,
 } from "./local-auth";
 
-const evidenceDirectory = path.resolve("artifacts/stage-6/authentication");
+const evidenceDirectory = path.resolve(
+  process.env.STAGE9_REGRESSION
+    ? path.join(
+        process.env.STAGE9_EVIDENCE_ROOT ?? "artifacts/stage-9",
+        "regressions/stage-6",
+      )
+    : "artifacts/stage-6/authentication",
+);
 mkdirSync(evidenceDirectory, { recursive: true });
 
 async function signIn(page: Page, email: string, password: string) {
@@ -22,7 +29,25 @@ async function signIn(page: Page, email: string, password: string) {
 test("Flow A — anonymous Explore remains fully available", async ({ page }) => {
   await page.goto("/explore");
   await expect(page.locator(".explore-experience")).toBeVisible();
-  await expect(page.locator('[data-map-status="ready"]')).toBeVisible();
+  // Cold local Chrome/SwiftShader initialization can exceed the generic 12s
+  // assertion timeout. This is a functional readiness check, not a speed budget.
+  const map = page.locator('[data-map-status="ready"]');
+  await expect(map).toBeVisible({ timeout: 30_000 });
+  if (process.env.STAGE9_REGRESSION) {
+    writeFileSync(
+      path.join(evidenceDirectory, "cold-map-readiness.json"),
+      JSON.stringify(
+        {
+          initializationMs: Number(await map.getAttribute("data-map-ready-ms")),
+          initializations: Number(await map.getAttribute("data-map-initializations")),
+          environment:
+            "Local next dev, Chrome with SwiftShader; no physical-device performance claim",
+        },
+        null,
+        2,
+      ),
+    );
+  }
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 
   await page.getByRole("button", { name: "Quiet" }).click();

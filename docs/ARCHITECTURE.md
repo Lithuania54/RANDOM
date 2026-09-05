@@ -200,6 +200,26 @@ Recommendation instrumentation uses a narrow authenticated Route Handler and the
 | Vendor cost growth | Medium / Medium | Persist the map, monitor map loads/egress/storage, budgets and alerts, keep domain data portable. |
 | Photography rights and quality | High / High | Rights metadata, approved sources, upload moderation, intentional placeholders. |
 
+## Stage 9 addition — saved state and canonical detail
+
+`features/saved-places` owns current-state mapping, the authenticated Server Action,
+repository, optimistic hook, Save affordance, account list and standalone detail view.
+`features/discoveries/canonical-discovery` maps published RPC output without generating
+personalized reasons. `/account/saved` is private/dynamic; `/discoveries/[slug]` is a
+dynamic canonical detail page with request-local public-detail deduplication and separate
+private saved flags. It does not import or initialize the Explore map.
+
+Explore still owns one Mapbox tree. Its explicit detail permalink uses native history
+and records the prior Explore URL; route slug owns in-place detail identity, query state
+owns Lens/mode/view when returning, and history owns sheet depth. No parallel-slot or
+intercepting-route selection store was added. Direct reload/new-tab details are standalone.
+
+Saves cross Server Action → repository → authenticated SQL RPC. The RPC atomically updates
+current saved rows, canonical transition events and idempotency history. Final-set saved
+flags are batched; re-entry/focus reconciles private state without refreshing ranking.
+Public metadata is never substituted for hidden canonical content when the database is
+unavailable. See `SAVED_PLACES.md` and D-028/D-029 for failure, media and history contracts.
+
 ## Research basis
 
 - [Next.js Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) and [lazy loading](https://nextjs.org/docs/app/guides/lazy-loading)

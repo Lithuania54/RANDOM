@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 import type { AuthFormState } from "@/features/auth/auth-contract";
 import {
@@ -56,6 +57,8 @@ export async function signUpAction(
   if (passwordResult.error) return passwordResult.error;
 
   let hasSession = false;
+  const returnValue = formData.get("returnTo");
+  const returnTo = getSafeReturnPath(typeof returnValue === "string" ? returnValue : null);
 
   try {
     const supabase = await createSupabaseServerClient();
@@ -72,12 +75,20 @@ export async function signUpAction(
       return authErrorState(error, "sign-up");
     }
     hasSession = Boolean(data.session);
+    if (!hasSession)
+      (await cookies()).set("discovery-auth-return", returnTo, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/auth/callback",
+        maxAge: 1800,
+      });
   } catch (error) {
     reportAuthDiagnostic("sign-up", error);
     return authErrorState(error, "sign-up");
   }
 
-  if (hasSession) redirect("/explore");
+  if (hasSession) redirect(returnTo);
 
   return {
     status: "success",

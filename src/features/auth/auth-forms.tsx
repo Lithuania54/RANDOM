@@ -82,10 +82,11 @@ export function SignInForm({ returnTo }: { returnTo: string }) {
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ returnTo = "/explore" }: { returnTo?: string }) {
   const [state, action, pending] = useActionState(signUpAction, INITIAL_AUTH_FORM_STATE);
   return (
     <form className={styles.form} action={action} noValidate>
+      <input type="hidden" name="returnTo" value={returnTo} />
       <label className={styles.field}>
         <span>Display name</span>
         <input

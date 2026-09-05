@@ -10,6 +10,15 @@ import {
   getProductionMapCandidates,
 } from "@/features/journeys/authored-vilnius-journey";
 
+vi.mock("@/features/saved-places/saved-actions", () => ({
+  setSavedPlaceAction: vi.fn(async (input: { saved: boolean }) => ({
+    status: "success",
+    saved: input.saved,
+    duplicate: false,
+  })),
+  readSavedPlacesAction: vi.fn(() => new Promise(() => {})),
+}));
+
 vi.mock("@/features/world/world-scene", () => ({
   WorldScene: ({
     discoveries,
@@ -80,7 +89,7 @@ describe("Explore experience", () => {
     expect(window.location.search).toBe("?lens=quiet");
   });
 
-  it("keeps world selection, exact-place detail, session save, and URL state synchronized", async () => {
+  it("keeps world selection, exact-place detail, account save, and URL state synchronized", async () => {
     const user = userEvent.setup();
     const firstCandidate = getProductionMapCandidates(
       verifiedVilniusDiscoveries,
@@ -88,7 +97,10 @@ describe("Explore experience", () => {
       "browse",
       null,
     )[0];
-    renderExplore();
+    renderExplore({
+      accountDisplayName: "Test Explorer",
+      initialSaved: { ids: [], status: "ready", readMs: 0, ownerKey: "test-owner" },
+    });
 
     await user.click(
       screen.getByRole("button", { name: `Map beacon ${firstCandidate.name}` }),
@@ -98,12 +110,17 @@ describe("Explore experience", () => {
     expect(screen.getByText(firstCandidate.officialAddress)).toBeInTheDocument();
     expect(window.location.search).toBe(`?selected=${firstCandidate.slug}`);
 
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(screen.getByText("Saved for this visit.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Saved" })).toHaveAttribute(
+    await user.click(screen.getByRole("button", { name: "Save place" }));
+    expect(screen.getByText("Saved to your places.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove from saved" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
+    await user.click(screen.getByRole("button", { name: "Close selected discovery" }));
+    await user.click(screen.getByRole("button", { name: "List view" }));
+    expect(
+      within(screen.getByRole("list")).getByText(`${firstCandidate.name} · Saved`),
+    ).toBeInTheDocument();
   });
 
   it("switches Browse to Journey and back without replacing the map host", async () => {

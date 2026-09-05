@@ -168,6 +168,32 @@ Rank configuration stays in typed version-controlled code rather than a runtime 
 
 Resolve these before their implementation milestone, not during the initial visual prototype.
 
+## Stage 9 addition — private current saves
+
+`saved_places(user_id, place_id, saved_at)` uses a composite primary key, owner-only read
+RLS, and an owner/time index. Only `set_saved_place(text, boolean, uuid)` may mutate it
+through ordinary authenticated access. That function derives the owner, serializes their
+operations, checks canonical visibility for saves, and atomically emits exactly one
+`discovery_saved`/`discovery_unsaved` event per state transition. No-op operations emit
+none. Direct interaction inserts cannot impersonate those two events.
+
+`private.saved_place_operations` stores owner/operation ID, stable discovery key, desired
+state and timestamp. It records no-ops too, prevents replaying an old save after a newer
+unsave, and rejects ID/payload collisions. Browser clients cannot read or write the ledger.
+Saves/operations cascade with owner deletion; place deletion removes active saved rows.
+Public saved-list joins omit hidden/closed canonical content; an owner may still remove
+a hidden save without learning restricted place fields. Collections remain unchanged.
+
+Media approval in `vilnius-media-v2` is an explicit application presentation allowlist,
+separate from canonical photo rights metadata and historical seed imagery. New records
+need deliberate approval; lack of exact photography alone no longer excludes the current
+26 verified records. See D-028 and `SAVED_PLACES.md` for versioned policy evidence.
+
+Stage 9 adversarial follow-up (2026-09-05): ordinary clients can update only
+`profiles.display_name` and `profiles.avatar_path` under owner RLS. Profile creation
+and contributor status are database-controlled. Migration `20260905001000` changes
+privileges only; generated relation/function types and seed data remain unchanged.
+
 ## Sources
 
 - [Supabase PostGIS guide](https://supabase.com/docs/guides/database/extensions/postgis)

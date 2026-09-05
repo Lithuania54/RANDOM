@@ -9,6 +9,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/explore/:path*",
+    "/discoveries/:path*",
     "/account/:path*",
     "/onboarding/:path*",
     "/contribute/:path*",

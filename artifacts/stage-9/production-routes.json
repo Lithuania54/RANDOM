@@ -1,0 +1,34 @@
+{
+  "routes": [
+    {
+      "route": "/explore",
+      "status": 200
+    },
+    {
+      "route": "/discoveries/open-gallery",
+      "status": 200
+    },
+    {
+      "route": "/discoveries/uzupis-art-incubator",
+      "status": 200
+    },
+    {
+      "route": "/discoveries/not-a-canonical-place",
+      "status": 404
+    },
+    {
+      "route": "/design-review/saved-places",
+      "status": 404
+    },
+    {
+      "route": "/design-review/ranking",
+      "status": 404
+    }
+  ],
+  "privateAccount": true,
+  "persistentSaveUnsave": true,
+  "oneMapAcrossDetailBack": true,
+  "directDetailMapCount": 0,
+  "mobileWidth": 320,
+  "pageErrors": []
+}

@@ -4,15 +4,17 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { verifiedVilniusDiscoveries } from "@/data/seed/vilnius-discoveries";
 import {
-  DISCOVERY_CATEGORIES,
   DISCOVERY_TRAITS,
   LENS_IDS,
   type Discovery,
-  type DiscoveryCategory,
   type DiscoveryTrait,
   type LensId,
 } from "@/features/discoveries/discovery";
-import { hasExactDiscoveryMedia } from "@/features/discoveries/discovery-media";
+import {
+  hasApprovedDiscoveryPresentation,
+  hasExactDiscoveryMedia,
+} from "@/features/discoveries/discovery-media";
+import { mapCanonicalDiscovery } from "@/features/discoveries/canonical-discovery";
 import { AUTHORED_VILNIUS_JOURNEY_STOP_IDS } from "@/features/journeys/authored-vilnius-journey";
 import { RANK_CONFIG, RANK_VERSION } from "@/features/recommendations/rank-config";
 import { rankDiscoveries, toRankedDiscoveryView } from "@/features/recommendations/ranker";
@@ -32,14 +34,7 @@ import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type ProductSupabaseClient = SupabaseClient<Database>;
-type DiscoveryNearRow =
-  Database["public"]["Functions"]["discoveries_near"]["Returns"][number];
-
-const categoryIds = new Set<string>(DISCOVERY_CATEGORIES);
 const traitIds = new Set<string>(DISCOVERY_TRAITS);
-const fixtureById = new Map(
-  verifiedVilniusDiscoveries.map((discovery) => [discovery.id, discovery]),
-);
 
 export const VILNIUS_RANKING_CONTEXT = {
   location: { longitude: 25.2837, latitude: 54.6848 },
@@ -58,35 +53,6 @@ export interface RankingReviewRun extends RankingCandidateLoad {
 
 function assertSupported(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
-}
-
-function mapDiscovery(row: DiscoveryNearRow): Discovery {
-  const fixture = fixtureById.get(row.id);
-  assertSupported(fixture, `No accepted presentation record exists for ${row.id}`);
-  assertSupported(categoryIds.has(row.category), `Unsupported category ${row.category}`);
-  assertSupported(
-    row.traits.every((trait) => traitIds.has(trait)),
-    `Unsupported trait returned for ${row.id}`,
-  );
-
-  return {
-    ...fixture,
-    name: row.name,
-    slug: row.slug,
-    category: row.category as DiscoveryCategory,
-    neighborhood: row.neighborhood,
-    location: { longitude: row.longitude, latitude: row.latitude },
-    officialAddress: row.official_address,
-    editorialSentence: row.editorial_summary,
-    traits: row.traits as DiscoveryTrait[],
-    priceContext: row.price_context as Discovery["priceContext"],
-    timeContext: row.time_context as Discovery["timeContext"],
-    coordinateSource: row.coordinate_source,
-    sourceUrl: row.source_url,
-    secondarySourceUrl: row.secondary_source_url,
-    verifiedAt: row.verified_at.slice(0, 10),
-    verificationStatus: "verified",
-  };
 }
 
 function haversineDistanceMeters(
@@ -120,7 +86,7 @@ function fallbackCandidate(discovery: Discovery): RankCandidate {
       operating: true,
       withinHardRadius: distanceMeters <= VILNIUS_RANKING_CONTEXT.radiusMeters,
       displayComplete:
-        hasExactDiscoveryMedia(discovery) &&
+        hasApprovedDiscoveryPresentation(discovery) &&
         Boolean(discovery.sourceUrl && discovery.secondarySourceUrl),
     },
     placeTraits: discovery.traits.map((trait) => ({
@@ -214,7 +180,7 @@ async function loadPostgisCandidates(
   }
 
   return rows.map((row) => {
-    const discovery = mapDiscovery(row);
+    const discovery = mapCanonicalDiscovery(row);
     const placeState = placeStates.get(row.canonical_id);
     assertSupported(placeState, `Missing canonical state for ${row.id}`);
     const provenanceClass = placeState.provenance_class;
@@ -237,9 +203,7 @@ async function loadPostgisCandidates(
         moderationApproved: placeState.moderation_state === "approved",
         operating: placeState.operating_status !== "permanently_closed",
         withinHardRadius: row.distance_m <= VILNIUS_RANKING_CONTEXT.radiusMeters,
-        displayComplete:
-          row.photo_exact_place &&
-          Boolean(row.photo_asset_path && row.photo_alt_text && sourceCount === 2),
+        displayComplete: hasApprovedDiscoveryPresentation(discovery) && sourceCount === 2,
       },
       placeTraits: (traitsByPlace.get(row.canonical_id) ?? []).sort((left, right) =>
         left.trait.localeCompare(right.trait),
@@ -340,23 +304,31 @@ async function loadUserEvidence(
   );
   let mappedInteractions: RankingInteractionEvidence[] = [];
   if (canonicalIds.length) {
-    const { data: interactions, error: interactionError } = await supabase
-      .from("user_place_interactions")
-      .select("place_id, event_name, occurred_at")
-      .eq("user_id", userId)
-      .in("place_id", canonicalIds)
-      .order("occurred_at", { ascending: false })
-      .limit(500);
+    const [{ data: interactions, error: interactionError }, savedResult] =
+      await Promise.all([
+        supabase
+          .from("user_place_interactions")
+          .select("place_id, event_name, occurred_at")
+          .eq("user_id", userId)
+          .in("place_id", canonicalIds)
+          .order("occurred_at", { ascending: false })
+          .limit(500),
+        supabase
+          .from("saved_places")
+          .select("place_id,saved_at")
+          .eq("user_id", userId)
+          .in("place_id", canonicalIds),
+      ]);
     if (!interactionError) {
       mappedInteractions = (interactions ?? []).flatMap((interaction) => {
         const discoveryId = canonicalToStable.get(interaction.place_id);
         const eventName = interaction.event_name;
+        // Current state, not bounded event-log replay, is authoritative for saves.
+        if (eventName === "discovery_saved" || eventName === "discovery_unsaved") return [];
         if (
           !discoveryId ||
           (eventName !== "discovery_impression" &&
             eventName !== "discovery_opened" &&
-            eventName !== "discovery_saved" &&
-            eventName !== "discovery_unsaved" &&
             eventName !== "discovery_liked" &&
             eventName !== "discovery_disliked" &&
             eventName !== "discovery_dismissed" &&
@@ -367,6 +339,22 @@ async function loadUserEvidence(
         }
         return [{ discoveryId, eventName, occurredAt: interaction.occurred_at }];
       });
+    }
+    if (!savedResult.error) {
+      mappedInteractions.push(
+        ...(savedResult.data ?? []).flatMap((row) => {
+          const discoveryId = canonicalToStable.get(row.place_id);
+          return discoveryId
+            ? [
+                {
+                  discoveryId,
+                  eventName: "discovery_saved" as const,
+                  occurredAt: row.saved_at,
+                },
+              ]
+            : [];
+        }),
+      );
     }
   }
 

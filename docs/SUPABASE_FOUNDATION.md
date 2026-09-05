@@ -107,6 +107,17 @@ Restore such a dump only into an isolated database with the same migrations alre
 
 ## Known limitations and Stage 6 handoff
 
+### Stage 9 local-host recovery — 2026-09-04
+
+The host's Docker runtime socket fault was cleared by the user; engine 29.7.2 is healthy.
+Windows then rejected the original `54322` bind because `54258–54357` is in its TCP
+excluded-port list. The project now uses API `55321`, database `55322`, shadow `55320`,
+Studio `55323`, and Mailpit `55324` (optional ports follow the same `553xx` convention).
+The ignored `.env.local` API URL was updated; keys were preserved. The existing
+`vilnius-discovery` database volume started from its backup; no database reset or volume
+deletion occurred. The local-environment wrapper discovers these ports from CLI status.
+The earlier Stage 5 environment evidence remains historical.
+
 The corpus is deliberately small, natural planner choices may differ at scale, exception opening hours and review dimension catalogues remain unresolved, and the Supabase adapter still applies the accepted Stage 4 development-only ranking/presentation overlay. Stage 6 may add cookie-based SSR authentication and profile creation, but must not redesign Explore, expose source schemas, distribute service credentials, or start recommendation Stage 8.
 
 References: [Supabase local development](https://supabase.com/docs/guides/local-development), [PostGIS](https://supabase.com/docs/guides/database/extensions/postgis), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [database testing](https://supabase.com/docs/guides/local-development/testing/overview), and [type generation](https://supabase.com/docs/guides/api/rest/generating-types).

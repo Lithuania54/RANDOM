@@ -1,0 +1,74 @@
+.visual {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  overflow: hidden;
+}
+.fieldNote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: clamp(24px, 4vw, 64px);
+  background: #e7edcf;
+  color: #26372c;
+  border-left: 8px solid #54704c;
+}
+.overline {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 10px;
+}
+.fieldNote strong {
+  font:
+    italic clamp(32px, 4vw, 64px)/1.05 Georgia,
+    serif;
+  text-transform: capitalize;
+}
+.fieldNote p {
+  max-width: 28ch;
+  margin: 0;
+  font-size: 14px;
+}
+.coordinates {
+  padding-top: 18px;
+  border-top: 1px solid #9da78a;
+  font:
+    20px/1.4 Georgia,
+    serif;
+}
+.fieldNote small {
+  max-width: 32ch;
+  font-size: 11px;
+}
+.credit {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 14px;
+  color: #fff;
+  background: #182118d9;
+  font-size: 10px;
+}
+.credit a {
+  color: inherit;
+  text-decoration: underline;
+}
+.visual[data-compact="true"] .fieldNote {
+  padding: 10px;
+  gap: 7px;
+  border-left-width: 3px;
+}
+.visual[data-compact="true"] strong {
+  font-size: 17px;
+}
+.visual[data-compact="true"] .overline {
+  display: none;
+}
+.visual[data-compact="true"] .fieldNote > span {
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}

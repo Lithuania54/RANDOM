@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 import { verifiedVilniusDiscoveries } from "../src/data/seed/vilnius-discoveries";
+import { hasApprovedDiscoveryPresentation } from "../src/features/discoveries/discovery-media";
 import type { DiscoveryTrait } from "../src/features/discoveries/discovery";
 import {
   ONBOARDING_DEFINITION,
@@ -16,6 +17,7 @@ import {
   type OnboardingAnswer,
 } from "../src/features/onboarding/preference-derivation";
 import { rankDiscoveries } from "../src/features/recommendations/ranker";
+import { RANK_VERSION } from "../src/features/recommendations/rank-config";
 import type {
   RankCandidate,
   UserPreferenceEvidence,
@@ -171,7 +173,7 @@ async function loadCandidates(user: TestUser): Promise<RankCandidate[]> {
       discovery,
       distanceMeters: row.distance_m,
       eligibility: {
-        displayComplete: row.photo_exact_place,
+        displayComplete: hasApprovedDiscoveryPresentation(discovery),
         moderationApproved: true,
         operating: true,
         published: true,
@@ -259,7 +261,7 @@ try {
     session_id: randomUUID(),
     lens_key: "for-you",
     rank_position: 1,
-    ranking_version: "vilnius-rank-v1",
+    ranking_version: RANK_VERSION,
     coarse_context: { city: "vilnius" },
     privacy_safe_metadata: { reason_codes: ["curated_evidence"] },
     idempotency_key: randomUUID(),

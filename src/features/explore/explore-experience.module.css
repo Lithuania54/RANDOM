@@ -178,6 +178,11 @@
   filter: saturate(0.9) contrast(1.04);
 }
 
+.root
+  :global(.discovery-detail__image:has([data-media-kind="intentional-no-photo"])::after) {
+  background: none;
+}
+
 .root :global(.discovery-detail__copy) {
   display: grid;
   gap: 0 22px;
@@ -777,6 +782,29 @@
 
   .root :global(.discovery-detail__facts div:nth-child(2)),
   .root :global(.discovery-detail__facts div:nth-child(3)) {
+    display: none;
+  }
+}
+
+.root :global(.discovery-detail__permalink) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.saveStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .root :global(.discovery-detail[data-sheet-state="peek"] .discovery-detail__permalink) {
     display: none;
   }
 }

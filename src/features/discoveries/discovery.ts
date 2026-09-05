@@ -69,6 +69,8 @@ export interface MockRankingEvidence {
 }
 
 export interface Discovery {
+  /** Undefined is fixture media; null is an authoritative no-approved-photo result. */
+  media?: import("./discovery-media").DiscoveryMedia | null;
   id: string;
   slug: string;
   name: string;

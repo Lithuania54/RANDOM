@@ -262,3 +262,16 @@ Browse keeps the map dominant with a compact horizontal lens strip and one Journ
 The map is the spatial canvas; the rail is a native horizontal snap strip; the sheet handle is the only vertical gesture surface; and detail content keeps normal vertical scrolling only when fully open. This prevents pan, swipe, and scroll from competing. Lenses, location, rail arrows, sheet handle, selected-place actions, and Journey controls all have 44px minimum controls and keyboard equivalents.
 
 The sheet has three deliberate states: **Peek** preserves map context and identity, **Partial** adds image and decision context, and **Full** opens factual detail. The handle cycles them by keyboard and accepts a vertical pointer drag; it never reports or persists an arbitrary pixel position. Motion is a short camera reframe or CSS transition only; reduced motion uses instant rail/sheet changes and a zero-duration map reframe. In landscape phone view (up to 900px wide and 520px tall), the same mobile layers stay active rather than switching to desktop chrome.
+
+## Stage 9 media and Save additions
+
+The historical exact-photo gate above is superseded by D-028. The world, camera, Beacon
+system and sheet layout are unchanged. Eighteen approved records use a pale-paper field
+note: category typography, neighborhood, coordinates, address and an explicit no-photo
+label. It contains no placeholder photograph or decorative gradient. Exact images retain
+visible source/credit/license; contextual specimens explicitly say they are not this place.
+
+Save uses one restrained text action with pressed, pending and retry semantics, not a
+second permanent control bar. Rail/list Saved labels reflect the same private state.
+Standalone canonical details and the Saved account list retain editorial hierarchy and
+intentional empty/failure states. Review evidence is indexed in `STAGE_9_REPORT.md`.

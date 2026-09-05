@@ -391,3 +391,82 @@ Status: proposed for product-owner acceptance
 **Evidence:** Pure tests cover determinism, bounds, hard eligibility, signed negatives, missing factors, reasons, diversity, exploration, selection, tie breaking, and small movement. A real-session integration uses 26 PostGIS candidates and persisted `vilnius-taste-v1` projections; User A/User B top results differ and RLS hides cross-user evidence. Local Chrome covers anonymous, two profiles, Lens, revision, failure fallback, instrumentation, and one Mapbox initialization. Twenty warm local runs record 49.94 ms median / 69.11 ms p95 total on the small corpus. Captures and profile findings are indexed under `artifacts/stage-8/ranking/` and `RANKING_EVALUATION.md`.
 
 **Review trigger:** Product-owner acceptance of the factor/confidence priors, exact-media gate, `Tonight` limitation, and documented supply gaps. Any later weight, template, distance, reliability, or diversity change requires a new rank version and offline comparison; do not mutate `vilnius-rank-v1` in place.
+
+## D-028 — Supersede the exact-photo eligibility gate
+
+Date: 2026-09-04
+Status: owner policy accepted; implementation locally verified; presentation acceptance pending
+
+**Decision:** The Stage 9 brief accepts D-027's V1 priors, provisionally accepts the
+`0.65` curated confidence prior, and accepts Tonight as suitability rather than live
+opening status. It rejects exact photography as a permanent hard gate. Implement
+`vilnius-media-v2`: an explicit 26-record allowlist permits intentional field-note
+presentation; eight records keep exact photographs and eighteen need no unrelated image.
+Issue `vilnius-rank-v1.1` for reproducibility; do not retune score weights.
+
+**Consequences:** Other eligibility checks remain unchanged. Canonical photo metadata
+overrides fixture imagery, including a null/removal result. Product Folio, list and rail
+share the honest visual component. Legacy seed-study media and original Stage 8 evidence
+remain historical, not rewritten. Future records require an explicit presentation approval.
+
+**Evidence so far:** Three media-policy unit tests confirm the allowlist split, reject
+unknown records, and honor canonical photo removal. The real PostGIS supply/profile
+comparison is pending: Docker Desktop fails while initializing its local
+`sailor-ingest.sock` socket. No Docker reset, volume deletion, database mutation, or save
+implementation has been performed. Full Stage 9 acceptance remains open; see `SAVED_PLACES.md`.
+
+### D-028 follow-up — recovery and measured supply
+
+The host blocker above is resolved without resetting the database. The local ports moved
+to `553xx` to avoid Windows exclusions. The real anonymous PostGIS RPC now yields **26/26
+eligible**, versus 8/26 under the old gate; zero candidates remain blocked. The five-profile
+comparison is stored separately under `artifacts/stage-9/supply-evaluation.json`. There
+are 8 exact photos, 0 production contextual photos, and 18 intentional no-photo records.
+The prior eight-record evidence is retained. Weights and other priors are not retuned.
+
+## D-029 — Atomic private saved state, restrained continuation and durable native history
+
+Date: 2026-09-04
+Status: implemented and locally verified; ready for product-owner acceptance
+
+**Decision:** Use `saved_places` for current truth, with a private idempotency ledger and
+canonical save/unsave transition event in the same transaction. Collections remain later
+named/public-grouping scope. Session ownership is checked in the Server Action and SQL
+boundary; ordinary clients cannot bypass the atomic operation. No-op retries are recorded
+without generating behavioral evidence. Unsave removes the saved signal, not adds dislike.
+
+**Interaction:** Use optimistic state with rollback and same-ID retry. Anonymous Save
+returns through auth with a clear one-time-ready prompt, not automatic mutation. Dynamic
+batch reads, owner-change clearing and cached-history reconciliation prevent stale or
+cross-owner flags without immediately reranking the map.
+
+**Navigation:** Keep the established native-history Explore tree mounted when its explicit
+permalink is opened. Canonical path owns the detail slug; that history entry retains the
+origin query and sheet state. A hard load resolves public canonical detail separately,
+without Mapbox or generic personalized reasons. This is smaller than introducing a second
+intercepted route/parallel-slot selection authority. Browser evidence has confirmed one
+map initialization and the same canvas through Save/detail/Back/Lens/Journey.
+
+**Limits:** The current canonical detail repository is bounded to the small Vilnius corpus;
+larger supply requires indexed/paginated access. Idempotency ledger retention and multi-tab
+conflict UX remain future operational review items; same-place requests serialize safely.
+
+**Final evidence (2026-09-04):** 102 app tests, 136 pgTAP assertions, all four real-session
+integrations, 29 browser tests across Stage 4/6/7/8/9 and production, formatting, lint,
+strict TypeScript, production build and drift checks pass. Twenty production samples
+measure the final-set saved read at 10.79 ms median / 16.13 ms p95. `STAGE_9_REPORT.md`
+records the evidence index, private/no-store proof, cold local map caveat and owner review.
+
+**Adversarial follow-up (2026-09-05):** Independent save/security, routing/media and
+ranking/evidence audits found no Save ownership bypass. An inherited profile UPDATE
+grant allowed owner changes to `contributor_status`; migration `20260905001000`
+restricts member updates to display name/avatar and leaves creation to the auth trigger.
+This is an authorization correction, with six pgTAP checks and real-session denial proof;
+it adds no community or moderation behavior. Browser assertions now also cover Forward
+and mobile Full → detail → Back. The refreshed evidence lives separately under
+`artifacts/stage-9/reverification-2026-09-05/`.
+
+The Stage 8 taste-revision regression exposed a test-only DOM observation race: its
+last mutation returned HTTP 200 with all ten answers and a completed profile, but the
+helper waited on the now-unmounted question. Reading result/question in one DOM snapshot
+removes that race without changing onboarding or ranking semantics.

@@ -1,0 +1,22 @@
+[
+  {
+    "profile": "cold-start",
+    "ms": "116.602"
+  },
+  {
+    "profile": "quiet-architecture",
+    "ms": "106.753"
+  },
+  {
+    "profile": "experimental-art",
+    "ms": "60.111"
+  },
+  {
+    "profile": "outdoor-active",
+    "ms": "76.816"
+  },
+  {
+    "profile": "social-food",
+    "ms": "130.097"
+  }
+]

@@ -1,0 +1,156 @@
+{
+  "capturedAt": "2026-09-04T13:03:04.604Z",
+  "source": "local PostGIS; publishable anonymous RPC",
+  "rankVersion": "vilnius-rank-v1.1",
+  "mediaPolicyVersion": "vilnius-media-v2",
+  "before": 8,
+  "after": 26,
+  "canonicalVerified": 26,
+  "blocked": [],
+  "media": {
+    "exact": 8,
+    "contextual": 0,
+    "intentionalNoPhoto": 18
+  },
+  "categories": {
+    "art": 6,
+    "culture": 2,
+    "food": 2,
+    "history": 6,
+    "nature": 5,
+    "viewpoint": 4,
+    "walk": 1
+  },
+  "traits": {
+    "active": 5,
+    "architectural": 11,
+    "art-led": 8,
+    "atmospheric": 4,
+    "experimental": 2,
+    "food-led": 2,
+    "historic": 15,
+    "local": 4,
+    "night-friendly": 1,
+    "outdoor": 14,
+    "quiet": 12,
+    "social": 4,
+    "unexpected": 10
+  },
+  "profiles": [
+    {
+      "profile": "cold-start",
+      "before": [
+        "uzupis-art-incubator",
+        "energy-and-technology-museum",
+        "bastion-of-vilnius-defensive-wall",
+        "hales-market",
+        "mo-museum",
+        "lukiskes-prison-2",
+        "bernardine-garden",
+        "national-gallery-of-art"
+      ],
+      "after": [
+        "uzupis-art-incubator",
+        "energy-and-technology-museum",
+        "bastion-of-vilnius-defensive-wall",
+        "senatoriu-passage",
+        "sodas-2123",
+        "railway-museum",
+        "lukiskes-prison-2",
+        "mo-museum"
+      ]
+    },
+    {
+      "profile": "quiet-architecture",
+      "before": [
+        "energy-and-technology-museum",
+        "bastion-of-vilnius-defensive-wall",
+        "uzupis-art-incubator",
+        "national-gallery-of-art",
+        "bernardine-garden",
+        "lukiskes-prison-2",
+        "hales-market",
+        "mo-museum"
+      ],
+      "after": [
+        "energy-and-technology-museum",
+        "bastion-of-vilnius-defensive-wall",
+        "uzupis-art-incubator",
+        "subacius-viewpoint",
+        "open-gallery",
+        "bernardine-garden",
+        "railway-museum",
+        "sodas-2123"
+      ]
+    },
+    {
+      "profile": "experimental-art",
+      "before": [
+        "uzupis-art-incubator",
+        "energy-and-technology-museum",
+        "mo-museum",
+        "bastion-of-vilnius-defensive-wall",
+        "national-gallery-of-art",
+        "lukiskes-prison-2",
+        "hales-market",
+        "bernardine-garden"
+      ],
+      "after": [
+        "uzupis-art-incubator",
+        "sodas-2123",
+        "energy-and-technology-museum",
+        "bastion-of-vilnius-defensive-wall",
+        "senatoriu-passage",
+        "mo-museum",
+        "puckoriai-exposure",
+        "subacius-viewpoint"
+      ]
+    },
+    {
+      "profile": "outdoor-active",
+      "before": [
+        "uzupis-art-incubator",
+        "energy-and-technology-museum",
+        "bastion-of-vilnius-defensive-wall",
+        "hales-market",
+        "bernardine-garden",
+        "mo-museum",
+        "lukiskes-prison-2",
+        "national-gallery-of-art"
+      ],
+      "after": [
+        "uzupis-art-incubator",
+        "energy-and-technology-museum",
+        "senatoriu-passage",
+        "open-gallery",
+        "bastion-of-vilnius-defensive-wall",
+        "subacius-viewpoint",
+        "bernardine-garden",
+        "mo-museum"
+      ]
+    },
+    {
+      "profile": "social-food",
+      "before": [
+        "mo-museum",
+        "hales-market",
+        "energy-and-technology-museum",
+        "bastion-of-vilnius-defensive-wall",
+        "uzupis-art-incubator",
+        "lukiskes-prison-2",
+        "bernardine-garden",
+        "national-gallery-of-art"
+      ],
+      "after": [
+        "senatoriu-passage",
+        "mo-museum",
+        "energy-and-technology-museum",
+        "hales-market",
+        "bastion-of-vilnius-defensive-wall",
+        "uzupis-art-incubator",
+        "lukiskes-prison-2",
+        "sodas-2123"
+      ]
+    }
+  ]
+}

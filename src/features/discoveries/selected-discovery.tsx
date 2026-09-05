@@ -1,17 +1,21 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, type PointerEvent } from "react";
 
-import { getDiscoveryMedia } from "@/features/discoveries/discovery-media";
+import { DiscoveryVisual } from "@/features/discoveries/discovery-visual";
 import {
   resolveMobileSheetDrag,
   toggleMobileSheetState,
   type MobileSheetState,
 } from "@/features/explore/mobile-sheet-state";
 import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
+import { SaveButton } from "@/features/saved-places/save-button";
+import type { SaveControlState } from "@/features/saved-places/use-saved-places";
 
 interface SelectedDiscoveryProps {
+  saveControl?: SaveControlState;
+  onOpenDetail?: () => void;
+  durableDetail?: boolean;
   discovery: RankedDiscoveryView;
   saved: boolean;
   notice: string;
@@ -34,6 +38,9 @@ interface SelectedDiscoveryProps {
 }
 
 export function SelectedDiscovery({
+  saveControl,
+  onOpenDetail,
+  durableDetail = false,
   discovery,
   saved,
   notice,
@@ -49,7 +56,6 @@ export function SelectedDiscovery({
   onPrevious,
   onNext,
 }: SelectedDiscoveryProps) {
-  const media = getDiscoveryMedia(discovery);
   const titleId = `selected-${discovery.id}-${layout}-title`;
   const detailRef = useRef<HTMLElement>(null);
   const dragRef = useRef<{
@@ -202,21 +208,7 @@ export function SelectedDiscovery({
         Discovery details: {sheetState}
       </p>
       <figure className="discovery-detail__image">
-        <Image
-          src={media.src}
-          alt={media.alt}
-          fill
-          priority
-          sizes="(max-width: 760px) 100vw, 42vw"
-          style={{ objectPosition: media.objectPosition }}
-        />
-        <figcaption>
-          Photograph ·{" "}
-          <a href={media.sourceUrl} target="_blank" rel="noreferrer">
-            {media.credit}
-          </a>{" "}
-          · {media.license}
-        </figcaption>
+        <DiscoveryVisual key={discovery.id} discovery={discovery} />
       </figure>
 
       <div className="discovery-detail__copy">
@@ -291,9 +283,13 @@ export function SelectedDiscovery({
         </p>
 
         <div className="discovery-detail__actions">
-          <button type="button" aria-pressed={saved} onClick={onSave}>
-            <i aria-hidden="true" /> {saved ? "Saved" : "Save"}
-          </button>
+          {saveControl ? (
+            <SaveButton state={saveControl} onClick={onSave} />
+          ) : (
+            <button type="button" aria-pressed={saved} onClick={onSave}>
+              <i aria-hidden="true" /> {saved ? "Saved" : "Save"}
+            </button>
+          )}
           <button type="button" className="discovery-detail__route" onClick={onRoute}>
             {actionLabel} <span aria-hidden="true">→</span>
           </button>
@@ -303,6 +299,31 @@ export function SelectedDiscovery({
             </button>
           ) : null}
         </div>
+
+        {onOpenDetail && durableDetail ? (
+          <button className="discovery-detail__permalink" type="button" onClick={onClose}>
+            Back to Explore
+          </button>
+        ) : onOpenDetail ? (
+          <a
+            className="discovery-detail__permalink"
+            href={`/discoveries/${discovery.slug}`}
+            onClick={(event) => {
+              if (
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              )
+                return;
+              event.preventDefault();
+              onOpenDetail();
+            }}
+          >
+            Open place page ↗
+          </a>
+        ) : null}
 
         <div
           className="discovery-detail__sequence-controls"

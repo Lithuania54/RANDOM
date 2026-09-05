@@ -176,6 +176,30 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_place_operations: {
+        Row: {
+          created_at: string
+          desired_saved: boolean
+          discovery_key: string
+          operation_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          desired_saved: boolean
+          discovery_key: string
+          operation_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          desired_saved?: boolean
+          discovery_key?: string
+          operation_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1038,6 +1062,39 @@ export type Database = {
           },
         ]
       }
+      saved_places: {
+        Row: {
+          place_id: string
+          saved_at: string
+          user_id: string
+        }
+        Insert: {
+          place_id: string
+          saved_at?: string
+          user_id: string
+        }
+        Update: {
+          place_id?: string
+          saved_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_places_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_places_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       submission_votes: {
         Row: {
           created_at: string
@@ -1400,6 +1457,17 @@ export type Database = {
         }
         Returns: {
           new_revision: number
+          was_duplicate: boolean
+        }[]
+      }
+      set_saved_place: {
+        Args: {
+          p_discovery_id: string
+          p_operation_id: string
+          p_saved: boolean
+        }
+        Returns: {
+          is_saved: boolean
           was_duplicate: boolean
         }[]
       }

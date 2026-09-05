@@ -137,7 +137,7 @@ async function verifyOwnerPersistence(userA: { client: ProductClient; id: string
   const [{ data: answers }, { data: preferences }, { data: events }] = await Promise.all([
     userA.client.from("onboarding_answers").select("question_id, answer_key"),
     userA.client.from("user_preferences").select("value, confidence, source, rule_version"),
-    userA.client.from("onboarding_events").select("event_type, revision"),
+    userA.client.from("onboarding_events").select("event_type, revision").order("revision"),
   ]);
   assert.deepEqual(answers, [{ answer_key: "a", question_id: "garden-or-market" }]);
   assert.equal(preferences?.length, 2);
