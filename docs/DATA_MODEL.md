@@ -194,6 +194,29 @@ Stage 9 adversarial follow-up (2026-09-05): ordinary clients can update only
 and contributor status are database-controlled. Migration `20260905001000` changes
 privileges only; generated relation/function types and seed data remain unchanged.
 
+## Stage 10 addition — community workflow data
+
+Stage 10 extends the existing `submissions`, `submission_votes`, `reviews`,
+`review_traits` and `reports` tables rather than duplicating them. Constrained lifecycle
+columns, monotonic revisions, evidence URLs, correction base snapshots, moderator feedback
+and visit context make each workflow auditable. One review per author/place and one current
+vote per actor/submission are database invariants. Community rows never share canonical
+place identity merely because a moderator accepts them for later curation.
+
+`private.moderator_accounts` is the trusted allowlist;
+`private.community_operations` is the per-actor idempotency ledger; and
+`private.community_audit` is the append-only transition/content history. Direct DML grants
+are revoked from ordinary roles. Fixed-`search_path`, schema-qualified
+`community_command` and `community_read` functions authenticate the caller, enforce
+audience and state, and project minimum required fields. Reports, moderator notes, draft
+proposals and correction proposals remain private to their documented audiences.
+
+Published review projection retains the exact sample count and individual verbal
+assessment; it does not persist or expose a timeless community score. Optional `quiet`,
+`atmospheric` and `unexpected` observations stay review evidence and do not update canonical
+traits. `accepted_for_curation` is terminal evidence in this stage—there is intentionally no
+canonical-application relation or function. See `COMMUNITY_MODERATION.md` for transitions.
+
 ## Sources
 
 - [Supabase PostGIS guide](https://supabase.com/docs/guides/database/extensions/postgis)

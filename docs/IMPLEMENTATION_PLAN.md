@@ -189,10 +189,21 @@ Completion criteria:
 
 Implement submission/correction, structured review, confirmation vote, report, and a minimal moderator queue. Community provenance is visible everywhere.
 
+Status: implementation and local verification complete on 2026-09-06; ready for owner
+review. The Stage 5
+community relations now support explicit revisioned state machines through authenticated
+command/read RPCs, a private moderator allowlist, idempotency ledger and immutable audit.
+Product routes cover new-place and field-level correction proposals, structured reviews,
+support/challenge evidence, private reports and a restrained moderator queue/detail. An
+accepted proposal is retained as `accepted_for_curation`; it cannot mutate canonical data.
+Explore and `vilnius-rank-v1.1` remain unchanged. Final gate totals and limitations will be
+recorded in `COMMUNITY_MODERATION.md` and `STAGE_10_REPORT.md`.
+
 Completion criteria:
 
 - Proposals cannot directly publish or overwrite canonical records.
-- Uploads and text inputs are validated and moderated.
+- Text, structured input and external evidence URLs are validated and moderated; no upload
+  surface is added in this stage.
 - RLS and audit history cover every workflow transition.
 
 ## Stage 11 — collections, routes, and events foundations
@@ -236,9 +247,15 @@ work has started. The historical suggested prompt below predates the owner revie
 
 Begin **Stage 9 — save/unsave and discovery details persistence** only after the product owner accepts D-027 and the Stage 8 evidence. Read `AGENTS.md`, `RECOMMENDATION_ENGINE.md`, `RANKING_EVALUATION.md`, `DATA_MODEL.md`, and D-027 first. Preserve `vilnius-rank-v1`, anonymous Explore, Bright Pocket, the persistent Mapbox instance, the authored Journey, owner-only auth/RLS, and recommendation-event semantics. Implement real save/unsave persistence and factual detail loading without adding community UI, changing ranking priors, exposing numeric match, or redesigning Explore.
 
-## Current next step — owner review, then an explicit Stage 10 request
+## Historical Stage 9 next step — resolved by explicit Stage 10 request
 
 The preceding checkpoint is historical and resolved. Review `STAGE_9_REPORT.md`, the
 field-note fallback, safe post-auth prompt and native-history tradeoff. Item 26 contains
-the recommended Stage 10 prompt. Do not execute it automatically. Preserve the verified
-Stage 9 boundary and record any owner-requested revisions separately.
+the recommended Stage 10 prompt. The owner subsequently authorized Stage 10 community
+primitives on 2026-09-06; preserve this text as the handoff that preceded that request.
+
+## Current next step — complete Stage 10 only
+
+Review `STAGE_10_REPORT.md`, the accepted-for-curation boundary, external-link/no-upload
+model, moderator allowlist and remaining deployment requirements. Do not start Stage 11
+collections, routes or events without a separate explicit request.

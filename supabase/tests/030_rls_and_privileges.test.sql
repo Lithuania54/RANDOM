@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(19);
 
 insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
 values
@@ -82,26 +82,18 @@ select throws_ok(
   'permission denied for schema private',
   'normal authenticated user cannot query source records'
 );
-select lives_ok(
-  $$insert into public.submissions (id, author_id, submission_type, target_place_id, proposed_fields, evidence) select '70000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'place_correction', id, '{"editorial_summary":"Correction proposal"}'::jsonb, '[{"url":"https://example.invalid/evidence"}]'::jsonb from public.places where stable_key = 'vno-002'$$,
-  'owner can create a pending proposal separate from canonical place'
-);
-select throws_ok(
-  $$update public.submissions set workflow_state = 'approved', resolved_at = now() where id = '70000000-0000-4000-8000-000000000001'$$,
-  '42501',
-  'permission denied for table submissions',
-  'normal user cannot publish or approve a submission'
+select ok(
+  not has_table_privilege('authenticated', 'public.submissions', 'insert')
+  and not has_table_privilege('authenticated', 'public.reviews', 'insert')
+  and not has_table_privilege('authenticated', 'public.submission_votes', 'insert')
+  and not has_table_privilege('authenticated', 'public.reports', 'insert'),
+  'Stage 10 supersedes direct community writes with validated command functions'
 );
 reset role;
 
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}';
-select is(
-  (select count(*) from public.submissions where id = '70000000-0000-4000-8000-000000000001'),
-  0::bigint,
-  'other authenticated user cannot read owner submission'
-);
 select is(
   (select count(*) from public.user_place_interactions where idempotency_key = 'rls-owner-event'),
   0::bigint,
@@ -111,15 +103,6 @@ reset role;
 
 set local role service_role;
 select is((select count(*) from private.place_sources), 72::bigint, 'trusted service can read private source records');
-select lives_ok(
-  $$update public.submissions set workflow_state = 'approved', resolution_note = 'Stage 5 policy test', resolved_at = now() where id = '70000000-0000-4000-8000-000000000001'$$,
-  'trusted service can perform the intended moderation transition'
-);
-select is(
-  (select workflow_state from public.submissions where id = '70000000-0000-4000-8000-000000000001'),
-  'approved',
-  'trusted service moderation update persisted inside the test transaction'
-);
 reset role;
 
 select ok(

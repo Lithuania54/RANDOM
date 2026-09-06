@@ -17,7 +17,7 @@ Review trigger: ...
 ## D-001 — Vilnius-first curated vertical slice
 
 Date: 2026-08-29  
-Status: accepted
+Status: accepted; preliminary D-030 expansion supersession withdrawn by D-031
 
 **Decision:** Begin with 30–100 curated/seed Vilnius discoveries and prove discovery quality before broad imports or geographic coverage.
 
@@ -26,6 +26,8 @@ Status: accepted
 **Consequences:** Seed provenance and quality are first-class work. Import infrastructure and multi-city architecture remain extensible but unimplemented.
 
 **Review trigger:** A validated Vilnius slice needs a second geography or content volume beyond manual curation.
+
+**Stage 10 supersession (2026-09-04):** D-030 replaces only the initial 30–100 volume assumption. The original rationale and Vilnius-first quality policy remain historical evidence and current guardrails.
 
 ## D-002 — Modular monolith
 
@@ -470,3 +472,81 @@ The Stage 8 taste-revision regression exposed a test-only DOM observation race: 
 last mutation returned HTTP 200 with all ten answers and a completed profile, but the
 helper waited on the now-unmounted question. Reading result/question in one DOM snapshot
 removes that race without changing onboarding or ranking semantics.
+
+## D-030 — Quality-gated Vilnius content expansion and community pipeline
+
+Date: 2026-09-04
+Status: superseded by D-031 before implementation; preliminary scope retained as history
+
+**Decision:** Accept Stage 9, including D-028/D-029, `vilnius-rank-v1.1`,
+`vilnius-media-v2`, all 26 eligible records and native-history detail behavior.
+Supersede only D-001's initial volume assumption: Stage 10 requires at least **150
+verified, publishable, high-quality Vilnius discoveries**, preferably 180–250+ if
+evidence permits. Quantity never overrides quality; a shortfall stays explicit.
+
+**Pipeline:** Source adapters and community forms both produce proposals. Validation,
+deterministic matching, review and atomic audited promotion separate them from canonical
+places. Provider IDs are not canonical IDs. Corrections retain identity; merges/splits
+require reviewed history and must not break saves, events or URLs. Acquisition strategy,
+license decisions and dataset state are recorded in `CONTENT_PIPELINE.md`; community
+authority and state machines are recorded in `COMMUNITY.md`.
+
+**Consequences:** Preserve weights, anonymous Explore, Bright Pocket, one Mapbox, taste,
+private saves and authored Journey. No Stage 11/12 expansion, ML, feeds, reputation,
+route optimization or live opening claims. Stage 10 omits photo uploads: evidence URLs
+and explicitly approved no-photo presentation are sufficient; no public upload bucket
+or unreviewed photo is introduced. Details/Saved need indexed/paginated reads before
+expanded supply, and candidate limits require measured 100/150/200 comparisons.
+
+**Evidence status:** Documentation/schema inspection and primary-source research started.
+The current published baseline is still 26; no new candidate is yet claimed approved.
+Stage 10 is not complete. See `IMPLEMENTATION_PLAN.md` for the ordered remaining gates.
+
+## D-031 — Community evidence with explicit moderation, not canonical application
+
+Date: 2026-09-06
+Status: implemented and locally verified; ready for product-owner acceptance
+
+**Authority:** The current Stage 10 brief accepts Stage 9 commit `ae42a86`, D-028/D-029,
+`vilnius-rank-v1.1`, `vilnius-media-v2`, explicit post-auth Save and native detail history.
+It replaces preliminary D-030 with community primitives/moderation only. No 150-place
+expansion, ingest pipeline, collections, feed, uploads or Explore redesign is included.
+
+**Decision:** Reuse the Stage 5 community tables, restrict ordinary mutations to validated
+authenticated RPCs, and expose purpose-specific owner/public/moderator projections.
+A private, trusted-admin-maintained moderator allowlist is independent of profiles.
+Transitions are revision-checked, idempotent and append an immutable private audit.
+Reports never expose moderator notes or other reporters through owner/public reads.
+
+**Canonical boundary:** A proposal can be accepted for curation, not applied. Stage 10
+provides no canonical application RPC or button. Corrections record a server-derived base
+snapshot and timestamp; stale acceptance is rejected until changes are requested and the
+author rebases. Canonical place fields, source links, traits, photos and ranking remain
+unchanged. Later application requires a separately reviewed, provenance-preserving design.
+
+**Evidence:** New-place proposals become available to other signed-in contributors only
+after a moderator opens review. Corrections remain owner/moderator-only. Authors cannot
+self-vote; support/challenge/retraction changes one current vote, never publication.
+Moderators cannot adjudicate their own items. Source URLs are bounded HTTPS references,
+explicitly unverified, never scraped during user requests. There is no upload surface.
+
+**Reviews:** One current review per author/place, discrete verbal visit assessment and
+optional `quiet`, `atmospheric`, `unexpected` personal observations. No stars, public
+averages, consensus claims or ranking inputs. Published edits re-enter moderation.
+Only successful review submission emits `review_submitted`; direct event forgery is denied.
+
+**Scope of validation:** Server and database enforce field/URL/geography/state bounds.
+Vilnius proposals use longitude 25.0–25.5, latitude 54.55–54.85, with a deliberate map
+point and address context. Local account quotas supplement invariants and operation
+deduplication; deployment-scale identity/IP abuse protection remains a release requirement.
+`COMMUNITY_MODERATION.md` tracks implementation, tests, limitations and final evidence.
+
+**Implementation evidence:** Migration `20260905001100_community_moderation.sql` realizes
+the constrained workflows, audience projections, idempotency and immutable audit without a
+canonical-application path. Product routes and real Chrome flows cover proposals,
+corrections, reviews, votes, reports and explicit moderator actions. Security review found
+and closed inherited interaction-event forgery, scalar JSON fail-open cases, column-grant,
+stale-snapshot and SQL boolean-precedence defects before acceptance. Exact final gate totals
+are recorded in `STAGE_10_REPORT.md`; Stage 11 remains unstarted. Final evidence is 110
+application tests, 181 pgTAP assertions, five real-session integrations, 32 browser tests,
+clean drift/type/seed/lint checks and a passing production build.

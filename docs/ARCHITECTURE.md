@@ -220,6 +220,27 @@ flags are batched; re-entry/focus reconciles private state without refreshing ra
 Public metadata is never substituted for hidden canonical content when the database is
 unavailable. See `SAVED_PLACES.md` and D-028/D-029 for failure, media and history contracts.
 
+## Stage 10 addition — community evidence and moderation
+
+`features/community` owns typed commands, trusted-boundary validation, caller-session
+Server Actions and audience-specific projections. Authenticated routes under
+`/contribute` create proposals, reviews, votes and reports; `/moderate` requires an active
+row in the private moderator allowlist. The standalone discovery route places restrained
+community context below canonical editorial content. Explore, ranking, Folio history and
+the single Mapbox tree are unchanged.
+
+The database is the workflow authority. `community_command` validates identity, payload,
+revision and transition in one transaction; `community_read` returns only owner, public or
+moderator DTOs. Ordinary clients receive no raw community-table writes. Consequential
+changes append immutable private audit events, and idempotency rows make uncertain retries
+stable. Acceptance means `accepted_for_curation`: Stage 10 has no operation that copies
+proposal JSON into canonical places, provenance, traits or media.
+
+External evidence is stored only as bounded public-host HTTPS references. The application
+does not scrape them and adds no upload/storage surface. Development specimens live only
+at `/design-review/community` in development and resolve to not-found in production. See
+`COMMUNITY_MODERATION.md` and D-031 for state, privacy and deployment boundaries.
+
 ## Research basis
 
 - [Next.js Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) and [lazy loading](https://nextjs.org/docs/app/guides/lazy-loading)

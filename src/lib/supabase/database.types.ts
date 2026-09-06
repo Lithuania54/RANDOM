@@ -75,6 +75,96 @@ export type Database = {
   }
   private: {
     Tables: {
+      community_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          changed_content: Json
+          created_at: string
+          id: number
+          item_id: string
+          kind: string
+          next_state: string | null
+          note: string | null
+          previous_state: string | null
+          revision: number
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          changed_content?: Json
+          created_at?: string
+          id?: never
+          item_id: string
+          kind: string
+          next_state?: string | null
+          note?: string | null
+          previous_state?: string | null
+          revision: number
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          changed_content?: Json
+          created_at?: string
+          id?: never
+          item_id?: string
+          kind?: string
+          next_state?: string | null
+          note?: string | null
+          previous_state?: string | null
+          revision?: number
+        }
+        Relationships: []
+      }
+      community_operations: {
+        Row: {
+          command: string
+          created_at: string
+          operation_id: string
+          payload: Json
+          result: Json
+          user_id: string
+        }
+        Insert: {
+          command: string
+          created_at?: string
+          operation_id: string
+          payload: Json
+          result: Json
+          user_id: string
+        }
+        Update: {
+          command?: string
+          created_at?: string
+          operation_id?: string
+          payload?: Json
+          result?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      moderator_accounts: {
+        Row: {
+          active: boolean
+          granted_at: string
+          granted_by: string | null
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          granted_at?: string
+          granted_by?: string | null
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          granted_at?: string
+          granted_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       place_source_links: {
         Row: {
           confidence: number | null
@@ -205,6 +295,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      community_actor: { Args: { p_user_id: string }; Returns: string }
+      community_assert_rate: {
+        Args: { p_command: string; p_user_id: string }
+        Returns: undefined
+      }
+      community_https_url_valid: { Args: { p_url: string }; Returns: boolean }
+      community_https_urls_valid: { Args: { p_urls: Json }; Returns: boolean }
+      community_is_moderator: { Args: { p_user_id: string }; Returns: boolean }
+      community_json_has_only: {
+        Args: { p_keys: string[]; p_value: Json }
+        Returns: boolean
+      }
+      community_json_integer: { Args: { p_value: Json }; Returns: boolean }
+      community_json_text_between: {
+        Args: { p_max: number; p_min: number; p_value: Json }
+        Returns: boolean
+      }
+      community_json_timestamp: { Args: { p_value: Json }; Returns: boolean }
+      community_json_uuid: { Args: { p_value: Json }; Returns: boolean }
+      community_moderation_history: {
+        Args: { p_item_id: string; p_kind: string }
+        Returns: Json
+      }
+      community_place_snapshot: { Args: { p_place_id: string }; Returns: Json }
+      community_report_target_context: {
+        Args: { p_target_id: string; p_target_type: string }
+        Returns: Json
+      }
       ensure_auth_profile: {
         Args: { p_display_name?: string; p_user_id: string }
         Returns: undefined
@@ -826,6 +944,7 @@ export type Database = {
           reporter_id: string
           resolution_note: string | null
           resolved_at: string | null
+          revision: number
           state: string
           target_id: string
           target_type: string
@@ -840,6 +959,7 @@ export type Database = {
           reporter_id: string
           resolution_note?: string | null
           resolved_at?: string | null
+          revision?: number
           state?: string
           target_id: string
           target_type: string
@@ -854,6 +974,7 @@ export type Database = {
           reporter_id?: string
           resolution_note?: string | null
           resolved_at?: string | null
+          revision?: number
           state?: string
           target_id?: string
           target_type?: string
@@ -904,36 +1025,42 @@ export type Database = {
       reviews: {
         Row: {
           author_id: string
-          body: string
+          author_message: string | null
+          body: string | null
           created_at: string
           id: string
           moderation_state: string
           overall_value: number
           place_id: string
+          revision: number
           updated_at: string
           visit_context: string | null
           visited_on: string | null
         }
         Insert: {
           author_id: string
-          body: string
+          author_message?: string | null
+          body?: string | null
           created_at?: string
           id?: string
           moderation_state?: string
           overall_value: number
           place_id: string
+          revision?: number
           updated_at?: string
           visit_context?: string | null
           visited_on?: string | null
         }
         Update: {
           author_id?: string
-          body?: string
+          author_message?: string | null
+          body?: string | null
           created_at?: string
           id?: string
           moderation_state?: string
           overall_value?: number
           place_id?: string
+          revision?: number
           updated_at?: string
           visit_context?: string | null
           visited_on?: string | null
@@ -1099,21 +1226,27 @@ export type Database = {
         Row: {
           created_at: string
           reason: string | null
+          revision: number
           submission_id: string
+          updated_at: string
           user_id: string
           vote_type: string
         }
         Insert: {
           created_at?: string
           reason?: string | null
+          revision?: number
           submission_id: string
+          updated_at?: string
           user_id: string
           vote_type: string
         }
         Update: {
           created_at?: string
           reason?: string | null
+          revision?: number
           submission_id?: string
+          updated_at?: string
           user_id?: string
           vote_type?: string
         }
@@ -1138,13 +1271,18 @@ export type Database = {
         Row: {
           assigned_moderator_id: string | null
           author_id: string
+          author_message: string | null
+          base_snapshot: Json | null
+          base_updated_at: string | null
           created_at: string
           evidence: Json
           id: string
           proposed_fields: Json
           proposed_location: unknown
+          reason: string | null
           resolution_note: string | null
           resolved_at: string | null
+          revision: number
           submission_type: string
           target_place_id: string | null
           updated_at: string
@@ -1153,13 +1291,18 @@ export type Database = {
         Insert: {
           assigned_moderator_id?: string | null
           author_id: string
+          author_message?: string | null
+          base_snapshot?: Json | null
+          base_updated_at?: string | null
           created_at?: string
           evidence?: Json
           id?: string
           proposed_fields?: Json
           proposed_location?: unknown
+          reason?: string | null
           resolution_note?: string | null
           resolved_at?: string | null
+          revision?: number
           submission_type: string
           target_place_id?: string | null
           updated_at?: string
@@ -1168,13 +1311,18 @@ export type Database = {
         Update: {
           assigned_moderator_id?: string | null
           author_id?: string
+          author_message?: string | null
+          base_snapshot?: Json | null
+          base_updated_at?: string | null
           created_at?: string
           evidence?: Json
           id?: string
           proposed_fields?: Json
           proposed_location?: unknown
+          reason?: string | null
           resolution_note?: string | null
           resolved_at?: string | null
+          revision?: number
           submission_type?: string
           target_place_id?: string | null
           updated_at?: string
@@ -1349,6 +1497,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      community_command: {
+        Args: { p_command: string; p_operation_id: string; p_payload: Json }
+        Returns: Json
+      }
+      community_read: {
+        Args: { p_id?: string; p_kind?: string; p_view: string }
+        Returns: Json
+      }
       discoveries_in_view: {
         Args: {
           p_east: number
@@ -1424,6 +1580,7 @@ export type Database = {
           verified_at: string
         }[]
       }
+      is_current_moderator: { Args: never; Returns: boolean }
       reset_onboarding: {
         Args: { p_expected_revision: number; p_operation_id: string }
         Returns: {

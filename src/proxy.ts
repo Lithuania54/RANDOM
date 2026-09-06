@@ -13,6 +13,7 @@ export const config = {
     "/account/:path*",
     "/onboarding/:path*",
     "/contribute/:path*",
+    "/moderate/:path*",
     "/sign-in",
     "/sign-up",
     "/forgot-password",

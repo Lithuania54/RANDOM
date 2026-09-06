@@ -1,0 +1,10 @@
+{
+  "samples": 20,
+  "medianMs": 10.375,
+  "p95Ms": 24.61,
+  "readingsMs": [
+    9.26, 9.52, 9.57, 9.58, 9.58, 9.62, 9.77, 10.14, 10.16, 10.32, 10.43, 10.49, 10.82,
+    11.16, 13.37, 14.19, 14.69, 16.25, 24.61, 26.67
+  ],
+  "note": "Final-set batched saved-state server query; excludes ranking and browser round trip. Re-entry/focus reconciliation makes one additional batch read."
+}

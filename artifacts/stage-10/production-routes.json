@@ -1,0 +1,29 @@
+{
+  "routes": [
+    {
+      "route": "/explore",
+      "status": 200
+    },
+    {
+      "route": "/discoveries/open-gallery",
+      "status": 200
+    },
+    {
+      "route": "/design-review/community",
+      "status": 404
+    },
+    {
+      "route": "/moderate (member)",
+      "status": 404
+    },
+    {
+      "route": "/contribute/report (invalid target)",
+      "status": 404
+    }
+  ],
+  "authenticatedContribution": true,
+  "normalUserModeratorDenied": true,
+  "invalidReportDenied": true,
+  "standaloneDetailMapCount": 0,
+  "pageErrors": []
+}

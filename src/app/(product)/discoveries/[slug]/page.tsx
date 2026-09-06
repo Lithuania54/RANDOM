@@ -1,10 +1,40 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CommunityContext } from "@/features/community/community-context";
+import {
+  loadCommunityCanonicalPlace,
+  loadCommunityPlace,
+} from "@/features/community/community-server";
 import { getCurrentAccount } from "@/features/auth/authorization";
 import { findCanonicalDiscovery } from "@/features/discoveries/canonical-discovery-repository";
 import { DiscoveryPage } from "@/features/saved-places/discovery-page";
 import { loadSavedSnapshot } from "@/features/saved-places/saved-repository";
 
 export const dynamic = "force-dynamic";
+
+async function DiscoveryCommunity({ slug }: { slug: string }) {
+  // Community availability must not take the canonical detail or Save controls down.
+  const result = await loadDiscoveryCommunity(slug);
+  if (!result)
+    return (
+      <p role="status">
+        Community evidence is temporarily unavailable. The editorial record remains
+        available above.
+      </p>
+    );
+  return <CommunityContext place={result.place} community={result.community} />;
+}
+
+async function loadDiscoveryCommunity(slug: string) {
+  try {
+    const place = await loadCommunityCanonicalPlace(slug);
+    if (!place) return null;
+    const community = await loadCommunityPlace(place.id);
+    return { place, community };
+  } catch {
+    return null;
+  }
+}
 export default async function CanonicalDiscoveryPage({
   params,
   searchParams,
@@ -26,6 +56,10 @@ export default async function CanonicalDiscoveryPage({
       snapshot={snapshot}
       authenticated={Boolean(account)}
       saveReady={query.save === "ready"}
-    />
+    >
+      <Suspense fallback={<p role="status">Loading community context…</p>}>
+        <DiscoveryCommunity slug={slug} />
+      </Suspense>
+    </DiscoveryPage>
   );
 }

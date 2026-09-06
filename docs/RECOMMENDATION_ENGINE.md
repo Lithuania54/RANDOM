@@ -138,3 +138,13 @@ Final verification passes the 102-test application suite (including ranking inva
 the real-session ranking integration and all seven Stage 8 browser regressions. Expanded
 supply and current-save behavior explain the expected changes; no scoring bug or broad
 weight retune was introduced. See `STAGE_9_REPORT.md` for the complete gate matrix.
+
+## Stage 10 boundary — community evidence is not a rank signal
+
+Stage 10 adds moderated community reviews and proposal confirmations without changing
+`vilnius-rank-v1.1`, its weights, priors, candidate eligibility, reasons or exploration
+policy. A published review remains labelled evidence with its true sample count; proposal
+votes remain moderation context. Neither is joined into rank features, canonical place
+traits or media eligibility. A single review or confirmation therefore cannot move a
+Beacon, alter a Lens result or manufacture a confidence claim. Any later community-derived
+rank factor requires a separate calibrated version, minimum-sample policy and evaluation.

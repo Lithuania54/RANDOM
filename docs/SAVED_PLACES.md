@@ -227,3 +227,13 @@ September 4 evidence above. Its README indexes gates, inspected compositions, up
 production timings and limitations. `STAGE_9_REPORT.md` contains the current 26-item
 handoff and separate Stage 9 commit scope. Preliminary Stage 10 decision notes are
 preserved outside that commit, not implemented or silently discarded.
+
+## Stage 10 regression boundary
+
+Community work does not alter save ownership, the atomic `set_saved_place` RPC, optimistic
+reconciliation, or the canonical `discovery_saved`/`discovery_unsaved` event meanings.
+The standalone discovery page accepts community context as secondary content but still
+initializes no Mapbox instance. Explore does not rerank or remount after a community write;
+unsave remains cancellation of current positive state rather than dislike, and closing a
+detail remains distinct from dismissal. Stage 10 reruns the Stage 9 development and
+production suites before acceptance and keeps new captures under `artifacts/stage-10/`.

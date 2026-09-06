@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Discovery } from "@/features/discoveries/discovery";
 import { DiscoveryVisual } from "@/features/discoveries/discovery-visual";
 import type { SavedSnapshot } from "./saved-contract";
@@ -12,11 +13,13 @@ export function DiscoveryPage({
   snapshot,
   authenticated,
   saveReady = false,
+  children,
 }: {
   discovery: Discovery;
   snapshot: SavedSnapshot;
   authenticated: boolean;
   saveReady?: boolean;
+  children?: ReactNode;
 }) {
   const saved = useSavedPlaces(snapshot, authenticated);
   const state = saved.control(discovery.id);
@@ -81,6 +84,7 @@ export function DiscoveryPage({
           </p>
         </div>
       </article>
+      {children}
     </main>
   );
 }

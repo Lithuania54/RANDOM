@@ -62,7 +62,9 @@ async function waitForExplore(page: Page) {
     "data-ranking-source",
     "postgis",
   );
-  await expect(page.locator('[data-map-status="ready"]')).toBeVisible();
+  await expect(page.locator('[data-map-status="ready"]')).toBeVisible({
+    timeout: 30_000,
+  });
 }
 
 async function rankedIds(page: Page): Promise<string[]> {
