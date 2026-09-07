@@ -3,8 +3,8 @@
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 import { Beacon, resolveBeaconState, type BeaconVariant } from "@/features/world/beacon";
+import type { WorldDiscovery } from "@/features/world/world-discovery";
 import {
   MapboxAdapter,
   type BeaconPortalTarget,
@@ -19,7 +19,7 @@ import type {
 
 interface MapboxSpatialSurfaceProps {
   accessToken: string | undefined;
-  discoveries: RankedDiscoveryView[];
+  discoveries: WorldDiscovery[];
   selectedId: string | null;
   activeDiscoveryId?: string | null;
   recenterToken: number;
@@ -32,6 +32,7 @@ interface MapboxSpatialSurfaceProps {
   journeyStopIds?: readonly string[];
   nextJourneyStopId?: string | null;
   eventDiscoveryId?: string | null;
+  journeyPathCoordinates?: readonly (readonly [number, number])[] | null;
   visitedIds?: readonly string[];
 }
 
@@ -64,12 +65,14 @@ export function MapboxSpatialSurface({
   journeyStopIds = EMPTY_IDS,
   nextJourneyStopId = null,
   eventDiscoveryId = null,
+  journeyPathCoordinates = null,
   visitedIds = EMPTY_IDS,
 }: MapboxSpatialSurfaceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const adapterRef = useRef<MapboxAdapter | null>(null);
   const discoveriesRef = useRef(discoveries);
   const journeyStopIdsRef = useRef(journeyStopIds);
+  const journeyPathCoordinatesRef = useRef(journeyPathCoordinates);
   const locationStateCallbackRef = useRef(onLocationState);
   const previousRecenterToken = useRef(recenterToken);
   const previousSelectedId = useRef(selectedId);
@@ -88,6 +91,10 @@ export function MapboxSpatialSurface({
   useEffect(() => {
     journeyStopIdsRef.current = journeyStopIds;
   }, [journeyStopIds]);
+
+  useEffect(() => {
+    journeyPathCoordinatesRef.current = journeyPathCoordinates;
+  }, [journeyPathCoordinates]);
 
   useEffect(() => {
     locationStateCallbackRef.current = onLocationState;
@@ -129,6 +136,7 @@ export function MapboxSpatialSurface({
                 const discovery = discoveriesRef.current.find((item) => item.id === id);
                 return discovery ? [discovery] : [];
               }),
+              journeyPathCoordinatesRef.current,
             );
           },
           onError: (message) => {
@@ -185,8 +193,9 @@ export function MapboxSpatialSurface({
         const discovery = discoveries.find((item) => item.id === id);
         return discovery ? [discovery] : [];
       }),
+      journeyPathCoordinates,
     );
-  }, [discoveries, journeyStopIds, status]);
+  }, [discoveries, journeyPathCoordinates, journeyStopIds, status]);
 
   useEffect(() => {
     if (status !== "ready") return;

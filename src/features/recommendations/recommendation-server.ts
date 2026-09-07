@@ -16,6 +16,11 @@ import {
 } from "@/features/discoveries/discovery-media";
 import { mapCanonicalDiscovery } from "@/features/discoveries/canonical-discovery";
 import { AUTHORED_VILNIUS_JOURNEY_STOP_IDS } from "@/features/journeys/authored-vilnius-journey";
+import {
+  FOUR_VERSIONS_OF_VILNIUS_SLUG,
+  type AuthoredRoute,
+} from "@/features/routes/route-contract";
+import { loadAuthoredRoute } from "@/features/routes/route-repository";
 import { RANK_CONFIG, RANK_VERSION } from "@/features/recommendations/rank-config";
 import { rankDiscoveries, toRankedDiscoveryView } from "@/features/recommendations/ranker";
 import type {
@@ -383,9 +388,12 @@ function runForLens(
   return run;
 }
 
-function buildJourneyStops(candidates: readonly RankCandidate[]): RankedDiscoveryView[] {
+function buildJourneyStops(
+  candidates: readonly RankCandidate[],
+  orderedStopIds: readonly string[] = AUTHORED_VILNIUS_JOURNEY_STOP_IDS,
+): RankedDiscoveryView[] {
   const byId = new Map(candidates.map((candidate) => [candidate.discovery.id, candidate]));
-  const journeyCandidates = AUTHORED_VILNIUS_JOURNEY_STOP_IDS.flatMap((id) => {
+  const journeyCandidates = orderedStopIds.flatMap((id) => {
     const candidate = byId.get(id);
     return candidate ? [candidate] : [];
   });
@@ -396,7 +404,7 @@ function buildJourneyStops(candidates: readonly RankCandidate[]): RankedDiscover
       limit: journeyCandidates.length,
     }).results.map((result) => [result.discovery.id, result]),
   );
-  return AUTHORED_VILNIUS_JOURNEY_STOP_IDS.flatMap((id, index) => {
+  return orderedStopIds.flatMap((id, index) => {
     const result = resultById.get(id);
     if (!result) return [];
     return [{ ...toRankedDiscoveryView(result), rank: index + 1 }];
@@ -407,7 +415,10 @@ export async function createExploreRankingBundle(
   selectedSlug?: string,
   options?: { simulatePreferenceFailure?: boolean },
 ): Promise<ExploreRankingBundle> {
-  const load = await loadRankingCandidates();
+  const [load, authoredRoute] = await Promise.all([
+    loadRankingCandidates(),
+    loadAuthoredRoute(FOUR_VERSIONS_OF_VILNIUS_SLUG),
+  ]);
   const selectedDiscoveryId =
     load.candidates.find((candidate) => candidate.discovery.slug === selectedSlug)
       ?.discovery.id ?? null;
@@ -445,11 +456,29 @@ export async function createExploreRankingBundle(
   ) as Record<LensId, RankedDiscoveryView[]>;
 
   return {
-    journeyStops: buildJourneyStops(load.candidates),
+    journey: journeyMetadata(authoredRoute),
+    journeyStops: buildJourneyStops(
+      load.candidates,
+      authoredRoute?.stops.flatMap((stop) => (stop.place ? [stop.place.id] : [])) ??
+        AUTHORED_VILNIUS_JOURNEY_STOP_IDS,
+    ),
     personalizationStatus,
     rankedByLens,
     rankVersion: RANK_VERSION,
     source: load.source,
+  };
+}
+
+function journeyMetadata(route: AuthoredRoute | null) {
+  return {
+    expectedDurationMinutes: route?.expectedDurationMinutes ?? 210,
+    pathKind: route?.pathKind ?? "story-connector",
+    pathCoordinates: route?.pathCoordinates ?? null,
+    slug: route?.slug ?? FOUR_VERSIONS_OF_VILNIUS_SLUG,
+    summary:
+      route?.summary ??
+      "A former prison, a contemporary museum, a riverside art incubator, and a garden ending.",
+    title: route?.title ?? "Four versions of Vilnius",
   };
 }
 

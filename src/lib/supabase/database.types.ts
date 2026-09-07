@@ -75,6 +75,33 @@ export type Database = {
   }
   private: {
     Tables: {
+      collection_operations: {
+        Row: {
+          command: string
+          created_at: string
+          operation_id: string
+          owner_id: string
+          payload: Json
+          result: Json
+        }
+        Insert: {
+          command: string
+          created_at?: string
+          operation_id: string
+          owner_id: string
+          payload: Json
+          result: Json
+        }
+        Update: {
+          command?: string
+          created_at?: string
+          operation_id?: string
+          owner_id?: string
+          payload?: Json
+          result?: Json
+        }
+        Relationships: []
+      }
       community_audit: {
         Row: {
           action: string
@@ -266,6 +293,33 @@ export type Database = {
         }
         Relationships: []
       }
+      route_operations: {
+        Row: {
+          command: string
+          created_at: string
+          operation_id: string
+          owner_id: string
+          payload: Json
+          result: Json
+        }
+        Insert: {
+          command: string
+          created_at?: string
+          operation_id: string
+          owner_id: string
+          payload: Json
+          result: Json
+        }
+        Update: {
+          command?: string
+          created_at?: string
+          operation_id?: string
+          owner_id?: string
+          payload?: Json
+          result?: Json
+        }
+        Relationships: []
+      }
       saved_place_operations: {
         Row: {
           created_at: string
@@ -327,6 +381,9 @@ export type Database = {
         Args: { p_display_name?: string; p_user_id: string }
         Returns: undefined
       }
+      stage11_slug: { Args: { p_id: string; p_title: string }; Returns: string }
+      stage11_vilnius_point: { Args: { p_location: unknown }; Returns: boolean }
+      stage11_visible_place: { Args: { p_place_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
@@ -341,7 +398,7 @@ export type Database = {
         Row: {
           added_at: string
           collection_id: string
-          contributor_id: string
+          contributor_id: string | null
           note: string | null
           place_id: string
           position: number
@@ -349,7 +406,7 @@ export type Database = {
         Insert: {
           added_at?: string
           collection_id: string
-          contributor_id: string
+          contributor_id?: string | null
           note?: string | null
           place_id: string
           position: number
@@ -357,7 +414,7 @@ export type Database = {
         Update: {
           added_at?: string
           collection_id?: string
-          contributor_id?: string
+          contributor_id?: string | null
           note?: string | null
           place_id?: string
           position?: number
@@ -390,9 +447,12 @@ export type Database = {
         Row: {
           cover_treatment: string | null
           created_at: string
+          curator_label: string | null
           description: string
           id: string
-          owner_id: string
+          owner_id: string | null
+          provenance_kind: string
+          revision: number
           slug: string
           status: string
           title: string
@@ -402,9 +462,12 @@ export type Database = {
         Insert: {
           cover_treatment?: string | null
           created_at?: string
+          curator_label?: string | null
           description?: string
           id?: string
-          owner_id: string
+          owner_id?: string | null
+          provenance_kind?: string
+          revision?: number
           slug: string
           status?: string
           title: string
@@ -414,9 +477,12 @@ export type Database = {
         Update: {
           cover_treatment?: string | null
           created_at?: string
+          curator_label?: string | null
           description?: string
           id?: string
-          owner_id?: string
+          owner_id?: string | null
+          provenance_kind?: string
+          revision?: number
           slug?: string
           status?: string
           title?: string
@@ -438,61 +504,88 @@ export type Database = {
           booking_url: string | null
           created_at: string
           ends_at: string
+          event_state: string
           host_profile_id: string | null
           id: string
           moderation_state: string
+          organizer_name: string | null
           place_id: string | null
           price_context: string | null
           publication_state: string
+          published_at: string | null
+          slug: string
           source_event_id: string | null
+          source_kind: string | null
+          source_observed_at: string | null
           source_provider: string | null
+          source_published_at: string | null
           source_url: string | null
           starts_at: string
           summary: string
           time_zone: string
           title: string
           updated_at: string
+          venue_address: string | null
           venue_location: unknown
+          venue_name: string | null
         }
         Insert: {
           booking_url?: string | null
           created_at?: string
           ends_at: string
+          event_state?: string
           host_profile_id?: string | null
           id?: string
           moderation_state?: string
+          organizer_name?: string | null
           place_id?: string | null
           price_context?: string | null
           publication_state?: string
+          published_at?: string | null
+          slug: string
           source_event_id?: string | null
+          source_kind?: string | null
+          source_observed_at?: string | null
           source_provider?: string | null
+          source_published_at?: string | null
           source_url?: string | null
           starts_at: string
           summary: string
           time_zone?: string
           title: string
           updated_at?: string
+          venue_address?: string | null
           venue_location?: unknown
+          venue_name?: string | null
         }
         Update: {
           booking_url?: string | null
           created_at?: string
           ends_at?: string
+          event_state?: string
           host_profile_id?: string | null
           id?: string
           moderation_state?: string
+          organizer_name?: string | null
           place_id?: string | null
           price_context?: string | null
           publication_state?: string
+          published_at?: string | null
+          slug?: string
           source_event_id?: string | null
+          source_kind?: string | null
+          source_observed_at?: string | null
           source_provider?: string | null
+          source_published_at?: string | null
           source_url?: string | null
           starts_at?: string
           summary?: string
           time_zone?: string
           title?: string
           updated_at?: string
+          venue_address?: string | null
           venue_location?: unknown
+          venue_name?: string | null
         }
         Relationships: [
           {
@@ -1087,6 +1180,7 @@ export type Database = {
           created_at: string
           dwell_minutes: number | null
           id: string
+          label: string | null
           location: unknown
           place_id: string | null
           position: number
@@ -1097,7 +1191,8 @@ export type Database = {
           created_at?: string
           dwell_minutes?: number | null
           id?: string
-          location: unknown
+          label?: string | null
+          location?: unknown
           place_id?: string | null
           position: number
           route_id: string
@@ -1107,6 +1202,7 @@ export type Database = {
           created_at?: string
           dwell_minutes?: number | null
           id?: string
+          label?: string | null
           location?: unknown
           place_id?: string | null
           position?: number
@@ -1133,6 +1229,8 @@ export type Database = {
       routes: {
         Row: {
           created_at: string
+          curator_label: string | null
+          estimate_note: string | null
           expected_distance_m: number | null
           expected_duration_minutes: number | null
           id: string
@@ -1140,6 +1238,8 @@ export type Database = {
           moderation_state: string
           owner_id: string | null
           path: unknown
+          provenance_kind: string
+          revision: number
           slug: string
           status: string
           summary: string
@@ -1149,6 +1249,8 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          curator_label?: string | null
+          estimate_note?: string | null
           expected_distance_m?: number | null
           expected_duration_minutes?: number | null
           id?: string
@@ -1156,6 +1258,8 @@ export type Database = {
           moderation_state?: string
           owner_id?: string | null
           path?: unknown
+          provenance_kind?: string
+          revision?: number
           slug: string
           status?: string
           summary: string
@@ -1165,6 +1269,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          curator_label?: string | null
+          estimate_note?: string | null
           expected_distance_m?: number | null
           expected_duration_minutes?: number | null
           id?: string
@@ -1172,6 +1278,8 @@ export type Database = {
           moderation_state?: string
           owner_id?: string | null
           path?: unknown
+          provenance_kind?: string
+          revision?: number
           slug?: string
           status?: string
           summary?: string
@@ -1497,6 +1605,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      collection_command: {
+        Args: { p_command: string; p_operation_id: string; p_payload: Json }
+        Returns: Json
+      }
+      collection_read: {
+        Args: { p_id?: string; p_slug?: string; p_view: string }
+        Returns: Json
+      }
       community_command: {
         Args: { p_command: string; p_operation_id: string; p_payload: Json }
         Returns: Json
@@ -1588,6 +1704,11 @@ export type Database = {
           was_duplicate: boolean
         }[]
       }
+      route_command: {
+        Args: { p_command: string; p_operation_id: string; p_payload: Json }
+        Returns: Json
+      }
+      route_read: { Args: { p_id?: string; p_slug?: string }; Returns: Json }
       save_onboarding_answer: {
         Args: {
           p_answer_key: string

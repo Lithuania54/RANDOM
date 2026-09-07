@@ -208,6 +208,13 @@ Completion criteria:
 
 ## Stage 11 — collections, routes, and events foundations
 
+Status: **implementation and local verification complete (2026-09-07); ready for owner
+review**. D-032 fixes the ownership, order, authored-path, estimate, timezone, provenance,
+recurrence, caching, and ranking boundaries. The existing Stage 5 tables now support scoped
+session-aware commands/reads, the accepted four-stop Journey is database-backed with a frozen
+failure fallback, and one official source-backed event proves the time model. The 29-item
+handoff and limitations are in `STAGE_11_REPORT.md`; Stage 12 has not begun.
+
 Deliver expressive collection pages, ordered collection items, authored multi-stop routes, and time-bounded events. Do not add collaboration, route optimization, or broad event aggregation yet.
 
 Completion criteria:
@@ -254,8 +261,14 @@ field-note fallback, safe post-auth prompt and native-history tradeoff. Item 26 
 the recommended Stage 10 prompt. The owner subsequently authorized Stage 10 community
 primitives on 2026-09-06; preserve this text as the handoff that preceded that request.
 
-## Current next step — complete Stage 10 only
+## Historical next step — complete Stage 10 only
 
 Review `STAGE_10_REPORT.md`, the accepted-for-curation boundary, external-link/no-upload
 model, moderator allowlist and remaining deployment requirements. Do not start Stage 11
 collections, routes or events without a separate explicit request.
+
+## Current next step — Stage 11 owner review
+
+Review `STAGE_11_REPORT.md`, `COLLECTIONS_ROUTES_EVENTS.md`, and D-032. Accept or revise the
+five product boundaries in report item 28 before authorizing Stage 12. No release-readiness
+implementation or Explore redesign is implied by Stage 11 completion.

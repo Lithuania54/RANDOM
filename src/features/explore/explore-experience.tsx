@@ -15,6 +15,7 @@ import { DiscoveryLensControl } from "@/features/recommendations/discovery-lens-
 import { getDiscoveryLens } from "@/features/recommendations/lenses";
 import { recordRecommendationEvent } from "@/features/recommendations/recommendation-events";
 import type {
+  ExploreRankingBundle,
   PersonalizationStatus,
   RankedDiscoveryView,
   RankingSource,
@@ -38,6 +39,7 @@ interface ExploreExperienceProps {
   initialSaved?: SavedSnapshot;
   saveReady?: boolean;
   accountDisplayName?: string | null;
+  journey?: ExploreRankingBundle["journey"];
   journeyStops: RankedDiscoveryView[];
   initialLens: LensId;
   initialSelectedId: string | null;
@@ -77,6 +79,15 @@ export function ExploreExperience({
   initialSaved = { ids: [], status: "anonymous", readMs: 0, ownerKey: null },
   saveReady = false,
   accountDisplayName = null,
+  journey = {
+    expectedDurationMinutes: 210,
+    pathKind: "story-connector" as const,
+    pathCoordinates: null,
+    slug: "four-versions-of-vilnius",
+    summary:
+      "A former prison, a contemporary museum, a riverside art incubator, and a garden ending.",
+    title: "Four versions of Vilnius",
+  },
   journeyStops,
   initialLens,
   initialSelectedId,
@@ -499,6 +510,7 @@ export function ExploreExperience({
           presentation={presentation}
           beaconVariant="route-stop"
           journeyStopIds={mode === "journey" ? journeyStopIds : undefined}
+          journeyPathCoordinates={mode === "journey" ? journey.pathCoordinates : null}
           nextJourneyStopId={mode === "journey" ? nextJourneyStop?.id : null}
           visitedIds={mode === "journey" ? visitedStopIds : undefined}
         />
@@ -539,7 +551,11 @@ export function ExploreExperience({
 
       {mode === "journey" && view === "world" && !selectedDiscovery ? (
         <JourneyPanel
+          expectedDurationMinutes={journey.expectedDurationMinutes}
+          pathCoordinates={journey.pathCoordinates}
           stops={journeyStops}
+          summary={journey.summary}
+          title={journey.title}
           selectedId={selectedId}
           visitedIds={visitedIds}
           nextStopId={nextJourneyStop?.id ?? null}

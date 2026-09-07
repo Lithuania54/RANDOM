@@ -171,6 +171,14 @@ export type PersonalizationStatus =
   "anonymous" | "authenticated-no-evidence" | "personalized" | "preference-fallback";
 
 export interface ExploreRankingBundle {
+  journey: {
+    expectedDurationMinutes: number | null;
+    pathKind: "authored-path" | "story-connector";
+    pathCoordinates: readonly (readonly [number, number])[] | null;
+    slug: string;
+    summary: string;
+    title: string;
+  };
   journeyStops: RankedDiscoveryView[];
   personalizationStatus: PersonalizationStatus;
   rankedByLens: Record<LensId, RankedDiscoveryView[]>;

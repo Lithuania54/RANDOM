@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
+import type { WorldDiscovery } from "@/features/world/world-discovery";
 
 export type BeaconState =
   | "default"
@@ -26,7 +26,7 @@ export type BeaconVariant =
   "aperture" | "orbit" | "quiet" | "route-stop" | "sticker-mark" | "stamp";
 
 interface BeaconProps {
-  discovery: RankedDiscoveryView;
+  discovery: WorldDiscovery;
   state: BeaconState;
   variant?: BeaconVariant;
   position?: BeaconPosition;
@@ -43,7 +43,7 @@ export interface BeaconStateContext {
 }
 
 export function resolveBeaconState(
-  discovery: RankedDiscoveryView,
+  discovery: WorldDiscovery,
   selectedId: string | null,
   isTonightLens: boolean,
   context: BeaconStateContext = {},

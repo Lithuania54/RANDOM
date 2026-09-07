@@ -9,7 +9,7 @@ import type {
   TargetFeature,
 } from "mapbox-gl";
 
-import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
+import type { WorldDiscovery } from "@/features/world/world-discovery";
 import {
   beaconDisclosureForZoom,
   cameraDuration,
@@ -157,8 +157,12 @@ function fogForPresentation(presentation: WorldPresentation) {
 }
 
 function journeyFeatureCollection(
-  stops: readonly RankedDiscoveryView[],
+  stops: readonly WorldDiscovery[],
+  authoredPathCoordinates?: readonly (readonly [number, number])[] | null,
 ): Parameters<GeoJSONSource["setData"]>[0] {
+  const hasAuthoredPath = Boolean(
+    authoredPathCoordinates && authoredPathCoordinates.length >= 2,
+  );
   return {
     type: "FeatureCollection",
     features: [
@@ -166,12 +170,14 @@ function journeyFeatureCollection(
         type: "Feature",
         id: "playful-journey-line",
         properties: {
-          kind: "authored-connector",
+          kind: hasAuthoredPath ? "authored-path" : "authored-connector",
           navigation: false,
         },
         geometry: {
           type: "LineString",
-          coordinates: stops.map((stop) => toMapboxCoordinates(stop.location)),
+          coordinates: hasAuthoredPath
+            ? authoredPathCoordinates
+            : stops.map((stop) => toMapboxCoordinates(stop.location)),
         },
       },
     ],
@@ -179,16 +185,16 @@ function journeyFeatureCollection(
 }
 
 function discoveryFeatureCollection(
-  discoveries: readonly RankedDiscoveryView[],
+  discoveries: readonly WorldDiscovery[],
 ): Parameters<GeoJSONSource["setData"]>[0] {
   return {
     type: "FeatureCollection",
-    features: discoveries.map((discovery) => ({
+    features: discoveries.map((discovery, index) => ({
       type: "Feature",
       id: discovery.id,
       properties: {
         id: discovery.id,
-        rank: discovery.rank,
+        rank: discovery.rank ?? index + 1,
         relevance:
           discovery.qualitativeMatch === "strong"
             ? 0.86
@@ -217,7 +223,7 @@ export class MapboxAdapter {
   private longTaskObserver: PerformanceObserver | null = null;
   private initStartedAt = 0;
   private movementStartedAt: number | null = null;
-  private pendingBuildingSelection: RankedDiscoveryView | null = null;
+  private pendingBuildingSelection: WorldDiscovery | null = null;
   private selectedBuildingFeatures: TargetFeature[] = [];
   private ready = false;
 
@@ -378,7 +384,7 @@ export class MapboxAdapter {
     this.map.setTerrain(null);
   }
 
-  syncDiscoveries(discoveries: readonly RankedDiscoveryView[]): BeaconPortalTarget[] {
+  syncDiscoveries(discoveries: readonly WorldDiscovery[]): BeaconPortalTarget[] {
     if (!this.map || !this.ready) return [];
     const activeIds = new Set(discoveries.map((discovery) => discovery.id));
 
@@ -389,7 +395,7 @@ export class MapboxAdapter {
       }
     });
 
-    discoveries.forEach((discovery) => {
+    discoveries.forEach((discovery, index) => {
       const coordinates = toMapboxCoordinates(discovery.location);
       const current = this.markerRecords.get(discovery.id);
       if (current) {
@@ -399,7 +405,7 @@ export class MapboxAdapter {
 
       const element = document.createElement("div");
       element.className = "mapbox-beacon-host";
-      element.dataset.rank = String(discovery.rank);
+      element.dataset.rank = String(discovery.rank ?? index + 1);
       const marker = new this.runtime.Marker({
         element,
         anchor: "center",
@@ -436,7 +442,7 @@ export class MapboxAdapter {
     });
   }
 
-  private syncHybridLayer(discoveries: readonly RankedDiscoveryView[]) {
+  private syncHybridLayer(discoveries: readonly WorldDiscovery[]) {
     if (!this.map) return;
     const data = discoveryFeatureCollection(discoveries);
     const source = this.map.getSource(BEACON_SOURCE_ID) as GeoJSONSource | undefined;
@@ -463,14 +469,20 @@ export class MapboxAdapter {
     });
   }
 
-  syncJourney(stops: readonly RankedDiscoveryView[]) {
+  syncJourney(
+    stops: readonly WorldDiscovery[],
+    authoredPathCoordinates?: readonly (readonly [number, number])[] | null,
+  ) {
     if (!this.map || !this.ready) return;
-    if (stops.length < 2) {
+    if (
+      stops.length < 2 &&
+      (!authoredPathCoordinates || authoredPathCoordinates.length < 2)
+    ) {
       this.removeJourney();
       return;
     }
 
-    const data = journeyFeatureCollection(stops);
+    const data = journeyFeatureCollection(stops, authoredPathCoordinates);
     const source = this.map.getSource(JOURNEY_SOURCE_ID) as GeoJSONSource | undefined;
     if (source) {
       source.setData(data);
@@ -523,7 +535,7 @@ export class MapboxAdapter {
     }
   }
 
-  frameDiscovery(discovery: RankedDiscoveryView | null) {
+  frameDiscovery(discovery: WorldDiscovery | null) {
     if (!this.map) return;
     if (!discovery) {
       this.pendingBuildingSelection = null;
@@ -543,7 +555,7 @@ export class MapboxAdapter {
     });
   }
 
-  framePreview(discovery: RankedDiscoveryView | null) {
+  framePreview(discovery: WorldDiscovery | null) {
     if (!this.map || !discovery) return;
     this.map.easeTo({
       center: toMapboxCoordinates(discovery.location),

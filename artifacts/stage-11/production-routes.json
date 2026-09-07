@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "route": "/explore",
+      "status": 200
+    },
+    {
+      "route": "/collections/four-versions-of-vilnius-collection",
+      "status": 200
+    },
+    {
+      "route": "/routes/four-versions-of-vilnius",
+      "status": 200
+    },
+    {
+      "route": "/events/swedbank-vilnius-marathon-2026",
+      "status": 200
+    },
+    {
+      "route": "/design-review/collections",
+      "status": 404
+    },
+    {
+      "route": "/design-review/routes",
+      "status": 404
+    },
+    {
+      "route": "/design-review/events",
+      "status": 404
+    }
+  ],
+  "privateAccountCacheControl": "private, no-store",
+  "publicRouteMapCount": 1,
+  "reviewRoutesHidden": true,
+  "pageErrors": []
+}

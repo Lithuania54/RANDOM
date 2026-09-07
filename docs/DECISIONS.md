@@ -550,3 +550,44 @@ stale-snapshot and SQL boolean-precedence defects before acceptance. Exact final
 are recorded in `STAGE_10_REPORT.md`; Stage 11 remains unstarted. Final evidence is 110
 application tests, 181 pgTAP assertions, five real-session integrations, 32 browser tests,
 clean drift/type/seed/lint checks and a passing production build.
+
+## D-032 — Distinct ordered stories across place, space, and time
+
+Date: 2026-09-06
+Status: implemented and locally verified; awaiting product-owner acceptance
+
+**Collections:** Keep Saved as singular private memory and use the existing normalized
+collection tables for deliberate grouping. Collections have immutable globally unique
+slugs, only private/public visibility, and explicit editorial/member provenance. Member
+ownership comes from the session. Contiguous integer order is maintained under a parent
+row lock, and actor-scoped operation IDs make create/edit/add/remove/reorder/archive safe
+to retry without touching unrelated collections.
+
+**Routes:** Public routes are trusted editorial records; member routes remain private
+drafts in Stage 11. The author controls stop order. Canonical place geography controls a
+linked stop, while a geographic-only stop owns its point. An optional bounded LineString
+is an authored path; otherwise the rendered straight line is explicitly a story connector.
+Duration/distance are optional labelled editorial estimates, and stored-geometry length
+is never described as road or travel distance.
+
+**Journey:** Promote the accepted four-stop Vilnius Journey to the seeded editorial route
+repository when available, with the historical fixture as failure fallback. Do not rewrite
+its one-map, Found, Lens, or native-history interaction merely to prove persistence.
+
+**Events:** Store individual bounded instances as `timestamptz` plus an IANA civil timezone.
+Keep scheduled/postponed/cancelled lifecycle separate from upcoming/ongoing/past clock
+classification. Only approved published events are public, and organizer/source identity,
+source URL and observation/publication timestamps survive the projection. Stage 11 has no
+recurrence expansion, scraping, or broad aggregation.
+
+**Ranking/cache:** Collections, routes, and events do not enter `vilnius-rank-v1.1`; Tonight
+remains suitability unless a separately labelled event is shown. Mixed-visibility pages are
+dynamic and session-aware so a private story cannot enter shared output caching.
+
+**Why:** The product needs durable narratives without collapsing memory, curation, spatial
+storytelling, and time into a generic content model or implying social, navigation, and
+live-event capabilities that do not exist.
+
+**Review trigger:** Product-owner acceptance of member public collections, editorial-only
+public routes, immutable slug policy, authored estimate labels, and individual-event scope;
+or evidence that a dedicated public cache projection is required.

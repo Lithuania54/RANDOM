@@ -226,6 +226,40 @@ describe("Mapbox adapter lifecycle", () => {
     );
   });
 
+  it("uses an explicitly authored path when supplied, without turning it into navigation", () => {
+    const { adapter } = createAdapter();
+    const discoveries = getAuthoredJourneyStops(vilniusDiscoveries, "for-you");
+
+    adapter.initialize();
+    const map = FakeMap.instances[0];
+    map.emit("load");
+    adapter.syncJourney(discoveries, [
+      [25.266787, 54.6916655],
+      [25.2774967, 54.6793497],
+      [25.2936202, 54.6810335],
+    ]);
+
+    expect(map.addSource).toHaveBeenCalledWith(
+      "stage3-playful-journey",
+      expect.objectContaining({
+        data: expect.objectContaining({
+          features: [
+            expect.objectContaining({
+              properties: { kind: "authored-path", navigation: false },
+              geometry: expect.objectContaining({
+                coordinates: [
+                  [25.266787, 54.6916655],
+                  [25.2774967, 54.6793497],
+                  [25.2936202, 54.6810335],
+                ],
+              }),
+            }),
+          ],
+        }),
+      }),
+    );
+  });
+
   it("uses one small, reduced-motion-aware camera reframe for recommendation previews", () => {
     const discoveries = rankMockDiscoveries(vilniusDiscoveries, "for-you");
     const { adapter } = createAdapter();

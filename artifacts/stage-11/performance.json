@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-09-07T06:32:48.555Z",
+  "corpus": "local seeded corpus; not deployment-scale evidence",
+  "queryShape": {
+    "collection": "one collection_read RPC including ordered children",
+    "event": "one RLS-scoped select",
+    "route": "one route_read RPC including ordered points"
+  },
+  "results": {
+    "collection": {
+      "medianMs": 14.27,
+      "p95Ms": 18.47,
+      "samples": 20
+    },
+    "route": {
+      "medianMs": 14.48,
+      "p95Ms": 22.64,
+      "samples": 20
+    },
+    "event": {
+      "medianMs": 14.06,
+      "p95Ms": 19.8,
+      "samples": 20
+    }
+  }
+}

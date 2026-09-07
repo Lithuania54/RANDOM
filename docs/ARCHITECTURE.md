@@ -241,6 +241,31 @@ does not scrape them and adds no upload/storage surface. Development specimens l
 at `/design-review/community` in development and resolve to not-found in production. See
 `COMMUNITY_MODERATION.md` and D-031 for state, privacy and deployment boundaries.
 
+## Stage 11 addition — ordered place, spatial, and temporal stories
+
+`features/collections`, `features/routes`, and `features/events` are separate domain
+modules over the Stage 5 normalized tables. Each owns its contract, validation,
+session-aware repository, product UI, and route boundary. Collection writes and private
+route drafts use Server Action → repository → authenticated database command; React does
+not issue Supabase mutations. Editorial routes and events remain trusted-maintenance data.
+
+The established Journey is a presentation adapter over the first stored editorial route,
+with its frozen fixture as an explicit repository-failure fallback. `WorldScene` and the
+existing `MapboxAdapter` still own one client map. The adapter receives ordered stops plus
+an optional authored LineString; without geometry it draws the existing direct connector
+and the product labels it a story, not directions. `/routes/[slug]` can render the same
+route independently without assuming an Explore history entry.
+
+Mixed-visibility collection and route URLs are dynamic and session-aware. This keeps
+private owner reads out of shared caching. Collection items and route points are fetched
+as bounded batches, then joined to canonical place projections; event pages perform one
+bounded read. Public-only caching is deferred until a separate projection can make the
+privacy boundary structural rather than conditional.
+
+Collections, routes, and events are not recommendation candidates. The Stage 11 event
+page renders verified civil time but does not redefine Tonight or infer place opening.
+See `COLLECTIONS_ROUTES_EVENTS.md` and D-032.
+
 ## Research basis
 
 - [Next.js Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) and [lazy loading](https://nextjs.org/docs/app/guides/lazy-loading)

@@ -148,3 +148,16 @@ votes remain moderation context. Neither is joined into rank features, canonical
 traits or media eligibility. A single review or confirmation therefore cannot move a
 Beacon, alter a Lens result or manufacture a confidence claim. Any later community-derived
 rank factor requires a separate calibrated version, minimum-sample policy and evaluation.
+
+## Stage 11 boundary — stories and events do not retune V1.1
+
+Collections are authored groupings, routes are ordered editorial stories, and events are
+verified temporal records. None is added to candidate scoring, eligibility, behavior,
+reasons, diversity, or exploration in Stage 11. Opening a collection/route/event is not
+silently recorded as place affinity. The existing database-backed Journey may supply its
+stored stop order while each stop retains its normal ranked discovery representation.
+
+The real event foundation does not redefine the Tonight Lens: Tonight continues to mean
+night suitability. Event pages identify actual start/end instants and civil timezone as a
+separate factual signal. A future event-aware ranker requires a new version, expiry policy,
+candidate design, calibration, and instrumentation review.

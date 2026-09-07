@@ -53,6 +53,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
     <ExploreExperience
       initialSaved={savedSnapshot}
       saveReady={firstValue(params.save) === "ready"}
+      journey={rankingBundle.journey}
       journeyStops={rankingBundle.journeyStops}
       rankedByLens={rankingBundle.rankedByLens}
       rankVersion={rankingBundle.rankVersion}

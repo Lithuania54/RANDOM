@@ -217,6 +217,37 @@ assessment; it does not persist or expose a timeless community score. Optional `
 traits. `accepted_for_curation` is terminal evidence in this stage—there is intentionally no
 canonical-application relation or function. See `COMMUNITY_MODERATION.md` for transitions.
 
+## Stage 11 addition — durable story semantics
+
+The pre-existing `collections`, `collection_places`, `routes`, `route_points`, and
+`events` tables remain the normalized entities. Stage 11 adds provenance/revision fields,
+stable public slugs, stronger checks and retry-safe command boundaries rather than new
+generic content tables.
+
+Collections distinguish `editorial` from `member` provenance and allow only `private` or
+`public` visibility. A member owner is required; an editorial record uses an explicit
+curator label without inventing an auth user. `collection_places.position` is contiguous
+and unique inside its parent. A private operation ledger retains command payload hashes
+and results for safe replay. Collection item membership remains unique by collection/place.
+
+Routes use the same provenance split, but only editorial routes may be publicly published
+in Stage 11. A linked route point takes geography from its canonical place; only a
+geographic-only stop owns `route_points.location` and a label. Stored path geometry is an
+optional bounded SRID 4326 LineString. Expected duration/distance require an estimate note
+and are authored claims; any calculated path length describes geometry only.
+
+Events retain instants in `starts_at`/`ends_at` plus the original IANA `time_zone`. Their
+explicit lifecycle (`scheduled`, `postponed`, `cancelled`) remains separate from derived
+upcoming/ongoing/past status. Publication and moderation gates remain independent. Source
+kind/provider/identity/URL, observation/publication timestamps, organizer, venue context,
+and an optional canonical place link preserve provenance. Stage 11 has individual event
+instances only—no recurrence expansion or aggregation model.
+
+Child-row RLS is derived from the visible parent, not merely the existence of a hidden
+parent. Direct member DML is revoked in favor of authenticated, schema-qualified commands;
+trusted maintenance remains separate. See `COLLECTIONS_ROUTES_EVENTS.md` for the complete
+ownership, ordering, time, and URL contract.
+
 ## Sources
 
 - [Supabase PostGIS guide](https://supabase.com/docs/guides/database/extensions/postgis)

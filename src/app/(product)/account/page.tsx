@@ -33,6 +33,9 @@ export default async function AccountPage() {
         <Link className={styles.textAction} href="/account/saved">
           Saved places
         </Link>
+        <Link className={styles.textAction} href="/account/collections">
+          Collections
+        </Link>
         <Link className={styles.textAction} href="/account/taste">
           Taste profile
         </Link>

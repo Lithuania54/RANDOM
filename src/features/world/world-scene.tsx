@@ -4,8 +4,8 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import type { LensId } from "@/features/discoveries/discovery";
-import type { RankedDiscoveryView } from "@/features/recommendations/ranking-contract";
 import type { BeaconVariant } from "@/features/world/beacon";
+import type { WorldDiscovery } from "@/features/world/world-discovery";
 import { MapboxFallback } from "@/features/world/mapbox-fallback";
 import {
   DEFAULT_WORLD_PRESENTATION,
@@ -25,7 +25,7 @@ const MapboxSpatialSurface = dynamic(
 );
 
 interface WorldSceneProps {
-  discoveries: RankedDiscoveryView[];
+  discoveries: WorldDiscovery[];
   selectedId: string | null;
   activeDiscoveryId?: string | null;
   activeLens: LensId;
@@ -41,6 +41,7 @@ interface WorldSceneProps {
   journeyStopIds?: readonly string[];
   nextJourneyStopId?: string | null;
   eventDiscoveryId?: string | null;
+  journeyPathCoordinates?: readonly (readonly [number, number])[] | null;
   visitedIds?: readonly string[];
 }
 
