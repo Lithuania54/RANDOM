@@ -116,3 +116,17 @@ map-ready timing and moderator-form layout. Production returns 200 for Explore/d
 404 for the community review specimen, invalid report target and ordinary-member moderator
 route, with no page errors. Exact results, performance labels and owner decisions are in
 `STAGE_10_REPORT.md`; raw evidence is indexed in `artifacts/stage-10/README.md`.
+
+## Stage 12 release hardening — 2026-09-08
+
+The browser-callable community command is now a small security-definer wrapper that derives the
+actor, serializes concurrent actor commands, and delegates to a private implementation. The
+underlying function and helper tables have no ordinary execute/DML grants. Existing payload,
+HTTPS-evidence, geography, workflow, quota, revision, and idempotency validation remains intact.
+No server fetches evidence URLs and React renders submitted text as escaped text.
+
+Anonymous profile enumeration is removed; public attribution is returned only in community read
+projections. Manual account deletion removes authored reviews/submissions/votes/reports and role
+assignment while retaining only policy-approved pseudonymous audit history. Hosted edge limits,
+moderator staffing, oldest-queue alerts, privacy retention, and content-owner signoff remain public
+release gates.

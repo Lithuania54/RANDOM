@@ -283,6 +283,8 @@ export class MapboxAdapter {
     if (!this.map) return;
     this.ready = true;
     this.metrics.initializationDurationMs = performance.now() - this.initStartedAt;
+    // Initialization is measured separately; the long-task budget covers the usable map.
+    this.metrics.longTaskCount = 0;
     this.applyPresentation(this.presentation, false);
     this.callbacks.onReady();
     this.emitMetrics();

@@ -86,3 +86,17 @@ table-wide UPDATE; authenticated owners retain only `display_name` and `avatar_p
 updates through existing RLS. The auth trigger still creates profiles atomically.
 Six new pgTAP assertions and real-session auth tests prove permitted rename, denied
 status changes/inserts and cross-owner isolation. No moderator system is introduced.
+
+## Stage 12 release hardening — 2026-09-08
+
+Recovery no longer treats any authenticated session as password-reset authority. A successful
+PKCE recovery exchange sets a short-lived random `HttpOnly`, `SameSite=Strict`, production-`Secure`,
+`/reset-password` proof cookie; the update action requires it, deletes the exact path-scoped cookie,
+and redirects the authenticated session to a non-sensitive success state. Reset pages are
+noindex and protected/auth/account routes are private/no-store. Safe internal return paths and
+server-derived identity remain mandatory.
+
+Public profile enumeration is removed. Manual account deletion is two phase: database-owner domain
+cleanup, then Auth Admin identity deletion, with retained audit reviewed under policy. Production
+domain redirects, SMTP, secure cookies, cross-tab/session refresh, provider rate limits, and account
+enumeration remain deployed manual gates.

@@ -188,7 +188,13 @@ test("Flow D — local recovery email exchanges its code and updates the passwor
     await page.locator('input[name="password"]').fill(newPassword);
     await page.getByLabel("Confirm new password").fill(newPassword);
     await page.getByRole("button", { name: "Update password" }).click();
+    await expect(page).toHaveURL(/\/reset-password\?updated=1$/);
     await expect(page.getByRole("status")).toContainText("Password updated.");
+    expect(
+      (await page.context().cookies()).some(
+        (cookie) => cookie.name === "near-elsewhere-recovery",
+      ),
+    ).toBe(false);
 
     await page.goto("/account");
     await expect(page.locator('[data-auth-state="authenticated"]')).toBeVisible();

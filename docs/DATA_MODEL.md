@@ -254,3 +254,17 @@ ownership, ordering, time, and URL contract.
 - [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
 - [Overture Places guide](https://docs.overturemaps.org/guides/places/) and [place schema](https://docs.overturemaps.org/schema/reference/places/place/)
 - [Overture attribution and licensing](https://docs.overturemaps.org/attribution/)
+
+## Stage 12 addition — hardened mutation and deletion boundaries
+
+Authenticated clients can no longer write profile settings, preferences, onboarding state,
+recommendation interactions, Saved, collections/routes, or community workflows through raw table
+DML. Public wrappers validate actor, command keys, payload size, domain values, optimistic revision,
+idempotency, and quotas before private implementations mutate data. Anonymous profile enumeration
+is removed; an authenticated profile row is owner-only.
+
+V1 account deletion is an operator workflow. `private.prepare_account_deletion(uuid)` clears
+nullable staff/contributor references and removes reports, votes, reviews, submissions,
+interactions, member collections/routes, and moderator assignment; Auth deletion then cascades
+profile settings, preferences, onboarding, and Saved. Pseudonymous community audit rows may be
+retained only under an approved policy. See `SECURITY_RELEASE_REVIEW.md`.

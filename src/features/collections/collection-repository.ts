@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
@@ -182,10 +183,16 @@ async function readCollection(view: string, id?: string, slug?: string) {
   return data;
 }
 
-export async function loadPublicCollection(slug: string): Promise<CollectionView | null> {
+export const loadPublicCollection = cache(async function loadPublicCollection(
+  slug: string,
+): Promise<CollectionView | null> {
   if (!isCollectionSlug(slug)) return null;
-  return mapCollection(await readCollection("detail", undefined, slug));
-}
+  const data = await readCollection("detail", undefined, slug);
+  if (data === null) return null;
+  const collection = mapCollection(data);
+  if (!collection) throw new Error("Collections are temporarily unavailable.");
+  return collection;
+});
 
 export async function loadOwnedCollection(id: string): Promise<CollectionView | null> {
   if (!isCollectionId(id)) return null;

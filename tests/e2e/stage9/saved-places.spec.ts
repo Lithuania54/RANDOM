@@ -8,7 +8,9 @@ import {
   waitForMailLink,
   type LocalTestIdentity,
 } from "../stage6/local-auth";
-const evidenceRoot = process.env.STAGE9_EVIDENCE_ROOT ?? "artifacts/stage-9";
+const evidenceRoot = process.env.STAGE12_EVIDENCE_ROOT
+  ? path.join(process.env.STAGE12_EVIDENCE_ROOT, "stage-9")
+  : (process.env.STAGE9_EVIDENCE_ROOT ?? "artifacts/stage-9");
 const evidence = path.resolve(evidenceRoot, "screenshots");
 mkdirSync(evidence, { recursive: true });
 async function signIn(

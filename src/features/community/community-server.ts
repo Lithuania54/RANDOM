@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { requireCurrentAccount } from "@/features/auth/authorization";
+import type { Database } from "@/lib/supabase/database.types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   CanonicalCommunityPlace,
@@ -22,11 +23,14 @@ async function readCommunity<T>(
   kind: string | null = null,
 ): Promise<T> {
   const client = await createSupabaseServerClient();
-  const { data, error } = await client.rpc("community_read", {
+  const args = {
     p_view: view,
-    p_id: id ?? undefined,
-    p_kind: kind ?? undefined,
-  });
+    // Send the complete SQL signature. Omitting defaulted arguments can make
+    // PostgREST resolve a cached partial call under the wrong execute boundary.
+    p_id: id,
+    p_kind: kind,
+  } as unknown as Database["public"]["Functions"]["community_read"]["Args"];
+  const { data, error } = await client.rpc("community_read", args);
   if (error)
     throw new Error("Community evidence is temporarily unavailable. Please try again.");
   // The database constructs each audience-specific DTO explicitly; never serialize raw rows.

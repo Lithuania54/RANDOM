@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import type { LensId } from "@/features/discoveries/discovery";
 import { getCurrentAccount } from "@/features/auth/authorization";
 import { isLensId } from "@/features/discoveries/discovery";
@@ -8,6 +10,11 @@ import { loadSavedSnapshot } from "@/features/saved-places/saved-repository";
 import type { MapLightPreset } from "@/features/world/mapbox-spatial-model";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Explore Vilnius",
+  description: "Ranked Vilnius places with local context and a semantic list alternative.",
+  alternates: { canonical: "/explore" },
+};
 
 interface ExplorePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

@@ -9,6 +9,7 @@ out/
 coverage/
 artifacts/**/test-results/
 artifacts/**/production-test-results/
+artifacts/**/compatibility-test-results/
 artifacts/**/local-data-backup.sql
 artifacts/**/*.dump
 

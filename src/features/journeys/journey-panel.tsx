@@ -16,7 +16,7 @@ interface JourneyPanelProps {
   selectedId: string | null;
   visitedIds: ReadonlySet<string>;
   nextStopId: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, origin?: HTMLElement) => void;
   onExit: () => void;
   onOpenList: () => void;
 }
@@ -58,7 +58,7 @@ export function JourneyPanel({
             <li key={stop.id} data-next={isNext} data-found={isVisited}>
               <button
                 type="button"
-                onClick={() => onSelect(stop.id)}
+                onClick={(event) => onSelect(stop.id, event.currentTarget)}
                 aria-current={stop.id === selectedId ? "location" : undefined}
               >
                 <span>{String(index + 1).padStart(2, "0")}</span>
@@ -82,7 +82,10 @@ export function JourneyPanel({
         </p>
         <div>
           {nextStop ? (
-            <button type="button" onClick={() => onSelect(nextStop.id)}>
+            <button
+              type="button"
+              onClick={(event) => onSelect(nextStop.id, event.currentTarget)}
+            >
               Open next stop
             </button>
           ) : null}

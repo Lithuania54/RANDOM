@@ -20,7 +20,11 @@ import {
 } from "../stage6/local-auth";
 
 const baseURL = "http://localhost:3000";
-const evidence = path.resolve("artifacts/stage-11/screenshots");
+const evidence = path.resolve(
+  process.env.STAGE12_EVIDENCE_ROOT
+    ? path.join(process.env.STAGE12_EVIDENCE_ROOT, "stage-11")
+    : "artifacts/stage-11/screenshots",
+);
 mkdirSync(evidence, { recursive: true });
 
 async function signedInPage(
@@ -350,35 +354,41 @@ test("Flows C–E and F — authored route, one-map Journey, event truth, and pr
     );
     await capture(page, "07-verified-event-detail");
 
-    for (const reviewPath of [
+    const reviewPaths = [
       "/design-review/collections",
       "/design-review/routes?state=selected",
       "/design-review/routes?state=path",
       "/design-review/routes?state=empty",
       "/design-review/routes?state=error",
       "/design-review/events",
-    ]) {
+    ];
+    const isReleaseEvidenceRun = Boolean(process.env.STAGE12_EVIDENCE_ROOT);
+    for (const reviewPath of reviewPaths) {
       const response = await page.goto(reviewPath);
-      expect(response?.status()).toBe(200);
+      expect(response?.status()).toBe(isReleaseEvidenceRun ? 404 : 200);
     }
-    await page.goto("/design-review/routes?state=selected");
-    await expect(
-      page.getByRole("button", { name: /Geographic story beat/i }),
-    ).toHaveAttribute("aria-current", "step");
-    await page.setViewportSize({ width: 390, height: 844 });
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-    ).toBe(true);
-    await capture(page, "08-route-selected-mobile-390");
+    if (!isReleaseEvidenceRun) {
+      await page.goto("/design-review/routes?state=selected");
+      await expect(
+        page.getByRole("button", { name: /Geographic story beat/i }),
+      ).toHaveAttribute("aria-current", "step");
+      await page.setViewportSize({ width: 390, height: 844 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      ).toBe(true);
+      await capture(page, "08-route-selected-mobile-390");
+    }
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto("/events/swedbank-vilnius-marathon-2026");
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     ).toBe(true);
     await capture(page, "09-event-mobile-320");
-    await page.goto("/design-review/collections");
-    await expect(page.locator('[data-development-review="collections"]')).toBeVisible();
-    await capture(page, "10-development-collection-states");
+    if (!isReleaseEvidenceRun) {
+      await page.goto("/design-review/collections");
+      await expect(page.locator('[data-development-review="collections"]')).toBeVisible();
+      await capture(page, "10-development-collection-states");
+    }
     expect(errors).toEqual([]);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));

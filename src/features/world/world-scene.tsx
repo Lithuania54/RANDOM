@@ -30,7 +30,7 @@ interface WorldSceneProps {
   activeDiscoveryId?: string | null;
   activeLens: LensId;
   recenterToken: number;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, origin?: HTMLElement) => void;
   onOpenList: () => void;
   onLocationState: (message: string) => void;
   showStudyControls?: boolean;

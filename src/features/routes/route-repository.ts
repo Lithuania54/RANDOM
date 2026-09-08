@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 import { verifiedVilniusDiscoveries } from "@/data/seed/vilnius-discoveries";
 import type { Discovery, GeographicPoint } from "@/features/discoveries/discovery";
@@ -196,21 +197,39 @@ function mapRouteRead(route: RouteReadResult): AuthoredRoute {
   };
 }
 
-export async function loadAuthoredRoute(slug: string): Promise<AuthoredRoute | null> {
+export const loadAuthoredRoute = cache(async function loadAuthoredRoute(
+  slug: string,
+): Promise<AuthoredRoute | null> {
   if (!isRouteSlug(slug)) return null;
   if (!getSupabasePublicConfig()) {
-    return slug === FOUR_VERSIONS_OF_VILNIUS_SLUG ? fixtureRoute() : null;
+    throw new Error("Routes are temporarily unavailable.");
   }
 
   try {
     const supabase = (await createSupabaseServerClient()) as unknown as RouteReader;
     // The security-definer read boundary applies public/owner visibility and resolves safe points.
     const { data, error } = await supabase.rpc("route_read", { p_id: null, p_slug: slug });
-    if (error || !isRouteReadResult(data)) {
-      return slug === FOUR_VERSIONS_OF_VILNIUS_SLUG ? fixtureRoute() : null;
-    }
+    if (error) throw new Error("Routes are temporarily unavailable.");
+    if (data === null) return null;
+    if (!isRouteReadResult(data)) throw new Error("Routes are temporarily unavailable.");
     return mapRouteRead(data);
+  } catch (error) {
+    console.error("[routes] Public route read failed.");
+    throw error instanceof Error
+      ? new Error("Routes are temporarily unavailable.")
+      : new Error("Routes are temporarily unavailable.");
+  }
+});
+
+/**
+ * Explore may keep its frozen Stage 11 journey during a dependency outage. A successful
+ * null read is authoritative, so an unpublished route is never resurrected by fixtures.
+ */
+export async function loadExploreAuthoredRoute(): Promise<AuthoredRoute | null> {
+  if (!getSupabasePublicConfig()) return fixtureRoute();
+  try {
+    return await loadAuthoredRoute(FOUR_VERSIONS_OF_VILNIUS_SLUG);
   } catch {
-    return slug === FOUR_VERSIONS_OF_VILNIUS_SLUG ? fixtureRoute() : null;
+    return fixtureRoute();
   }
 }

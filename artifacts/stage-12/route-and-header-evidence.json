@@ -1,0 +1,135 @@
+{
+  "checks": [
+    {
+      "route": "/",
+      "status": 200
+    },
+    {
+      "route": "/api/health/live",
+      "status": 200
+    },
+    {
+      "route": "/api/health/ready",
+      "status": 200
+    },
+    {
+      "route": "/robots.txt",
+      "status": 200
+    },
+    {
+      "route": "/sitemap.xml",
+      "status": 200
+    },
+    {
+      "route": "/explore",
+      "status": 200
+    },
+    {
+      "route": "/discoveries/open-gallery",
+      "status": 200
+    },
+    {
+      "route": "/collections/four-versions-of-vilnius-collection",
+      "status": 200
+    },
+    {
+      "route": "/routes/four-versions-of-vilnius",
+      "status": 200
+    },
+    {
+      "route": "/events/swedbank-vilnius-marathon-2026",
+      "status": 200
+    },
+    {
+      "route": "/discoveries/not-a-place",
+      "status": 404
+    },
+    {
+      "route": "/collections/not-a-collection",
+      "status": 404
+    },
+    {
+      "route": "/routes/not-a-route",
+      "status": 404
+    },
+    {
+      "route": "/events/not-an-event",
+      "status": 404
+    },
+    {
+      "route": "/design-review/collections",
+      "status": 404
+    },
+    {
+      "route": "/design-review/community",
+      "status": 404
+    },
+    {
+      "route": "/design-review/events",
+      "status": 404
+    },
+    {
+      "route": "/design-review/journey-playground",
+      "status": 404
+    },
+    {
+      "route": "/design-review/mapbox",
+      "status": 404
+    },
+    {
+      "route": "/design-review/onboarding",
+      "status": 404
+    },
+    {
+      "route": "/design-review/playful-3d",
+      "status": 404
+    },
+    {
+      "route": "/design-review/ranking",
+      "status": 404
+    },
+    {
+      "route": "/design-review/routes",
+      "status": 404
+    },
+    {
+      "route": "/design-review/saved-places",
+      "status": 404
+    }
+  ],
+  "metadataChecks": [
+    {
+      "canonical": "http://localhost:3000/explore",
+      "openGraphTitle": "Near / Elsewhere — Vilnius",
+      "route": "/explore"
+    },
+    {
+      "canonical": "http://localhost:3000/discoveries/open-gallery",
+      "openGraphTitle": "Open Gallery",
+      "route": "/discoveries/open-gallery"
+    },
+    {
+      "canonical": "http://localhost:3000/collections/four-versions-of-vilnius-collection",
+      "openGraphTitle": "Four versions of Vilnius",
+      "route": "/collections/four-versions-of-vilnius-collection"
+    },
+    {
+      "canonical": "http://localhost:3000/routes/four-versions-of-vilnius",
+      "openGraphTitle": "Four versions of Vilnius",
+      "route": "/routes/four-versions-of-vilnius"
+    },
+    {
+      "canonical": "http://localhost:3000/events/swedbank-vilnius-marathon-2026",
+      "openGraphTitle": "Swedbank Vilnius Marathon 2026",
+      "route": "/events/swedbank-vilnius-marathon-2026"
+    }
+  ],
+  "headers": {
+    "contentSecurityPolicy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.mapbox.com; font-src 'self' data:; connect-src 'self' https://api.mapbox.com https://events.mapbox.com https://*.tiles.mapbox.com https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "referrerPolicy": "strict-origin-when-cross-origin",
+    "permissionsPolicy": "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)",
+    "contentTypeOptions": "nosniff",
+    "frameOptions": "DENY",
+    "hsts": "max-age=31536000; includeSubDomains"
+  }
+}

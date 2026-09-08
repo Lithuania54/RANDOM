@@ -1,0 +1,10 @@
+{
+  "browser": "chrome",
+  "mapStatus": "ready",
+  "viewport": "390x844 with touch enabled",
+  "history": "pass",
+  "forms": "pass",
+  "eventCivilTime": "pass",
+  "horizontalOverflow": 390,
+  "pageErrors": []
+}

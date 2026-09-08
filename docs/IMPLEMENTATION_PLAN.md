@@ -226,6 +226,13 @@ Completion criteria:
 
 Complete performance budgets, accessibility audit, device/browser matrix, analytics/privacy review, security review, backups/restore drill, cost alerts, error handling, and content QA.
 
+Status: **local engineering complete on 2026-09-08; READY AFTER MANUAL GATES**. The final
+authoritative pass is green across formatting/lint/types/build, 132 application tests, 242 pgTAP
+assertions, database drift/type/seed/parity, six real-session integrations, 12 Chrome release
+flows, and four browser-engine journeys. Constrained LCP/INP, desktop long tasks, physical devices,
+assistive technology, deployed infrastructure, policy, operations, and content-owner signoff remain
+explicit release gates in `RELEASE_READINESS.md`; engineering completion is not public approval.
+
 Completion criteria:
 
 - Critical journeys meet agreed Web Vitals and mobile map budgets.
@@ -267,8 +274,21 @@ Review `STAGE_10_REPORT.md`, the accepted-for-curation boundary, external-link/n
 model, moderator allowlist and remaining deployment requirements. Do not start Stage 11
 collections, routes or events without a separate explicit request.
 
-## Current next step — Stage 11 owner review
+## Historical next step — Stage 11 owner review
 
 Review `STAGE_11_REPORT.md`, `COLLECTIONS_ROUTES_EVENTS.md`, and D-032. Accept or revise the
 five product boundaries in report item 28 before authorizing Stage 12. No release-readiness
 implementation or Explore redesign is implied by Stage 11 completion.
+
+## Stage 12 implementation evidence — 2026-09-08
+
+Stage 12 stays within V1: security/RLS hardening, recovery proof, public repository error semantics,
+accessibility/focus/touch fixes, responsive image fallback, adaptive map detail, health/telemetry,
+headers, metadata, CI, backup/restore, browser evidence, and operations/security/release documents.
+No recommendation V2, ML, collaboration, optimization, aggregation, scraping, Spline, or new major
+surface was added.
+
+The authoritative regression passed format/lint/types, application/pgTAP/database/type/seed/parity/
+shadow checks, every real-session integration, production build, browser suites, credential scan,
+and route/header checks. The current next step is deployment/manual gate execution from
+`RELEASE_READINESS.md`, not post-V1 feature work.

@@ -161,3 +161,16 @@ The real event foundation does not redefine the Tonight Lens: Tonight continues 
 night suitability. Event pages identify actual start/end instants and civil timezone as a
 separate factual signal. A future event-aware ranker requires a new version, expiry policy,
 candidate design, calibration, and instrumentation review.
+
+## Stage 12 instrumentation and resilience boundary
+
+Authenticated recommendation events now enter through `record_recommendation_event`, not raw
+interaction inserts. The RPC allowlists event/lens/version/match/reason values, resolves only a
+visible canonical place, caps rank/reasons/operation length, locks per actor, deduplicates operation
+IDs, and limits 120 events/minute and 2,000/day. It stores a fixed Vilnius city anchor—never raw
+coordinates, taste vectors, or moderator/report content.
+
+The HTTP route rejects bodies above 4 KiB and extra keys, returns generic failure/rate responses,
+and logs no payload. Technical Web Vitals is a separate opt-in metric-only stream. Personalized
+ranking remains deterministic V1.1; database failure uses the documented generic/fallback behavior
+and does not retune or introduce recommendation V2.

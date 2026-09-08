@@ -5,7 +5,7 @@ interface DiscoveryListProps {
   savedIds?: ReadonlySet<string>;
   discoveries: RankedDiscoveryView[];
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, origin?: HTMLElement) => void;
   onClose: () => void;
   journeyStops?: RankedDiscoveryView[];
 }
@@ -44,7 +44,12 @@ export function DiscoveryList({
           <ol>
             {journeyStops.map((discovery) => (
               <li key={discovery.id}>
-                <button type="button" onClick={() => onSelect(discovery.id)}>
+                <button
+                  type="button"
+                  data-discovery-id={discovery.id}
+                  data-discovery-trigger="list"
+                  onClick={(event) => onSelect(discovery.id, event.currentTarget)}
+                >
                   <strong>
                     {discovery.name}
                     {savedIds?.has(discovery.id) ? " · Saved" : ""}
@@ -61,7 +66,12 @@ export function DiscoveryList({
         {discoveries.map((discovery) => {
           return (
             <li key={discovery.id} data-selected={discovery.id === selectedId}>
-              <button type="button" onClick={() => onSelect(discovery.id)}>
+              <button
+                type="button"
+                data-discovery-id={discovery.id}
+                data-discovery-trigger="list"
+                onClick={(event) => onSelect(discovery.id, event.currentTarget)}
+              >
                 <span className="discovery-list__image" aria-hidden="true">
                   <DiscoveryVisual discovery={discovery} compact />
                 </span>

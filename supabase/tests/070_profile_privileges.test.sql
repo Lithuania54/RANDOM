@@ -46,6 +46,7 @@ set local "request.jwt.claims" =
   '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated"}';
 update public.profiles set display_name = 'Forged Other Name'
   where id = '10000000-0000-4000-8000-000000000011';
+reset role;
 select is(
   (select display_name from public.profiles where id = '10000000-0000-4000-8000-000000000011'),
   'Renamed Owner',

@@ -591,3 +591,77 @@ live-event capabilities that do not exist.
 **Review trigger:** Product-owner acceptance of member public collections, editorial-only
 public routes, immutable slug policy, authored estimate labels, and individual-event scope;
 or evidence that a dedicated public cache projection is required.
+
+## D-033 — RPC-only protected workflows and private profiles
+
+**Status:** Accepted for Stage 12 release hardening, 2026-09-08.
+
+Authenticated workflow writes use bounded security-definer RPCs; raw writes to settings,
+preferences, onboarding, interactions, Saved, collections/routes, and community state are denied.
+Profiles are owner-visible rather than a public member directory. Public community attribution is
+returned only through curated RPC projections. This closes privilege bypass without adding a
+social/profile product surface.
+
+## D-034 — Distinguish absence, outage, and frozen Explore fallback
+
+**Status:** Accepted for Stage 12 release hardening, 2026-09-08.
+
+A valid missing/private/unpublished public story is 404. Dependency/contract failure is a generic
+error and must not be collapsed to 404. Explore alone may use the frozen approved route fixture on
+an outage; a successful database `null` never resurrects unpublished content. This preserves the
+map journey while keeping direct canonical URLs authoritative.
+
+## D-035 — Manual V1 account deletion with owner-only preparation
+
+**Status:** Accepted temporarily; legal/operations approval required before public launch.
+
+V1 uses a verified operator request, an owner-only domain-cleanup transaction, then Supabase Auth
+Admin deletion. Self-service destructive cascade is deferred because community safety/audit
+retention requires a policy decision. The manual workflow is a release gate, not a reason to expose
+an admin credential or silently retain identifiable data.
+
+## D-036 — Adaptive map detail and provider-neutral observability
+
+**Status:** Accepted for Stage 12 release hardening, 2026-09-08.
+
+Production desktop keeps Bright Pocket with medium 3D detail. Narrow data-saver/2G/3G/sub-2 Mbps
+clients use the existing low-detail 2D tier after a measured 12.6-second constrained miss; map
+readiness improved to 5.35 seconds without replacing the persistent map. Health and opt-in redacted
+Web Vitals are provider-neutral; a hosted error/alert vendor requires owner approval. A 15-second
+initialization watchdog converts a stalled Mapbox load to the existing semantic fallback instead
+of leaving the world indefinitely busy.
+
+## D-037 — Engineering complete is not public release approved
+
+**Status:** Accepted for Stage 12.
+
+The local codebase may be classified `READY AFTER MANUAL GATES` only after the final regression.
+Public use additionally requires deployed auth/HTTPS/token/backup/monitoring/abuse proof, legal and
+privacy approval, content-owner signoff, screen-reader testing, and physical iPhone/Android checks.
+
+## D-038 — Upgrade insecure requests only on an explicit HTTPS origin
+
+**Status:** Accepted for Stage 12 release hardening, 2026-09-08.
+
+The CSP adds `upgrade-insecure-requests` only when `NEXT_PUBLIC_SITE_URL` explicitly starts with
+HTTPS. Playwright WebKit correctly applied the unconditional production-mode directive to the
+local HTTP origin, rewrote Next.js asset requests to unavailable `https://localhost`, and left the
+server-rendered fallback unhydrated. Exact production HTTPS configuration is already a release
+gate; scoping the directive to that condition preserves the deployed defense without making local
+production verification browser-dependent. HSTS and the remaining CSP/header policy are unchanged.
+
+## D-039 — Build artifacts must prove a public credential boundary
+
+**Status:** Accepted for Stage 12 release hardening, 2026-09-08.
+
+The final production suite exposed an ignored local service-role JWT under a `NEXT_PUBLIC_` name:
+community reads failed their role grant and a draft event bypassed RLS. The value was replaced with
+the current local publishable key and the client was rebuilt. `pnpm security:scan` now examines
+tracked files and built client chunks, including decoded JWT roles, and runs after `pnpm build` in
+CI. It reports file/category only, never credential values. Hosted key restriction and rotation
+remain deployment gates.
+
+The same cross-browser pass showed that WebKit does not guarantee focus on a clicked button.
+Discovery selection therefore records `event.currentTarget` from Beacon, rail, list, and Journey
+triggers and restores that exact control after Back; it does not infer the origin from
+`document.activeElement`.

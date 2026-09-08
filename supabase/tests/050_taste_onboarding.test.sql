@@ -277,10 +277,12 @@ select is(
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"10000000-0000-4000-8000-000000000007","role":"authenticated"}';
+set local role postgres;
 insert into public.user_preferences (user_id, trait_id, value, confidence, source)
 select '10000000-0000-4000-8000-000000000007', id, 0.5, 0.4, 'manual'
 from public.trait_definitions
 where stable_key = 'active';
+set local role authenticated;
 
 select lives_ok(
   $$select * from public.reset_onboarding(3, '71000000-0000-4000-8000-000000000012')$$,

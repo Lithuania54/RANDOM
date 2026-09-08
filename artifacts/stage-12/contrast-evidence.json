@@ -1,0 +1,47 @@
+{
+  "standard": "WCAG 2.x AA normal text (4.5:1)",
+  "results": [
+    {
+      "label": "muted location metadata",
+      "selector": ".location-context > span",
+      "foreground": "rgb(102, 105, 99)",
+      "background": [253, 246, 233],
+      "ratio": 5.19
+    },
+    {
+      "label": "selected-place metadata",
+      "selector": ".discovery-detail__context",
+      "foreground": "rgb(107, 99, 89)",
+      "background": [255, 248, 234],
+      "ratio": 5.59
+    },
+    {
+      "label": "selected-place editorial copy",
+      "selector": ".discovery-detail__sentence",
+      "foreground": "rgb(64, 59, 53)",
+      "background": [255, 248, 234],
+      "ratio": 10.48
+    },
+    {
+      "label": "selected Beacon label",
+      "selector": ".beacon--selected .beacon__label",
+      "foreground": "rgb(247, 244, 237)",
+      "background": [32, 34, 31],
+      "ratio": 14.59
+    },
+    {
+      "label": "auth error eyebrow",
+      "selector": "main > section:first-of-type > p:first-child",
+      "foreground": "rgb(184, 62, 46)",
+      "background": [255, 248, 234],
+      "ratio": 5.27
+    },
+    {
+      "label": "auth error explanation",
+      "selector": "main > section:first-of-type > p:nth-of-type(2)",
+      "foreground": "rgb(94, 90, 82)",
+      "background": [255, 248, 234],
+      "ratio": 6.49
+    }
+  ]
+}

@@ -10,7 +10,7 @@ interface MobileDiscoveryRailProps {
   discoveries: RankedDiscoveryView[];
   activeDiscoveryId: string | null;
   onActiveChange: (id: string) => void;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, origin?: HTMLElement) => void;
   onPrevious: () => void;
   onNext: () => void;
 }
@@ -106,7 +106,9 @@ export function MobileDiscoveryRail({
               <button
                 type="button"
                 className="mobile-discovery-rail__open"
-                onClick={() => onOpen(discovery.id)}
+                data-discovery-id={discovery.id}
+                data-discovery-trigger="rail"
+                onClick={(event) => onOpen(discovery.id, event.currentTarget)}
               >
                 <small>
                   {String(index + 1).padStart(2, "0")} · {discovery.neighborhood}

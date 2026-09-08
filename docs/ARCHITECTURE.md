@@ -274,3 +274,19 @@ See `COLLECTIONS_ROUTES_EVENTS.md` and D-032.
 - [Supabase PostGIS](https://supabase.com/docs/guides/database/extensions/postgis), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), and [Next.js SSR auth](https://supabase.com/docs/guides/auth/quickstarts/nextjs)
 - [Overture Places](https://docs.overturemaps.org/guides/places/) and [licensing/attribution](https://docs.overturemaps.org/attribution/)
 - [OSM tile](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) usage policies
+
+## Stage 12 addition — release boundary
+
+Production now has generic error/not-found surfaces, health/readiness endpoints, tested security
+headers, route metadata/robots/sitemap, and opt-in privacy-minimized Web Vitals. Request-local
+React caching never converts dependency failure into content absence: public collection/route/event
+repositories return `null` only for a valid missing/unpublished row and throw a generic error for
+dependency or contract failure. Only Explore has an explicitly named frozen editorial route
+fallback during an outage.
+
+The persistent Mapbox client island remains intact. Production uses medium detail; constrained
+narrow networks use the existing low-quality 2D tier, preserving Beacons, semantic list, Journey,
+selection, and history. Initialization is bounded by a 15-second watchdog that hands stalled
+loads to the semantic fallback. All user-specific routes remain dynamic/private/no-store. CI, backup,
+restore, rollback, monitoring, and public-release gates are defined in `RELEASE_READINESS.md` and
+`OPERATIONS_RUNBOOK.md`.

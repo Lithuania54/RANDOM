@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CommunityContext } from "@/features/community/community-context";
@@ -11,6 +12,26 @@ import { DiscoveryPage } from "@/features/saved-places/discovery-page";
 import { loadSavedSnapshot } from "@/features/saved-places/saved-repository";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const discovery = await findCanonicalDiscovery(slug);
+  if (!discovery) return { title: "Place not found", robots: { index: false } };
+  return {
+    title: discovery.name,
+    description: discovery.editorialSentence,
+    alternates: { canonical: `/discoveries/${discovery.slug}` },
+    openGraph: {
+      title: discovery.name,
+      description: discovery.editorialSentence,
+      url: `/discoveries/${discovery.slug}`,
+    },
+  };
+}
 
 async function DiscoveryCommunity({ slug }: { slug: string }) {
   // Community availability must not take the canonical detail or Save controls down.

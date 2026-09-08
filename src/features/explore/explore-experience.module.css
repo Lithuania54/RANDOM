@@ -153,13 +153,6 @@
   text-underline-offset: 3px;
 }
 
-.root[data-mode="journey"] :global(.lens-control),
-.root[data-mode="journey"] :global(.location-context),
-.root[data-mode="journey"] :global(.lens-reading) {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .root :global(.discovery-detail) {
   background: var(--journey-paper);
   box-shadow: -22px 0 58px rgb(22 22 22 / 16%);

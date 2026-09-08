@@ -273,6 +273,30 @@ describe("Explore experience", () => {
     expect(container.querySelector("main")).toHaveAttribute("data-sheet-state", "partial");
   });
 
+  it("focuses selected content, removes hidden controls, and restores the trigger", async () => {
+    const user = userEvent.setup();
+    const firstCandidate = getProductionMapCandidates(
+      verifiedVilniusDiscoveries,
+      "for-you",
+      "browse",
+      null,
+    )[0];
+    renderExplore();
+    const trigger = screen.getByRole("button", {
+      name: `Map beacon ${firstCandidate.name}`,
+    });
+
+    await user.click(trigger);
+
+    expect(screen.getByRole("heading", { name: firstCandidate.name })).toHaveFocus();
+    expect(screen.queryByRole("navigation", { name: "Product navigation" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Discovery lens" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Map location" })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Close selected discovery" }));
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
   it("marks a Journey stop found locally, advances, and restores Browse on browser back", async () => {
     const user = userEvent.setup();
     const { container } = renderExplore({ initialMode: "journey" });

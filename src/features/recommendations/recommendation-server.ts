@@ -20,7 +20,7 @@ import {
   FOUR_VERSIONS_OF_VILNIUS_SLUG,
   type AuthoredRoute,
 } from "@/features/routes/route-contract";
-import { loadAuthoredRoute } from "@/features/routes/route-repository";
+import { loadExploreAuthoredRoute } from "@/features/routes/route-repository";
 import { RANK_CONFIG, RANK_VERSION } from "@/features/recommendations/rank-config";
 import { rankDiscoveries, toRankedDiscoveryView } from "@/features/recommendations/ranker";
 import type {
@@ -417,7 +417,7 @@ export async function createExploreRankingBundle(
 ): Promise<ExploreRankingBundle> {
   const [load, authoredRoute] = await Promise.all([
     loadRankingCandidates(),
-    loadAuthoredRoute(FOUR_VERSIONS_OF_VILNIUS_SLUG),
+    loadExploreAuthoredRoute(),
   ]);
   const selectedDiscoveryId =
     load.candidates.find((candidate) => candidate.discovery.slug === selectedSlug)

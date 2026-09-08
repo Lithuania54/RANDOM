@@ -132,7 +132,7 @@ async function verifyPrivateBoundaries(
     .from("profile_settings")
     .update({ home_locale: "lt-LT" })
     .eq("user_id", userA.id);
-  assert.ifError(updateError);
+  assertDenied(updateError);
 
   const { data: crossUserRows, error: crossUserReadError } = await userB.client
     .from("profile_settings")
@@ -145,7 +145,7 @@ async function verifyPrivateBoundaries(
     .from("profile_settings")
     .update({ home_locale: "en-GB" })
     .eq("user_id", userA.id);
-  assert.ifError(crossUserWriteError);
+  assertDenied(crossUserWriteError);
 
   const { data: persistedSettings, error: persistedSettingsError } = await userA.client
     .from("profile_settings")
@@ -153,7 +153,7 @@ async function verifyPrivateBoundaries(
     .eq("user_id", userA.id)
     .single();
   assert.ifError(persistedSettingsError);
-  assert.equal(persistedSettings.home_locale, "lt-LT");
+  assert.equal(persistedSettings.home_locale, null);
 
   const { data: quietTrait, error: traitError } = await anon
     .from("trait_definitions")
@@ -193,7 +193,7 @@ try {
   const [userA, userB] = await Promise.all(users.map(createAuthenticatedClient));
   await verifyPrivateBoundaries(userA, userB);
   console.log(
-    "Real-session auth/RLS integration passed: profile sync, own access, cross-user denial, anonymous denial, and public discovery read.",
+    "Real-session auth/RLS integration passed: profile sync, own reads, raw settings mutation denial, cross-user denial, anonymous denial, and public discovery read.",
   );
 } finally {
   await removeExistingTestUsers();

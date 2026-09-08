@@ -17,6 +17,7 @@ interface SelectedDiscoveryProps {
   onOpenDetail?: () => void;
   durableDetail?: boolean;
   discovery: RankedDiscoveryView;
+  focusHeading?: boolean;
   saved: boolean;
   notice: string;
   layout?: "folio" | "split";
@@ -42,6 +43,7 @@ export function SelectedDiscovery({
   onOpenDetail,
   durableDetail = false,
   discovery,
+  focusHeading = false,
   saved,
   notice,
   layout = "folio",
@@ -58,6 +60,7 @@ export function SelectedDiscovery({
 }: SelectedDiscoveryProps) {
   const titleId = `selected-${discovery.id}-${layout}-title`;
   const detailRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const dragRef = useRef<{
     pointerId: number;
     startY: number;
@@ -80,6 +83,10 @@ export function SelectedDiscovery({
     },
     [],
   );
+
+  useEffect(() => {
+    if (focusHeading) headingRef.current?.focus();
+  }, [focusHeading]);
 
   function setDragOffset(offset: number) {
     if (dragFrameRef.current !== null) return;
@@ -218,7 +225,9 @@ export function SelectedDiscovery({
         <p className="discovery-detail__context">
           {discovery.neighborhood} · {discovery.category}
         </p>
-        <h1 id={titleId}>{discovery.name}</h1>
+        <h1 ref={headingRef} id={titleId} tabIndex={-1}>
+          {discovery.name}
+        </h1>
         <p className="discovery-detail__sentence">{discovery.editorialSentence}</p>
 
         <div className="discovery-detail__reason">

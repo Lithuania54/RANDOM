@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import type { MapSurfaceStatus } from "@/features/world/mapbox-spatial-model";
 
 interface MapboxFallbackProps {
@@ -42,6 +44,14 @@ export function MapboxFallback({ status, onOpenList }: MapboxFallbackProps) {
       data-map-status={status}
     >
       <div className="mapbox-fallback__field" aria-hidden="true">
+        <Image
+          src="/images/editorial-earth/bernardine-garden.jpg"
+          alt=""
+          fill
+          sizes="(max-width: 760px) 100vw, 48vw"
+          quality={62}
+          loading="eager"
+        />
         <i />
         <i />
         <i />

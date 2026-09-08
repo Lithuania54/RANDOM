@@ -1,0 +1,22 @@
+{
+  "ttfbMs": 39.89999999990687,
+  "transferredJsBytes": 748348,
+  "vitals": {
+    "cls": 0,
+    "inp": null,
+    "lcp": 548
+  },
+  "mapReadyMs": 2835,
+  "initializationCount": 1,
+  "longTasks": 9,
+  "budgetResults": {
+    "ttfb": true,
+    "javascript": true,
+    "mapReady": true,
+    "lcp": true,
+    "inp": true,
+    "cls": true,
+    "postReadyLongTasks": false
+  },
+  "method": "Local production build in headless Chrome at 1440x900; lab evidence, not field RUM."
+}

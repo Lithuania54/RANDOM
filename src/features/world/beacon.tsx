@@ -31,7 +31,7 @@ interface BeaconProps {
   variant?: BeaconVariant;
   position?: BeaconPosition;
   sequence?: number;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, origin?: HTMLElement) => void;
 }
 
 export interface BeaconStateContext {
@@ -101,10 +101,12 @@ export function Beacon({
       type="button"
       className={`beacon beacon--${state} beacon--${variant}${position ? "" : " beacon--geographic"}`}
       data-category={discovery.category}
+      data-discovery-id={discovery.id}
+      data-discovery-trigger="map"
       style={style}
       aria-label={`${discovery.name}, ${describeState(state)}`}
       aria-pressed={state === "selected" || state === "event"}
-      onClick={() => onSelect(discovery.id)}
+      onClick={(event) => onSelect(discovery.id, event.currentTarget)}
     >
       <span className="beacon__visual" aria-hidden="true">
         <span className="beacon__ring" />

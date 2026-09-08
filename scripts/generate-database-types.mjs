@@ -2,12 +2,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+const supabaseCli = resolve("node_modules/supabase/dist/supabase.js");
 const isCheck = process.argv.includes("--check");
 const result = spawnSync(
-  pnpm,
+  process.execPath,
   [
-    "supabase",
+    supabaseCli,
     "gen",
     "types",
     "typescript",
@@ -15,7 +15,7 @@ const result = spawnSync(
     "--schema",
     "public,private,ingest",
   ],
-  { encoding: "utf8", shell: process.platform === "win32" },
+  { encoding: "utf8" },
 );
 
 if (result.error) {

@@ -132,7 +132,7 @@ describe("Mapbox spatial model", () => {
     expect(PRODUCTION_EXPLORE_PRESENTATION).toMatchObject({
       treatment: "bright-pocket",
       lightPreset: "day",
-      quality: "high",
+      quality: "medium",
       show3d: true,
       terrainEnabled: false,
     });

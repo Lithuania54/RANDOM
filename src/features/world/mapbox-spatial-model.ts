@@ -511,7 +511,7 @@ export const DEFAULT_WORLD_PRESENTATION: WorldPresentation = {
 export const PRODUCTION_EXPLORE_PRESENTATION: WorldPresentation = {
   treatment: "bright-pocket",
   lightPreset: "day",
-  quality: "high",
+  quality: "medium",
   show3d: true,
   terrainEnabled: false,
   lens: "for-you",

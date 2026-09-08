@@ -24,7 +24,7 @@ interface MapboxSpatialSurfaceProps {
   activeDiscoveryId?: string | null;
   recenterToken: number;
   presentation: WorldPresentation;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, origin?: HTMLElement) => void;
   onOpenList: () => void;
   onLocationState: (message: string) => void;
   showDiagnostics?: boolean;
@@ -37,6 +37,32 @@ interface MapboxSpatialSurfaceProps {
 }
 
 const EMPTY_IDS: readonly string[] = [];
+
+interface NetworkInformationLike {
+  downlink?: number;
+  effectiveType?: string;
+  saveData?: boolean;
+}
+
+function runtimePresentationFor(
+  presentation: WorldPresentation,
+  viewportWidth: number,
+  connection?: NetworkInformationLike,
+): WorldPresentation {
+  const constrainedMobileNetwork =
+    viewportWidth <= 760 &&
+    Boolean(
+      connection?.saveData ||
+      connection?.effectiveType === "slow-2g" ||
+      connection?.effectiveType === "2g" ||
+      connection?.effectiveType === "3g" ||
+      (connection?.downlink !== undefined && connection.downlink < 2),
+    );
+
+  return constrainedMobileNetwork
+    ? { ...presentation, quality: "low", show3d: false, terrainEnabled: false }
+    : presentation;
+}
 
 const initialMetrics: MapPerformanceMetrics = {
   initializationCount: 0,
@@ -83,6 +109,7 @@ export function MapboxSpatialSurface({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [portalTargets, setPortalTargets] = useState<BeaconPortalTarget[]>([]);
   const [metrics, setMetrics] = useState(initialMetrics);
+  const [runtimeQuality, setRuntimeQuality] = useState(presentation.quality);
 
   useEffect(() => {
     discoveriesRef.current = discoveries;
@@ -113,22 +140,47 @@ export function MapboxSpatialSurface({
 
     let cancelled = false;
     let adapter: MapboxAdapter | null = null;
+    let ready = false;
+    let readinessTimeout: number | null = null;
+
+    readinessTimeout = window.setTimeout(() => {
+      if (cancelled || ready) return;
+      adapter?.destroy();
+      adapter = null;
+      adapterRef.current = null;
+      setErrorMessage("Mapbox did not become ready in time.");
+      setStatus("error");
+      locationStateCallbackRef.current(
+        "Map loading timed out; location has not been requested.",
+      );
+    }, 15_000);
 
     async function initialize(tokenValue: string) {
       try {
         const mapboxModule = await import("mapbox-gl");
         if (cancelled || !container) return;
         const runtime = mapboxModule.default as MapboxRuntime;
+        const connection = (
+          navigator as Navigator & { connection?: NetworkInformationLike }
+        ).connection;
+        const runtimePresentation = runtimePresentationFor(
+          presentation,
+          window.innerWidth,
+          connection,
+        );
+        setRuntimeQuality(runtimePresentation.quality);
         const prefersReducedMotion = window.matchMedia(
           "(prefers-reduced-motion: reduce)",
         ).matches;
         adapter = new MapboxAdapter(runtime, {
           container,
           accessToken: tokenValue,
-          presentation,
+          presentation: runtimePresentation,
           prefersReducedMotion,
           onReady: () => {
             if (cancelled || !adapter) return;
+            ready = true;
+            if (readinessTimeout !== null) window.clearTimeout(readinessTimeout);
             setStatus("ready");
             setPortalTargets(adapter.syncDiscoveries(discoveriesRef.current));
             adapter.syncJourney(
@@ -141,6 +193,7 @@ export function MapboxSpatialSurface({
           },
           onError: (message) => {
             if (cancelled) return;
+            if (readinessTimeout !== null) window.clearTimeout(readinessTimeout);
             setErrorMessage(message);
             setStatus((current) => (current === "ready" ? current : "error"));
           },
@@ -151,6 +204,7 @@ export function MapboxSpatialSurface({
         });
         adapterRef.current = adapter;
         if (!adapter.initialize()) {
+          if (readinessTimeout !== null) window.clearTimeout(readinessTimeout);
           setStatus("webgl-unsupported");
           locationStateCallbackRef.current(
             "WebGL support is unavailable; location has not been requested.",
@@ -158,6 +212,7 @@ export function MapboxSpatialSurface({
         }
       } catch (error) {
         if (cancelled) return;
+        if (readinessTimeout !== null) window.clearTimeout(readinessTimeout);
         const message = error instanceof Error ? error.message : "Mapbox failed to load.";
         setErrorMessage(message);
         setStatus("error");
@@ -168,6 +223,7 @@ export function MapboxSpatialSurface({
 
     return () => {
       cancelled = true;
+      if (readinessTimeout !== null) window.clearTimeout(readinessTimeout);
       setPortalTargets([]);
       adapter?.destroy();
       adapterRef.current = null;
@@ -178,7 +234,14 @@ export function MapboxSpatialSurface({
   }, [accessToken]);
 
   useEffect(() => {
-    adapterRef.current?.applyPresentation(presentation);
+    const connection = (navigator as Navigator & { connection?: NetworkInformationLike })
+      .connection;
+    const runtimePresentation = runtimePresentationFor(
+      presentation,
+      window.innerWidth,
+      connection,
+    );
+    adapterRef.current?.applyPresentation(runtimePresentation);
   }, [presentation]);
 
   useEffect(() => {
@@ -240,7 +303,7 @@ export function MapboxSpatialSurface({
       className="mapbox-spatial-surface"
       data-map-status={status}
       data-treatment={presentation.treatment}
-      data-quality={presentation.quality}
+      data-quality={runtimeQuality}
       data-world-scale={presentation.worldScale}
       data-terrain={presentation.terrainEnabled ? "on" : "off"}
       data-journey={journeyStopIds.length >= 2 ? "visible" : "hidden"}
@@ -251,6 +314,7 @@ export function MapboxSpatialSurface({
           : Math.round(metrics.initializationDurationMs)
       }
       data-map-beacons={metrics.beaconCount}
+      data-map-long-tasks={metrics.longTaskCount}
       data-map-last-move-ms={
         metrics.lastInteractionDurationMs === null
           ? "pending"
@@ -265,6 +329,7 @@ export function MapboxSpatialSurface({
       <div
         ref={containerRef}
         className="mapbox-spatial-surface__canvas"
+        role="region"
         aria-label="Interactive geographic discovery view of Vilnius"
       />
 

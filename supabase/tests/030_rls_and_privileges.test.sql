@@ -63,17 +63,17 @@ select is(
 select throws_ok(
   $$insert into public.user_preferences (user_id, trait_id, value, source) select '10000000-0000-4000-8000-000000000002', id, 1, 'manual' from public.trait_definitions where stable_key = 'active'$$,
   '42501',
-  'new row violates row-level security policy for table "user_preferences"',
+  'permission denied for table user_preferences',
   'owner cannot insert another user preference'
 );
 select lives_ok(
-  $$insert into public.user_place_interactions (user_id, place_id, event_name, idempotency_key) select '10000000-0000-4000-8000-000000000001', id, 'discovery_opened', 'rls-owner-event' from public.places where stable_key = 'vno-002'$$,
-  'owner can append an own interaction'
+  $$select public.record_recommendation_event('rls-owner-event','discovery_opened','vno-002','10000000-0000-4000-8000-000000000101','quiet',1,'vilnius-rank-v1.1',false,'strong',array['curated_evidence'])$$,
+  'owner can append bounded evidence through the trusted function'
 );
 select throws_ok(
   $$insert into public.user_place_interactions (user_id, place_id, event_name, idempotency_key) select '10000000-0000-4000-8000-000000000002', id, 'discovery_opened', 'rls-other-event' from public.places where stable_key = 'vno-002'$$,
   '42501',
-  'new row violates row-level security policy for table "user_place_interactions"',
+  'permission denied for table user_place_interactions',
   'owner cannot append another user interaction'
 );
 select throws_ok(

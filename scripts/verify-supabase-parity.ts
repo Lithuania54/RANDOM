@@ -1,13 +1,13 @@
 import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 
 import { verifiedVilniusDiscoveries } from "@/data/seed/vilnius-discoveries";
 import { SupabaseDiscoveryRepository } from "@/features/discoveries/supabase-discovery-repository";
 import { createSupabaseDiscoveryRpc } from "@/lib/supabase/discovery-rpc";
 
-const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-const statusResult = spawnSync(pnpm, ["supabase", "status", "-o", "json"], {
+const supabaseCli = resolve("node_modules/supabase/dist/supabase.js");
+const statusResult = spawnSync(process.execPath, [supabaseCli, "status", "-o", "json"], {
   encoding: "utf8",
-  shell: process.platform === "win32",
 });
 
 if (statusResult.status !== 0 || !statusResult.stdout) {

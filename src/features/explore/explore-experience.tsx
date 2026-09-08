@@ -125,6 +125,13 @@ export function ExploreExperience({
   const [locationState, setLocationState] = useState("Centred on Vilnius");
   const [locationUnavailable, setLocationUnavailable] = useState(false);
   const recordedImpressions = useRef(new Set<string>());
+  const selectionOriginRef = useRef<{
+    discoveryId: string;
+    element: HTMLElement;
+    triggerKind: string | null;
+  } | null>(null);
+  const previousSelectedIdRef = useRef<string | null>(initialSelectedId);
+  const [focusSelectedHeading, setFocusSelectedHeading] = useState(false);
 
   const mapDiscoveries = useMemo(
     () => rankedCandidates(rankedByLens, journeyStops, activeLens, mode, selectedId),
@@ -253,6 +260,34 @@ export function ExploreExperience({
     }
   }, [activeLens, mapDiscoveries, mode]);
 
+  useEffect(() => {
+    if (previousSelectedIdRef.current && !selectedId) {
+      setFocusSelectedHeading(false);
+      const origin = selectionOriginRef.current;
+      selectionOriginRef.current = null;
+      requestAnimationFrame(() => {
+        // WebKit applies its own history-focus restoration after the first paint.
+        // Wait one additional frame so the initiating control wins consistently.
+        requestAnimationFrame(() => {
+          if (!origin) return;
+          if (origin.element.isConnected) {
+            origin.element.focus();
+            return;
+          }
+          const replacement = Array.from(
+            document.querySelectorAll<HTMLElement>("[data-discovery-trigger]"),
+          ).find(
+            (element) =>
+              element.dataset.discoveryId === origin.discoveryId &&
+              element.dataset.discoveryTrigger === origin.triggerKind,
+          );
+          replacement?.focus();
+        });
+      });
+    }
+    previousSelectedIdRef.current = selectedId;
+  }, [selectedId]);
+
   function changeLens(nextLens: LensId) {
     const nextCandidates = rankedCandidates(
       rankedByLens,
@@ -273,10 +308,21 @@ export function ExploreExperience({
     writeUrl(nextLens, nextSelectedId, view, mode, "replace", "partial");
   }
 
-  function selectDiscovery(id: string) {
+  function selectDiscovery(id: string, originElement?: HTMLElement) {
     const discovery = mapDiscoveries.find((candidate) => candidate.id === id);
     if (discovery && mode === "browse") {
       void recordRecommendationEvent("discovery_opened", discovery, activeLens);
+    }
+    const activeElement =
+      originElement ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    if (!selectedId && activeElement) {
+      selectionOriginRef.current = {
+        discoveryId: id,
+        element: activeElement,
+        triggerKind: activeElement.dataset.discoveryTrigger ?? null,
+      };
+      setFocusSelectedHeading(true);
     }
     setActiveDiscoveryId(id);
     setSelectedId(id);
@@ -481,21 +527,23 @@ export function ExploreExperience({
         </div>
       </header>
 
-      <nav className="product-nav" aria-label="Product navigation">
-        <Link href="/explore" aria-current="page">
-          Explore
-        </Link>
-        <Link href="/account/saved">Saved</Link>
-        <Link
-          className="product-nav__account"
-          href={accountDisplayName ? "/account" : "/sign-in?returnTo=%2Fexplore"}
-          aria-label={
-            accountDisplayName ? `Open account for ${accountDisplayName}` : "Sign in"
-          }
-        >
-          {accountDisplayName ?? "Sign in"}
-        </Link>
-      </nav>
+      {!selectedDiscovery ? (
+        <nav className="product-nav" aria-label="Product navigation">
+          <Link href="/explore" aria-current="page">
+            Explore
+          </Link>
+          <Link href="/account/saved">Saved</Link>
+          <Link
+            className="product-nav__account"
+            href={accountDisplayName ? "/account" : "/sign-in?returnTo=%2Fexplore"}
+            aria-label={
+              accountDisplayName ? `Open account for ${accountDisplayName}` : "Sign in"
+            }
+          >
+            {accountDisplayName ?? "Sign in"}
+          </Link>
+        </nav>
+      ) : null}
 
       <div id="primary-explore-content">
         <WorldScene
@@ -516,26 +564,28 @@ export function ExploreExperience({
         />
       </div>
 
-      <DiscoveryLensControl activeLens={activeLens} onChange={changeLens} />
-
-      <section className="location-context" aria-label="Map location">
-        <strong>Vilnius, Lithuania</strong>
-        <span id="location-status" aria-live="polite">
-          {locationState}
-        </span>
-        <button
-          type="button"
-          onClick={requestLocation}
-          disabled={locationUnavailable}
-          aria-describedby={locationUnavailable ? "location-status" : undefined}
-        >
-          <i aria-hidden="true" /> Locate me
-        </button>
-      </section>
-
-      <p className="lens-reading" aria-live="polite">
-        {mapDiscoveries.length} places · {activeLensDefinition.label}
-      </p>
+      {mode === "browse" && !selectedDiscovery ? (
+        <>
+          <DiscoveryLensControl activeLens={activeLens} onChange={changeLens} />
+          <section className="location-context" aria-label="Map location">
+            <strong>Vilnius, Lithuania</strong>
+            <span id="location-status" aria-live="polite">
+              {locationState}
+            </span>
+            <button
+              type="button"
+              onClick={requestLocation}
+              disabled={locationUnavailable}
+              aria-describedby={locationUnavailable ? "location-status" : undefined}
+            >
+              <i aria-hidden="true" /> Locate me
+            </button>
+          </section>
+          <p className="lens-reading" aria-live="polite">
+            {mapDiscoveries.length} places · {activeLensDefinition.label}
+          </p>
+        </>
+      ) : null}
 
       {mode === "browse" && view === "world" && !selectedDiscovery ? (
         <section className={styles.browsePrompt} aria-label="Create a journey">
@@ -579,6 +629,7 @@ export function ExploreExperience({
       {selectedDiscovery ? (
         <SelectedDiscovery
           discovery={selectedDiscovery}
+          focusHeading={focusSelectedHeading}
           saved={savedPlaces.ids.has(selectedDiscovery.id)}
           saveControl={savedPlaces.control(selectedDiscovery.id)}
           notice={savedPlaces.control(selectedDiscovery.id).message || notice}

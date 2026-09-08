@@ -4,5 +4,6 @@ node_modules
 design-lab
 docs
 artifacts/stage-4/test-results
+artifacts/stage-11/performance.json
 src/lib/supabase/database.types.ts
 supabase/seed.sql

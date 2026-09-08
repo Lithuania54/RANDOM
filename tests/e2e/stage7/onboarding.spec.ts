@@ -12,12 +12,14 @@ import {
 } from "../stage6/local-auth";
 
 const evidenceDirectory = path.resolve(
-  process.env.STAGE9_REGRESSION
-    ? path.join(
-        process.env.STAGE9_EVIDENCE_ROOT ?? "artifacts/stage-9",
-        "regressions/stage-7",
-      )
-    : "artifacts/stage-7/onboarding",
+  process.env.STAGE12_EVIDENCE_ROOT
+    ? path.join(process.env.STAGE12_EVIDENCE_ROOT, "stage-7")
+    : process.env.STAGE9_REGRESSION
+      ? path.join(
+          process.env.STAGE9_EVIDENCE_ROOT ?? "artifacts/stage-9",
+          "regressions/stage-7",
+        )
+      : "artifacts/stage-7/onboarding",
 );
 mkdirSync(evidenceDirectory, { recursive: true });
 

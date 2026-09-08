@@ -121,3 +121,15 @@ The earlier Stage 5 environment evidence remains historical.
 The corpus is deliberately small, natural planner choices may differ at scale, exception opening hours and review dimension catalogues remain unresolved, and the Supabase adapter still applies the accepted Stage 4 development-only ranking/presentation overlay. Stage 6 may add cookie-based SSR authentication and profile creation, but must not redesign Explore, expose source schemas, distribute service credentials, or start recommendation Stage 8.
 
 References: [Supabase local development](https://supabase.com/docs/guides/local-development), [PostGIS](https://supabase.com/docs/guides/database/extensions/postgis), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [database testing](https://supabase.com/docs/guides/local-development/testing/overview), and [type generation](https://supabase.com/docs/guides/api/rest/generating-types).
+
+## Stage 12 recovery and release evidence — 2026-09-08
+
+Migrations `01300`–`01500` close protected raw DML, bound public commands/events, prevent profile
+enumeration, and add an owner-only manual deletion preparation. All 23 public tables retain RLS;
+current pgTAP includes explicit raw-access, actor, wrapper, quota, idempotency, and deletion tests.
+
+An ACL-preserving full local dump was checksummed and restored into a uniquely named disposable
+database without resetting `postgres`. Active/restored migration, content, Auth-domain, Saved,
+RLS, PostGIS, and anonymous public-query invariants matched; profile enumeration stayed denied.
+The disposable database and temporary artifacts were removed. Exact evidence, provider-backup
+requirements, RPO/RTO, and restore cautions are in `OPERATIONS_RUNBOOK.md`.

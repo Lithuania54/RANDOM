@@ -23,7 +23,7 @@ select is((select is_saved from public.set_saved_place('vno-001',false,'90000000
 select is((select is_saved from public.set_saved_place('vno-001',false,'90000000-0000-4000-8000-000000000004')), false, 'repeated unsave safe');
 select is((select is_saved from public.set_saved_place('vno-001',true,'90000000-0000-4000-8000-000000000001')), false, 'old save retry cannot re-save after unsave');
 select is((select count(*)::integer from public.user_place_interactions), 2, 'exactly save and unsave transitions');
-select throws_ok($$insert into public.user_place_interactions(user_id,place_id,event_name,idempotency_key) select '10000000-0000-4000-8000-000000000009',id,'discovery_saved','forged-save' from public.places where stable_key='vno-001'$$, '42501', 'new row violates row-level security policy for table "user_place_interactions"', 'direct save event cannot diverge state');
+select throws_ok($$insert into public.user_place_interactions(user_id,place_id,event_name,idempotency_key) select '10000000-0000-4000-8000-000000000009',id,'discovery_saved','forged-save' from public.places where stable_key='vno-001'$$, '42501', 'permission denied for table user_place_interactions', 'direct save event cannot diverge state');
 select lives_ok($$select * from public.set_saved_place('vno-001',true,'90000000-0000-4000-8000-000000000005')$$, 'can save again');
 set local "request.jwt.claims" = '{"sub":"10000000-0000-4000-8000-000000000010","role":"authenticated"}';
 select is((select count(*)::integer from public.saved_places), 0, 'B cannot read A');

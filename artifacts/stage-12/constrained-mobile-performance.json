@@ -1,0 +1,24 @@
+{
+  "ttfbMs": 41.40000000037253,
+  "domContentLoadedMs": 756.4000000003725,
+  "transferredJsBytes": 748348,
+  "largestImageBytes": 18860,
+  "resourceCount": 60,
+  "vitals": {
+    "cls": 0.0007195160422710345,
+    "inp": 368,
+    "lcp": 2932
+  },
+  "mapReadyMs": 5281,
+  "runtimeQuality": "low",
+  "budgetResults": {
+    "ttfb": true,
+    "javascript": true,
+    "largestImage": true,
+    "mapReady": true,
+    "lcp": false,
+    "inp": false,
+    "cls": true
+  },
+  "method": "Local production build; Chrome 4x CPU slowdown, 150 ms latency, 1.6 Mbps down / 750 Kbps up. Lab evidence, not field RUM or physical-device proof."
+}

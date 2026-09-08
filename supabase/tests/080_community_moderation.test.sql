@@ -35,7 +35,7 @@ select throws_ok(
   '42501', 'permission denied for table profiles', 'author cannot self-promote');
 select throws_ok(
   $$insert into public.user_place_interactions(user_id,place_id,event_name,idempotency_key) select auth.uid(), id, 'review_submitted', 'forged-review-event' from public.places where stable_key='vno-001'$$,
-  '42501', 'new row violates row-level security policy for table "user_place_interactions"', 'review event cannot be forged directly');
+  '42501', 'permission denied for table user_place_interactions', 'review event cannot be forged directly');
 
 select lives_ok($$
   select set_config('test.community_submission_id',

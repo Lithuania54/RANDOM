@@ -251,20 +251,45 @@ try {
   assert.ifError(otherError);
   assert.equal(otherPreferences.length, 0);
   assertDenied((await anon.from("user_preferences").select("user_id")).error);
+  assertDenied((await anon.from("profiles").select("id,contributor_status")).error);
+
+  const { error: forgedSettingsError } = await userA.client
+    .from("profile_settings")
+    .update({ onboarding_state: "completed" })
+    .eq("user_id", userA.id);
+  assertDenied(forgedSettingsError);
+  const { error: forgedPreferenceError } = await userA.client
+    .from("user_preferences")
+    .insert({
+      user_id: userA.id,
+      trait_id: "10000000-0000-4000-8000-000000000001",
+      value: 1,
+      source: "behavior",
+    });
+  assertDenied(forgedPreferenceError);
 
   const first = candidates.find((candidate) => candidate.eligibility.displayComplete);
   assert(first);
-  const { error: eventError } = await userA.client.from("user_place_interactions").insert({
-    user_id: userA.id,
-    place_id: first.canonicalId,
-    event_name: "discovery_impression",
-    session_id: randomUUID(),
-    lens_key: "for-you",
-    rank_position: 1,
-    ranking_version: RANK_VERSION,
-    coarse_context: { city: "vilnius" },
-    privacy_safe_metadata: { reason_codes: ["curated_evidence"] },
-    idempotency_key: randomUUID(),
+  const { error: forgedEventError } = await userA.client
+    .from("user_place_interactions")
+    .insert({
+      user_id: userA.id,
+      place_id: first.canonicalId,
+      event_name: "discovery_impression",
+    });
+  assertDenied(forgedEventError);
+  const eventOperation = `${randomUUID()}:${RANK_VERSION}:for-you:${first.discovery.id}:discovery_impression`;
+  const { error: eventError } = await userA.client.rpc("record_recommendation_event", {
+    p_operation_id: eventOperation,
+    p_event_name: "discovery_impression",
+    p_stable_key: first.discovery.id,
+    p_session_id: randomUUID(),
+    p_lens_key: "for-you",
+    p_rank_position: 1,
+    p_ranking_version: RANK_VERSION,
+    p_exploration: false,
+    p_qualitative_match: "strong",
+    p_reason_codes: ["curated_evidence"],
   });
   assert.ifError(eventError);
   const { data: crossUserEvents, error: crossUserEventError } = await userB.client

@@ -122,3 +122,16 @@ map-marker batch, recommendation V2, social feed, or automatic community-to-cano
 application. Production screen-reader/device certification, deployed Web Vitals, alerting,
 moderator/content operations, source refresh policy, and event expiry operations remain a
 Stage 12 handoff rather than a Stage 11 completion claim.
+
+## Stage 12 release hardening — 2026-09-08
+
+Collection and route writes now pass public wrappers that cap JSON at 16 KiB, allow only the keys
+for the named command, require an authenticated actor, then call private Stage 11 implementations.
+Actor/revision/idempotency/ordering/publication rules remain unchanged. Anonymous direct story
+reads remain bounded projections.
+
+Direct URLs now distinguish absence from dependency failure. A missing/private/unpublished row is
+404; Supabase/contract failure reaches the generic error surface. Only Explore has an explicit
+frozen editorial-route outage fallback, and a successful null never revives unpublished content.
+The event source remains a single IANA-zoned instance and becomes past after its stored end instant;
+weekly/daily verification and immediate cancellation/postponement updates are in the runbook.

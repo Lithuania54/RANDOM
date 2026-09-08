@@ -10,6 +10,7 @@ import {
   reportAuthDiagnostic,
 } from "@/features/auth/auth-errors";
 import { getSafeReturnPath } from "@/features/auth/safe-return-path";
+import { RECOVERY_PROOF_COOKIE } from "@/features/auth/recovery-proof";
 import { readDisplayName, readEmail, readPassword } from "@/features/auth/auth-validation";
 import { getSiteUrl } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -132,6 +133,13 @@ export async function updatePasswordAction(
   if (passwordResult.error) return passwordResult.error;
 
   try {
+    const cookieStore = await cookies();
+    if (!cookieStore.get(RECOVERY_PROOF_COOKIE)?.value) {
+      return {
+        status: "error",
+        message: "This recovery link is invalid or expired. Request a new one.",
+      };
+    }
     const supabase = await createSupabaseServerClient();
     const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
     if (claimsError || !claimsData?.claims?.sub) {
@@ -147,13 +155,11 @@ export async function updatePasswordAction(
       reportAuthDiagnostic("password", error);
       return authErrorState(error, "password");
     }
+    cookieStore.delete({ name: RECOVERY_PROOF_COOKIE, path: "/reset-password" });
   } catch (error) {
     reportAuthDiagnostic("password", error);
     return authErrorState(error, "password");
   }
 
-  return {
-    status: "success",
-    message: "Password updated. You can continue exploring with this session.",
-  };
+  redirect("/reset-password?updated=1");
 }

@@ -10,6 +10,9 @@ export const config = {
   matcher: [
     "/explore/:path*",
     "/discoveries/:path*",
+    "/collections/:path*",
+    "/routes/:path*",
+    "/events/:path*",
     "/account/:path*",
     "/onboarding/:path*",
     "/contribute/:path*",

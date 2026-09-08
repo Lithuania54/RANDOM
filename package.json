@@ -29,6 +29,8 @@
     "test:stage11:integration": "node scripts/with-local-supabase.mjs exec tsx scripts/verify-stage11-integration.ts",
     "test:e2e:stage11": "node scripts/with-local-supabase.mjs exec playwright test --config=playwright.stage11.config.ts",
     "test:e2e:stage11:production": "node scripts/with-local-supabase.mjs exec playwright test --config=playwright.stage11-production.config.ts",
+    "test:e2e:release": "node scripts/with-local-supabase.mjs exec playwright test --config=playwright.stage12.config.ts",
+    "test:e2e:release:browsers": "node scripts/with-local-supabase.mjs exec playwright test --config=playwright.stage12-compat.config.ts",
     "test:e2e:saved": "node scripts/with-local-supabase.mjs exec playwright test --config=playwright.stage9.config.ts",
     "test:e2e:saved:production": "node scripts/with-local-supabase.mjs exec playwright test --config=playwright.stage9-production.config.ts",
     "evaluate:supply": "node scripts/with-local-supabase.mjs exec tsx scripts/evaluate-stage9-supply.ts",
@@ -43,6 +45,7 @@
     "db:seed:check": "tsx scripts/generate-supabase-seed.ts --check",
     "db:explain": "node scripts/capture-spatial-explain.mjs",
     "db:parity": "tsx scripts/verify-supabase-parity.ts",
+    "security:scan": "node scripts/scan-client-secrets.mjs",
     "capture:stage4": "node scripts/capture-stage-4.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

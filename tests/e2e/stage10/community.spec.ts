@@ -15,7 +15,10 @@ import {
 } from "../stage6/local-auth";
 
 const baseURL = "http://localhost:3000";
-const evidence = path.resolve("artifacts/stage-10/screenshots");
+const stage10EvidenceRoot = process.env.STAGE12_EVIDENCE_ROOT
+  ? path.join(process.env.STAGE12_EVIDENCE_ROOT, "stage-10")
+  : "artifacts/stage-10";
+const evidence = path.resolve(stage10EvidenceRoot, "screenshots");
 mkdirSync(evidence, { recursive: true });
 
 function localPsql(sql: string) {
@@ -268,7 +271,9 @@ test("Flows A–G — proposals, correction, review, vote, report, moderation an
       .getByLabel("Private moderator note")
       .fill("This specific experience is suitable for restrained community context.");
     await moderatorSession.page.getByRole("button", { name: "Publish" }).click();
-    await expect(moderatorSession.page.getByText("Current state: published")).toBeVisible();
+    await expect(
+      moderatorSession.page.getByText("Current state: published", { exact: true }),
+    ).toBeVisible();
 
     const anonymousContext = await browser.newContext({
       baseURL,
@@ -360,7 +365,7 @@ test("Flows A–G — proposals, correction, review, vote, report, moderation an
       timings.push(Number((performance.now() - started).toFixed(2)));
     }
     writeFileSync(
-      path.resolve("artifacts/stage-10/community-detail-timings.json"),
+      path.resolve(stage10EvidenceRoot, "community-detail-timings.json"),
       `${JSON.stringify({ readingsMs: timings, environment: "Local Next.js development server; browser round trip included; not a production or physical-device claim." }, null, 2)}\n`,
     );
     expect(errors).toEqual([]);

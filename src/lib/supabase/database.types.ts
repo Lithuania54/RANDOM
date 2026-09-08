@@ -349,10 +349,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      collection_command: {
+        Args: { p_command: string; p_operation_id: string; p_payload: Json }
+        Returns: Json
+      }
       community_actor: { Args: { p_user_id: string }; Returns: string }
       community_assert_rate: {
         Args: { p_command: string; p_user_id: string }
         Returns: undefined
+      }
+      community_command: {
+        Args: { p_command: string; p_operation_id: string; p_payload: Json }
+        Returns: Json
       }
       community_https_url_valid: { Args: { p_url: string }; Returns: boolean }
       community_https_urls_valid: { Args: { p_urls: Json }; Returns: boolean }
@@ -381,9 +389,54 @@ export type Database = {
         Args: { p_display_name?: string; p_user_id: string }
         Returns: undefined
       }
+      prepare_account_deletion: { Args: { p_user_id: string }; Returns: Json }
+      reset_onboarding: {
+        Args: { p_expected_revision: number; p_operation_id: string }
+        Returns: {
+          new_revision: number
+          was_duplicate: boolean
+        }[]
+      }
+      route_command: {
+        Args: { p_command: string; p_operation_id: string; p_payload: Json }
+        Returns: Json
+      }
+      save_onboarding_answer: {
+        Args: {
+          p_answer_key: string
+          p_current_question_id: string
+          p_expected_revision: number
+          p_onboarding_version: string
+          p_operation_id: string
+          p_preferences: Json
+          p_question_id: string
+          p_state: string
+        }
+        Returns: {
+          new_revision: number
+          was_duplicate: boolean
+        }[]
+      }
+      set_onboarding_state: {
+        Args: {
+          p_current_question_id: string
+          p_expected_revision: number
+          p_onboarding_version: string
+          p_operation_id: string
+          p_state: string
+        }
+        Returns: {
+          new_revision: number
+          was_duplicate: boolean
+        }[]
+      }
       stage11_slug: { Args: { p_id: string; p_title: string }; Returns: string }
       stage11_vilnius_point: { Args: { p_location: unknown }; Returns: boolean }
       stage11_visible_place: { Args: { p_place_id: string }; Returns: boolean }
+      stage12_json_has_only: {
+        Args: { p_allowed: string[]; p_value: Json }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
@@ -1697,6 +1750,21 @@ export type Database = {
         }[]
       }
       is_current_moderator: { Args: never; Returns: boolean }
+      record_recommendation_event: {
+        Args: {
+          p_event_name: string
+          p_exploration: boolean
+          p_lens_key: string
+          p_operation_id: string
+          p_qualitative_match: string
+          p_rank_position: number
+          p_ranking_version: string
+          p_reason_codes: string[]
+          p_session_id: string
+          p_stable_key: string
+        }
+        Returns: Json
+      }
       reset_onboarding: {
         Args: { p_expected_revision: number; p_operation_id: string }
         Returns: {
