@@ -1,0 +1,70 @@
+{
+  "consoleErrors": [],
+  "ignoredExistingConsole": ["Missing repository favicon.ico"],
+  "pageErrors": [],
+  "requestFailures": [],
+  "checks": {
+    "indexSearchFindsVerifiedRecord": true,
+    "indexFocusRestoredDesktop": true,
+    "oneMapInitialization": true,
+    "exploreBackRestoresUnselectedMap": true,
+    "contributionUsesNativeValidation": true,
+    "indexFocusRestoredMobile": true,
+    "overflow:1440:/design-review/v2": 0,
+    "overflow:1440:/design-review/v2/explore": 0,
+    "overflow:1440:/design-review/v2/vilnius": 0,
+    "overflow:1440:/design-review/v2/place/mo-museum": 0,
+    "overflow:1440:/design-review/v2/collection/four-versions-of-vilnius-collection": 0,
+    "overflow:1440:/design-review/v2/contribute": 0,
+    "overflow:1024:/design-review/v2": 0,
+    "overflow:1024:/design-review/v2/explore": 0,
+    "overflow:1024:/design-review/v2/vilnius": 0,
+    "overflow:1024:/design-review/v2/place/mo-museum": 0,
+    "overflow:1024:/design-review/v2/collection/four-versions-of-vilnius-collection": 0,
+    "overflow:1024:/design-review/v2/contribute": 0,
+    "overflow:768:/design-review/v2": 0,
+    "overflow:768:/design-review/v2/explore": 0,
+    "overflow:768:/design-review/v2/vilnius": 0,
+    "overflow:768:/design-review/v2/place/mo-museum": 0,
+    "overflow:768:/design-review/v2/collection/four-versions-of-vilnius-collection": 0,
+    "overflow:768:/design-review/v2/contribute": 0,
+    "overflow:390:/design-review/v2": 0,
+    "overflow:390:/design-review/v2/explore": 0,
+    "overflow:390:/design-review/v2/vilnius": 0,
+    "overflow:390:/design-review/v2/place/mo-museum": 0,
+    "overflow:390:/design-review/v2/collection/four-versions-of-vilnius-collection": 0,
+    "overflow:390:/design-review/v2/contribute": 0,
+    "overflow:320:/design-review/v2": 0,
+    "overflow:320:/design-review/v2/explore": 0,
+    "overflow:320:/design-review/v2/vilnius": 0,
+    "overflow:320:/design-review/v2/place/mo-museum": 0,
+    "overflow:320:/design-review/v2/collection/four-versions-of-vilnius-collection": 0,
+    "overflow:320:/design-review/v2/contribute": 0,
+    "vivaKeyboardNavigation": true,
+    "reducedMotionTransition": "1e-05s"
+  },
+  "metrics": {
+    "home": {
+      "cls": 0,
+      "fontTransferBytes": 139557,
+      "fontUrls": [
+        "familjen_grotesk_variable-s.p.0crrm-baqat4e.woff2",
+        "instrument_serif_regular-s.p.3uox2wk93mn7l.ttf",
+        "manrope_variable-s.p.0nrgw8_4xg_io.ttf"
+      ],
+      "imageRequests": 2,
+      "imageTransferBytes": 79174,
+      "jsTransferBytes": 1071636,
+      "lcpMs": 1652
+    },
+    "explore": {
+      "cls": 0,
+      "imageRequests": 0,
+      "inpMs": 512,
+      "jsTransferBytes": 665185,
+      "lcpMs": 536,
+      "mapInitializations": "1",
+      "mapReadyMs": "2921"
+    }
+  }
+}

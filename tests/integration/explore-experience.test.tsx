@@ -123,17 +123,21 @@ describe("Explore experience", () => {
     ).toBeInTheDocument();
   });
 
-  it("switches Browse to Journey and back without replacing the map host", async () => {
+  it("keeps route creation out of Browse and lets an existing journey exit", async () => {
     const user = userEvent.setup();
-    const { container } = renderExplore();
-    const mapHost = container.querySelector(".world-scene");
+    const browse = renderExplore();
 
-    await user.click(screen.getByRole("button", { name: /Make me a journey/ }));
+    expect(
+      screen.queryByRole("button", { name: /Make me a journey/ }),
+    ).not.toBeInTheDocument();
+    browse.unmount();
+
+    const { container } = renderExplore({ initialMode: "journey" });
+    const mapHost = container.querySelector(".world-scene");
 
     expect(container.querySelector("main")).toHaveAttribute("data-mode", "journey");
     expect(container.querySelector(".world-scene")).toBe(mapHost);
     expect(screen.getByRole("heading", { name: /Four stops/ })).toBeInTheDocument();
-    expect(window.location.search).toBe("?mode=journey");
 
     await user.click(screen.getByRole("button", { name: "Exit journey" }));
 

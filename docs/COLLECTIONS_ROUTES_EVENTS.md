@@ -135,3 +135,12 @@ Direct URLs now distinguish absence from dependency failure. A missing/private/u
 frozen editorial-route outage fallback, and a successful null never revives unpublished content.
 The event source remains a single IANA-zoned instance and becomes past after its stored end instant;
 weekly/daily verification and immediate cancellation/postponement updates are in the runbook.
+
+## Product simplification — 2026-09-21
+
+The route model and existing authored Journey remain valid, but route creation is no longer presented
+as a primary Explore task. The production Browse surface removes “Make me a journey” and the selected-
+place “Enter journey” action. Existing direct `?mode=journey` links still render the authored route and
+its Found/next-stop behavior, and `/routes/[slug]` remains the independent factual story URL. The
+development-only visual review also removes its redundant Routes chapter. This changes navigation and
+task emphasis only; no route rows, repository contracts, migrations, or provenance are deleted.

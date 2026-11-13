@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phase 2R typography trial</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600&family=Bodoni+Moda:opsz,wght@6..96,400..700&family=League+Gothic&family=Newsreader:opsz,wght@6..72,300..700&display=swap");
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #151719;
+        background: #f4f5f2;
+        font-family: Arial, sans-serif;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 100vh;
+      }
+      section {
+        padding: 32px 40px;
+      }
+      section + section {
+        border-left: 1px solid #bec2bf;
+      }
+      small {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .mark {
+        margin: 7vh 0 5vh;
+        font-size: clamp(110px, 14vw, 210px);
+        line-height: 0.72;
+        text-transform: uppercase;
+      }
+      .city {
+        margin: 0 0 3vh;
+        font-size: 74px;
+        font-weight: 400;
+        line-height: 0.9;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        margin: 0;
+        font-size: clamp(29px, 3vw, 46px);
+        line-height: 1.05;
+      }
+      p {
+        max-width: 42ch;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .a .mark {
+        font-family: "League Gothic", sans-serif;
+        letter-spacing: -0.025em;
+      }
+      .a .city,
+      .a li {
+        font-family: "Newsreader", serif;
+      }
+      .b .mark {
+        font-family: "Archivo Narrow", sans-serif;
+        font-stretch: condensed;
+        font-weight: 600;
+        letter-spacing: -0.055em;
+      }
+      .b .city,
+      .b li {
+        font-family: "Bodoni Moda", serif;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="a">
+        <small>Candidate A · League Gothic + Newsreader</small>
+        <div class="mark">Near /<br />Elsewhere</div>
+        <h1 class="city">Vilnius</h1>
+        <ul>
+          <li>Lukiškės Prison 2.0</li>
+          <li>Pūčkoriai Exposure</li>
+          <li>Užupis Art Incubator</li>
+          <li>Bastion of the Vilnius Defence Wall</li>
+          <li>SODAS 2123</li>
+        </ul>
+        <p>
+          Actual Lithuanian names remain legible while the display face gives the landing
+          composition a compressed, image-like identity.
+        </p>
+      </section>
+      <section class="b">
+        <small>Candidate B · Archivo Narrow + Bodoni Moda</small>
+        <div class="mark">Near /<br />Elsewhere</div>
+        <h1 class="city">Vilnius</h1>
+        <ul>
+          <li>Lukiškės Prison 2.0</li>
+          <li>Pūčkoriai Exposure</li>
+          <li>Užupis Art Incubator</li>
+          <li>Bastion of the Vilnius Defence Wall</li>
+          <li>SODAS 2123</li>
+        </ul>
+        <p>
+          This pair is more polished and fashion-led, but its wordmark has less force and
+          its high-contrast text becomes fragile at small sizes.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

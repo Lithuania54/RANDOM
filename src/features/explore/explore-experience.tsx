@@ -357,16 +357,6 @@ export function ExploreExperience({
     writeUrl(activeLens, selectedId, "world", mode, "replace", sheetState);
   }
 
-  function enterJourney() {
-    setMode("journey");
-    setSelectedId(null);
-    setActiveDiscoveryId(journeyStops[0]?.id ?? null);
-    setView("world");
-    setSheetState("partial");
-    setNotice("");
-    writeUrl(activeLens, null, "world", "journey", "push", "partial");
-  }
-
   function exitJourney() {
     setMode("browse");
     setSelectedId(null);
@@ -588,11 +578,8 @@ export function ExploreExperience({
       ) : null}
 
       {mode === "browse" && view === "world" && !selectedDiscovery ? (
-        <section className={styles.browsePrompt} aria-label="Create a journey">
-          <p>See the city as a thread</p>
-          <button type="button" onClick={enterJourney}>
-            Make me a journey <span aria-hidden="true">→</span>
-          </button>
+        <section className={styles.browsePrompt} aria-label="Browse controls">
+          <p>Prefer names and details?</p>
           <button type="button" className={styles.listButton} onClick={openList}>
             List view
           </button>
@@ -636,11 +623,7 @@ export function ExploreExperience({
           onOpenDetail={openDurableDetail}
           durableDetail={durableDetail}
           actionLabel={
-            mode === "journey" && visitedIds.has(selectedDiscovery.id)
-              ? "Continue to next stop"
-              : mode === "journey"
-                ? "Next stop"
-                : "Enter journey"
+            visitedIds.has(selectedDiscovery.id) ? "Continue to next stop" : "Next stop"
           }
           sheetState={sheetState}
           journeyContext={
@@ -656,7 +639,7 @@ export function ExploreExperience({
           onClose={closeSelection}
           onSheetStateChange={changeSheetState}
           onSave={() => toggleSaved(selectedDiscovery.id)}
-          onRoute={handleJourneyAction}
+          onRoute={mode === "journey" ? handleJourneyAction : undefined}
           onFound={
             mode === "journey" && selectedJourneyIndex >= 0
               ? () => toggleFound(selectedDiscovery.id)

@@ -665,3 +665,258 @@ The same cross-browser pass showed that WebKit does not guarantee focus on a cli
 Discovery selection therefore records `event.currentTarget` from Beacon, rail, list, and Journey
 triggers and restores that exact control after Back; it does not infer the origin from
 `document.activeElement`.
+
+## D-040 — The Vilnius Field Ledger is the proposed post-V1 visual direction
+
+**Status:** Proposed for product-owner approval, 2026-09-11. Phase 1 design direction only;
+not authorized for production or Phase 2 implementation.
+
+**Authority:** Stage 12 remains the released-quality engineering baseline. D-001 through
+D-039, persistent Mapbox lifecycle, durable URL/history behavior, vilnius-rank-v1.1,
+identity, RLS, Saved, moderation, stories, provenance, and release/security contracts are
+unchanged. This decision records a presentation recommendation rather than silently
+replacing earlier design evidence.
+
+**Decision:** Recommend The Vilnius Field Ledger as the one post-V1 art direction while
+retaining Near / Elsewhere as the product name. The system combines an ordered cultural
+archive—paper, soot, folio rows, source records, documentary media, and a bound contents
+spine—with one civic-tomato life line. Landing is most expressive; Explore and the city
+index are operational/editorial; detail and stories are calmer; auth/account are quiet;
+moderation remains functional.
+
+The recommended signature elements are a Viva La Vida pull-tab with the explicit instruction
+Enter the city, an archive sleeve/contact-sheet collection object, and a layered Explore
+Index for Quick lenses, data-backed categories/traits, editorial editions, and search.
+Familjen Grotesk is proposed for Phase 2 type evaluation with Manrope retained for body/UI
+and Instrument Serif restricted to rare authored notes. Mapbox Standard, one map, semantic
+list, adaptive detail, verified imagery/Field Records, and ranking explanations remain.
+
+**Alternatives retained for bounded evaluation:** a registration dial or departure strip
+for Viva; a tabbed dossier or route-only folded-map envelope for collections/stories; a city
+deck for a later data-supported journey flow; and edge chapter tabs as a rejected navigation
+fallback. Phase 2 should implement only the recommended cohesive mini-product, not competing
+websites.
+
+**Evidence and next gate:** The production/design-review audit, supplied and additional
+reference analysis, responsive rules, accessibility/performance constraints, alternatives,
+page blueprints, and exact development-only prototype scope are recorded in
+DESIGN_REDESIGN_PHASE_1.md. Product-owner approval of the direction, four signature elements,
+type trial, future root Home intent, first editorial editions, and eventual Places URL is
+required before Phase 2. No production visual change is approved by this entry.
+
+## D-041 — Phase 2 Field Ledger prototype is ready for owner review, not production
+
+**Status:** Implemented as a development-only visual prototype, 2026-09-11; product-owner visual
+approval remains pending.
+
+The approved Phase 1 direction is represented by one cohesive mini-product under
+`/design-review/v2`. Familjen Grotesk and Manrope are the rendered type system; Instrument Serif is
+not used by the prototype. The implementation adopts the bound contents spine/mobile Index, Viva
+La Vida pull-tab, real Mapbox register Beacons and folio rail, ruled Places register, honest Field
+Record, collection sleeve/contact sheet, and seven-step contribution dossier. Beyond the Postcard
+is a dated static editorial selection of seven verified records and is explicitly non-algorithmic.
+
+All new presentation code and tokens remain review-scoped. Existing fixtures, image provenance,
+mock explanation boundary, persistent map implementation, collection membership, contribution
+fields, production URLs, auth, ranking, RLS, Saved, and moderation semantics are unchanged. The
+prototype performs no community write and introduces no runtime dependency.
+
+The browser evidence covers 1440/1024/768/390/320, keyboard entry, dialog focus restoration,
+reduced motion, overflow, and one map initialization. Exact results, performance limitations,
+screenshots, compromises, and owner questions are recorded in `DESIGN_REDESIGN_PHASE_2.md` and
+`artifacts/design-redesign-phase-2/`. Production must continue to return 404 for the review routes.
+No part of this decision authorizes propagation, a root Home change, or Phase 3.
+
+## D-042 — Phase 2R supersedes the rejected Field Ledger visual system
+
+**Status:** Phase 2 rejected by product owner; Phase 2R implemented in development-only review routes
+and ready for product-owner visual review, 2026-09-12. Production propagation and Phase 3 remain
+unapproved.
+
+The owner rejected the Field Ledger metaphor, beige/black/tomato palette, permanent institutional
+spine, Familjen-led hierarchy, pervasive folio numbering, ruled rectangles, archive styling, and the
+existing Home, Index, Places, contribution, collection, and Explore chrome. D-040 and D-041 remain as
+history, not visual authority.
+
+Phase 2R may reuse only the review route boundary, verified fixtures, image provenance, Mapbox
+lifecycle, URL/history behavior, accessible dialog/focus logic, search semantics, responsive
+contracts, and other non-visual infrastructure. Its visual decisions must come from direct browser
+inspection of DB Union, HuyML, Mecha, and AREA. Initial rendered type testing selects League Gothic
+with Newsreader and a neutral system UI sans; this is a review choice, not production approval.
+
+The completed review system uses paper, ink, and mist neutrals with sparing ultraviolet and signal
+chartreuse. Home adopts DB Union's type/image-aperture relationship; Places adapts HuyML's active
+image/index rhythm; Contribution follows Mecha's sticky-context vertical story; Collections use an
+AREA-informed tactile folder; and Explore returns visual priority to one Mapbox canvas. The rejected
+ledger spine, tomato palette, universal folios, and ruled-card grammar do not carry forward. Evidence
+is retained under `artifacts/design-redesign-phase-2r/` and the final implementation remains isolated
+to `/design-review/v2`.
+
+## D-043 — Phase 2S makes discovery interaction explicit without production propagation
+
+**Status:** Implemented in development-only review routes, 2026-09-12; product-owner visual approval
+remains pending. Phase 3 and production propagation are not authorized.
+
+Phase 2S retains Phase 2R's approved visual foundations while replacing its ambiguous interaction
+layer. Global navigation, Search, and discovery Ways are separate. Real map readiness owns the HuyML-
+informed verified-record line without a fake delay. The Places route is a Jesper Landberg-informed
+living index of exactly 26 approved verified records with desktop wheel/keyboard progression and a
+separate native mobile sequence.
+
+Explore presents nine development-ranked recommendations within 26 city-context markers on the
+existing single Mapbox instance. A low-noise monochrome editorial treatment is the selected review
+candidate; a pitched Printed Pocket alternative remains available only through `?compare=1` for
+comparison evidence. The redundant bottom ribbon is removed and Ways progressively discloses its
+deeper taxonomy. Home, contribution, and collection receive bounded clarity and readability changes,
+not new concepts.
+
+Implementation detail, reference translation, browser evidence, verification, and the required owner
+decision are recorded in `DESIGN_REDESIGN_PHASE_2S.md` and
+`artifacts/design-redesign-phase-2s/`. This decision does not change D-042's production boundary or
+any Stage 12 product, data, security, ranking, or map-lifecycle contract.
+
+## D-044 — Phase 2T requires photo-backed abundance and a flat coloured review map
+
+**Status:** Implemented for development review, 2026-09-12; product-owner approval, production
+propagation, Phase 3, and Phase 4 remain unapproved.
+
+The product owner rejected Phase 2S's monochrome map and found 26 places insufficient. Phase 2T
+therefore uses a review-only corpus of 100 verified Vilnius identities with exact-place, licensed,
+source-linked photography and 1–4 word activity labels. A browseable record without exact media is
+not shown in the Phase 2T public-facing review surfaces; the earlier Field Record treatment remains
+documented as history and in production data contracts.
+
+Explore keeps the existing persistent Mapbox Standard lifecycle but fixes the review presentation at
+pitch 0, bearing 0, and a restrained custom colour hierarchy. All 100 places render as a GeoJSON
+context layer; nine unchanged development-ranked results receive stronger interactive aperture marks.
+The required Mapbox logo and Mapbox/OpenStreetMap attribution remain visible through supported
+controls. Contribution keeps Stage 10 boundaries and proposal semantics while adding an independent
+review-only map that supports pan, zoom, point placement, drag, Standard building selection when
+available, explicit coordinates, change, confirmation, and mobile controls.
+
+All new research data, imagery, presentation, routes, audit tooling, and screenshots remain isolated
+to `/design-review/v2` and `artifacts/design-redesign-phase-2t/`. They do not mutate canonical
+production discoveries or authorize a release. Counts, gaps, performance observations, evidence, and
+verification are recorded in `DESIGN_REDESIGN_PHASE_2T.md`.
+
+## D-045 — One review-only visual language and a return to the 3D city
+
+**Status:** Implemented for visual review, 2026-09-13; owner approval and production rollout remain unapproved.
+
+The latest visual-director brief rejects D-044's flat camera and the earlier wheel-driven index. The six core review surfaces now share League Gothic/Arial, paper/ink/cobalt, restrained motion and native scrolling. Home uses an explicit Viva La Vida Explore aperture; searching uses a real-image line; Places combines a large index with an active photograph; contribution uses vertical question chapters; the existing authored collection becomes a tactile sleeve.
+
+The review camera is pitched at 58° with bearing −22° and zoom 15.2. The 100-place review context, nine unchanged recommendations, production data and Stage 12 contracts are retained. No backend, security, moderation, ranking or production rollout work is authorized by this decision. D-044 and earlier screenshots remain historical evidence. Rendered choices, responsive checks, evidence and remaining limitations are recorded in `DESIGN_VISUAL_DIRECTION.md` and `artifacts/design-redesign-visual-direction/`.
+
+## D-046 — The review system uses an editorial guide hierarchy instead of a poster hierarchy
+
+**Status:** Implemented for development-only visual review, 2026-09-20; owner approval and production rollout remain unapproved.
+
+The owner identified visible problems across type, color, overlays, density, and page hierarchy in the current `/design-review/v2` system. This refinement replaces League Gothic as the pervasive display voice with the already-bundled Newsreader face for editorial names and headings, while Arial remains the neutral UI and body face. The palette moves from green paper plus hard black capsules to cooler chalk paper, blue-charcoal ink, slate metadata, restrained cobalt actions, pale structural surfaces, and thin neutral borders.
+
+Map controls, Ways, selected-place cards, the menu/search dialog, location utilities, event tickets, collection cards, route stops, and contribution fields now share the same restrained geometry and surface logic. Page-title scale is reduced, novelty rotations and folder/polaroid effects are removed, and mobile layouts use explicit overflow, spacing, and target-size rules. The refinement is isolated in `visual-refinement.module.css` after the existing review styles so earlier implementation evidence remains inspectable in history.
+
+This decision changes presentation only. The 3D map, verified review corpus, recommendations, event sources, contribution semantics, navigation, URLs, database, ranking, identity, Saved, moderation, security, and Stage 12 production behavior are unchanged. No Stage 4 or production propagation is authorized.
+
+## D-047 — Owner review requires a compact modern guide, mapped visit context, and visual events
+
+**Status:** Implemented for development-only visual review, 2026-09-20; owner approval and production rollout remain unapproved.
+
+The owner rejected D-046's Newsreader/Arial combination, oversized place spacing, dark community panel, disconnected Home composition, and low-visual event programme. The review system now uses the bundled variable Familjen Grotesk family for display, body, and interface roles, with weight and scale—not unrelated typefaces—providing hierarchy. A centered translucent toolbar replaces the edge-aligned header, and Home is rebuilt as a bounded introduction/portal grid with its location preview attached to the active image and the place rail returned to normal document flow.
+
+Place pages use a compact hero, smaller reading scale, restrained spacing, a light blue community surface, and a real Mapbox location preview inside Visit details. Events add image-led featured cards only where an exact verified place photograph exists, label that imagery as venue photography, emphasize date/status/category, and render every listing with a published event coordinate or exact verified venue coordinate on one map. Listings without evidence-backed coordinates remain in the semantic programme and are not assigned invented locations.
+
+The Home portal is a block-level absolute layer inside a bounded-ratio visual frame. This avoids the percentage-height cycle found during 2549×1274 owner review, keeps the portal inside the hero, and guarantees a separate document-flow boundary before the Worth knowing rail at wide, desktop, tablet, and mobile widths.
+
+This is presentation-only review work. Event sources, dates, venue names, verified coordinates, image provenance, discovery ranking, route behavior, production URLs, auth, Saved, moderation, security, and database contracts are unchanged. No Stage 4 or production propagation is authorized.
+
+## D-048 — Discovery must sell the visit, and route creation is no longer a primary task
+
+**Status:** Implemented in development review, with one bounded production Explore simplification,
+2026-09-21. Production propagation of the wider visual redesign remains unapproved.
+
+The owner rejected the review Home, Places, and place-detail hierarchy as visually unconvincing and
+identified route creation as an impractical product task. The `/design-review/v2/routes` chapter is
+removed, and production Browse no longer offers “Make me a journey” or “Enter journey.” Existing
+authored journey data and direct `?mode=journey` compatibility remain intact so stored stories and old
+links are not destroyed; this is a removal of route creation/discovery UI, not a database rollback.
+
+The review Home is now a direct choice between the map, the full place catalogue, useful moods, and
+one image-led place story. Places becomes a responsive photographic catalogue with category counts,
+purpose, neighborhood, editorial reason, and traits on every card. Place detail uses a compact
+image/text composition, an evidence-backed visit map, practical facts, quiet empty community context,
+and a visual onward place. Generic activity descriptions were rewritten as more specific reasons to
+go without adding unverified claims.
+
+The new visual layer uses local Newsreader for editorial character, Familjen Grotesk for interface
+clarity, warm neutral paper, deep green ink, restrained green/aqua accents, asymmetric image rhythm,
+and a hand-drawn two-stroke underline. It translates principles from By Chudy, Recent, Collect UI,
+Beautiful UI, Open Source UI, and usability-focused Reddit discussions; it does not copy a reference,
+add a custom cursor, hijack scroll, or introduce a motion dependency. Data, media provenance, maps,
+auth, Saved, moderation, and security boundaries are unchanged.
+
+## D-049 — The city model is the review product’s primary visual object
+
+**Status:** Implemented for development-only visual review, 2026-09-21; owner approval and
+production rollout remain unapproved.
+
+The owner removed Collections and Search from the current review navigation and made the city model
+the product’s primary visual idea. The supplied Founders, Inc. Instagram reel was inspected directly:
+its relevant principle is the path from reference photography and spatial annotation to an extruded,
+navigable building model. The review implementation adopts that sequence without claiming historical
+reconstruction, photogrammetry, AI generation, or façade accuracy that the repository cannot prove.
+
+Explore now presents the existing Mapbox building geometry as a warmer, closer, high-pitch Vilnius
+model and explains a three-step interaction: read the city, pick a verified place, and open its exact
+photograph. Home names this as the main experience and uses a more compelling five-place editorial
+set. The image corpus itself remains the same 190 exact-place, source-linked review corpus; consistent
+crop, contrast, and saturation treatment replaces arbitrary visual variation without changing image
+bytes or provenance.
+
+The review Collections routes and components are deleted, while production collection contracts and
+account/public collection routes remain unchanged. Review Search is removed instead of leaving a
+non-primary interaction in the header. The four remaining desktop chapters use a true centered grid,
+and the active chapter is crossed by the established aqua/green hand-drawn stroke. Events begins with
+eight verified venue photographs and explicitly states that each photograph shows the venue, not the
+event. No production propagation, Stage 4 work, new dependency, or unverified media is authorized.
+
+## D-050 — Photo-derived landmark field supersedes the generic city-model explanation
+
+**Status:** Implemented for development-only visual review, 2026-09-21; production rollout remains
+unapproved.
+
+The owner rejected D-049’s dark explanatory Home banner and the interpretation that a normal pitched
+Mapbox view reproduced the supplied reel. The banner and the three-step Explore instruction panel are
+removed. The default review Explore view is now a coordinate-positioned photographic city field:
+verified source photographs become upright place planes, and seven priority landmarks use
+AI-assisted transparent cut-outs derived from those same audited photographs. A compact landmark
+index makes selection reliable; the persistent Mapbox view remains available as the secondary
+“Street map” mode.
+
+This is a visual prototype of the reel’s photograph → isolated architecture → spatial placement
+sequence, not photogrammetry, surveyed geometry, a historically accurate reconstruction, or evidence
+of façade depth. Generated cut-outs are stored separately under `public/images/photo-city/`; canonical
+place media, source URLs, licenses, coordinates, and production routes are unchanged. The UI calls
+them “photo-derived landmarks” rather than exact photographs. No new runtime dependency or Stage 4
+work is introduced.
+
+## D-051 — Photographic landmarks belong on the map, not on a separate model board
+
+**Status:** Implemented for development-only visual review, 2026-09-22; production rollout remains
+unapproved.
+
+The owner rejected D-050’s separate isometric photo field and its view switch as another prototype
+layer rather than a useful city interface. Review Explore now has one map canvas. Seven existing
+photo-derived landmark cut-outs are anchored to their verified coordinates on a brighter daytime
+Mapbox style; the remaining verified places stay available as restrained map points. Landmark names
+appear on focus, hover, or selection instead of forming a permanently overlapping label cloud.
+
+The “Photo city / Street map” switch, Explore title card, lens label, location status, and “Browse
+places” button are removed. Ways remains the single optional discovery control. The centered desktop
+navigation now keeps its active aqua/green cross behind the complete word so the label remains fully
+legible. A shared system of fifteen restrained editorial marks—crosses, underlines, circles, brackets,
+highlights, and corner strokes—adds variety to meaningful words across Home, Places, Events, and
+Contribute without obscuring text or changing content semantics.
+
+This supersedes D-050’s separate photo-city surface, picker, and secondary-map mode. It does not
+change coordinates, canonical photographs, attribution, ranking, data repositories, authentication,
+or production routes, and it makes no photogrammetry or façade-accuracy claim.

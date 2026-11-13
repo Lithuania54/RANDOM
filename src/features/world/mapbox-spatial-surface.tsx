@@ -34,6 +34,7 @@ interface MapboxSpatialSurfaceProps {
   eventDiscoveryId?: string | null;
   journeyPathCoordinates?: readonly (readonly [number, number])[] | null;
   visitedIds?: readonly string[];
+  prominentDiscoveryIds?: readonly string[];
 }
 
 const EMPTY_IDS: readonly string[] = [];
@@ -93,6 +94,7 @@ export function MapboxSpatialSurface({
   eventDiscoveryId = null,
   journeyPathCoordinates = null,
   visitedIds = EMPTY_IDS,
+  prominentDiscoveryIds,
 }: MapboxSpatialSurfaceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const adapterRef = useRef<MapboxAdapter | null>(null);
@@ -182,7 +184,9 @@ export function MapboxSpatialSurface({
             ready = true;
             if (readinessTimeout !== null) window.clearTimeout(readinessTimeout);
             setStatus("ready");
-            setPortalTargets(adapter.syncDiscoveries(discoveriesRef.current));
+            setPortalTargets(
+              adapter.syncDiscoveries(discoveriesRef.current, prominentDiscoveryIds),
+            );
             adapter.syncJourney(
               journeyStopIdsRef.current.flatMap((id) => {
                 const discovery = discoveriesRef.current.find((item) => item.id === id);
@@ -201,6 +205,7 @@ export function MapboxSpatialSurface({
             if (!cancelled) setMetrics(nextMetrics);
           },
           onLocationState: (message) => locationStateCallbackRef.current(message),
+          onDiscoverySelect: (id) => onSelect(id),
         });
         adapterRef.current = adapter;
         if (!adapter.initialize()) {
@@ -246,8 +251,10 @@ export function MapboxSpatialSurface({
 
   useEffect(() => {
     if (status !== "ready") return;
-    setPortalTargets(adapterRef.current?.syncDiscoveries(discoveries) ?? []);
-  }, [discoveries, status]);
+    setPortalTargets(
+      adapterRef.current?.syncDiscoveries(discoveries, prominentDiscoveryIds) ?? [],
+    );
+  }, [discoveries, prominentDiscoveryIds, status]);
 
   useEffect(() => {
     if (status !== "ready") return;
@@ -314,6 +321,7 @@ export function MapboxSpatialSurface({
           : Math.round(metrics.initializationDurationMs)
       }
       data-map-beacons={metrics.beaconCount}
+      data-map-visible-beacons={metrics.visibleBeaconCount}
       data-map-long-tasks={metrics.longTaskCount}
       data-map-last-move-ms={
         metrics.lastInteractionDurationMs === null

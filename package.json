@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:phase2t": "playwright test --config=playwright.design-redesign-phase2t.config.ts",
     "test:auth:integration": "node scripts/with-local-supabase.mjs exec tsx scripts/verify-auth-integration.ts",
     "test:onboarding:integration": "node scripts/with-local-supabase.mjs exec tsx scripts/verify-onboarding-integration.ts",
     "test:ranking:integration": "node scripts/with-local-supabase.mjs exec tsx scripts/verify-ranking-integration.ts",
@@ -46,6 +47,8 @@
     "db:explain": "node scripts/capture-spatial-explain.mjs",
     "db:parity": "tsx scripts/verify-supabase-parity.ts",
     "security:scan": "node scripts/scan-client-secrets.mjs",
+    "audit:phase2t": "tsx scripts/verify-phase2t-content.ts",
+    "measure:phase2t": "node scripts/measure-phase2t-browser.mjs",
     "capture:stage4": "node scripts/capture-stage-4.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

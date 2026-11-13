@@ -1,0 +1,17 @@
+{
+  "capturedAt": "2026-09-11",
+  "mode": "next start after pnpm build",
+  "routes": [
+    { "route": "/design-review/v2", "status": 404 },
+    { "route": "/design-review/v2/explore", "status": 404 },
+    { "route": "/design-review/v2/vilnius", "status": 404 },
+    { "route": "/design-review/v2/place/mo-museum", "status": 404 },
+    { "route": "/design-review/v2/place/sodas-2123", "status": 404 },
+    {
+      "route": "/design-review/v2/collection/four-versions-of-vilnius-collection",
+      "status": 404
+    },
+    { "route": "/design-review/v2/contribute", "status": 404 },
+    { "route": "/explore", "status": 200 }
+  ]
+}

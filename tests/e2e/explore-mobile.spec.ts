@@ -63,11 +63,10 @@ test("keeps one map through mobile rail, sheet, and browser-back states", async 
 });
 
 test("moves through the Journey line and keeps found progress local", async ({ page }) => {
-  await openExplore(page);
+  await page.goto("/explore?mode=journey");
   const root = page.locator(".explore-experience");
   const map = page.locator('[data-map-status="ready"]');
 
-  await page.getByRole("button", { name: /Make me a journey/ }).click();
   await expect(root).toHaveAttribute("data-mode", "journey");
   await expect(root).toHaveAttribute("data-selected", "false");
 

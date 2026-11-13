@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Near / Elsewhere — Visual review evidence</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #f3f3ed;
+        color: #202521;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+      }
+      h1 {
+        font-size: clamp(30px, 5vw, 64px);
+        line-height: 1;
+      }
+      header {
+        max-width: 1000px;
+        margin-bottom: 40px;
+      }
+      select {
+        padding: 12px;
+        font: inherit;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 32px;
+      }
+      figure {
+        margin: 0;
+      }
+      img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid #dde0d8;
+      }
+      a {
+        color: inherit;
+      }
+      figcaption {
+        margin-top: 12px;
+      }
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        body {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p>NEAR / ELSEWHERE · DESIGN REVIEW ONLY</p>
+      <h1>One city. One visual language.</h1>
+      <p>
+        Six browser-captured pages. Loading is captured while the test holds the map
+        request; the application adds no artificial delay. Click any image for the original.
+      </p>
+      <label
+        >Viewport
+        <select id="width">
+          <option>1440</option>
+          <option>390</option>
+          <option>320</option>
+          <option>1280</option>
+          <option>1024</option>
+          <option>768</option>
+          <option>430</option>
+          <option>375</option>
+        </select>
+        px</label
+      >
+    </header>
+    <main id="gallery"></main>
+    <script>
+      const pages = [
+        "home",
+        "loading",
+        "places",
+        "explore",
+        "contribution",
+        "collection",
+        "explore-selected",
+        "collection-open",
+        "contribution-location",
+        "places-long-name",
+      ];
+      function render() {
+        const width = document.querySelector("#width").value;
+        document.querySelector("#gallery").replaceChildren(
+          ...pages.map((name) => {
+            const figure = document.createElement("figure");
+            const link = document.createElement("a");
+            link.href = `screenshots/${name}-${width}.png`;
+            const image = document.createElement("img");
+            image.src = link.href;
+            image.alt = `${name.replaceAll("-", " ")} at ${width}px`;
+            image.loading = "lazy";
+            link.append(image);
+            const caption = document.createElement("figcaption");
+            caption.textContent = image.alt;
+            figure.append(link, caption);
+            return figure;
+          }),
+        );
+      }
+      document.querySelector("#width").addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>

@@ -32,7 +32,7 @@ interface SelectedDiscoveryProps {
   onClose: () => void;
   onSheetStateChange?: (state: MobileSheetState) => void;
   onSave: () => void;
-  onRoute: () => void;
+  onRoute?: () => void;
   onFound?: () => void;
   onPrevious: () => void;
   onNext: () => void;
@@ -299,9 +299,11 @@ export function SelectedDiscovery({
               <i aria-hidden="true" /> {saved ? "Saved" : "Save"}
             </button>
           )}
-          <button type="button" className="discovery-detail__route" onClick={onRoute}>
-            {actionLabel} <span aria-hidden="true">→</span>
-          </button>
+          {onRoute ? (
+            <button type="button" className="discovery-detail__route" onClick={onRoute}>
+              {actionLabel} <span aria-hidden="true">→</span>
+            </button>
+          ) : null}
           {journeyContext && onFound ? (
             <button type="button" aria-pressed={journeyContext.found} onClick={onFound}>
               {journeyContext.found ? "Found" : "Mark found"}

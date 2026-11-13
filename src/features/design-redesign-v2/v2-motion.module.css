@@ -1,0 +1,183 @@
+.auralis {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f2f0e7;
+  pointer-events: none;
+}
+
+.auralis > span {
+  position: absolute;
+  display: block;
+}
+
+.auralisOrbOne,
+.auralisOrbTwo,
+.auralisOrbThree {
+  width: 72vw;
+  aspect-ratio: 1;
+  border-radius: 42% 58% 66% 34% / 48% 38% 62% 52%;
+  filter: blur(52px);
+  mix-blend-mode: multiply;
+  opacity: 0.68;
+  animation: auralisDrift 18s ease-in-out infinite alternate;
+}
+
+.auralisOrbOne {
+  top: -42%;
+  left: -18%;
+  background: radial-gradient(circle at 60% 55%, #b5eebc, transparent 62%);
+}
+
+.auralisOrbTwo {
+  right: -32%;
+  bottom: -58%;
+  background: radial-gradient(circle at 45% 40%, #6fdaca, transparent 61%);
+  animation-delay: -7s;
+  animation-direction: alternate-reverse;
+}
+
+.auralisOrbThree {
+  top: -28%;
+  right: -23%;
+  background: radial-gradient(circle at 48% 50%, #ddd2ff, transparent 57%);
+  opacity: 0.48;
+  animation-delay: -12s;
+}
+
+.auralisGrain {
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E");
+  opacity: 0.14;
+  mix-blend-mode: soft-light;
+}
+
+.textMorph {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.textMorph > span {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(13px);
+  transform: translateY(0.42em) rotateX(-70deg);
+  animation: morphCharacter 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--character-index) * 42ms + 90ms);
+}
+
+.textReveal {
+  display: inline;
+}
+
+.textReveal > span {
+  display: inline-block;
+  margin-right: 0.22em;
+  opacity: 0;
+  filter: blur(9px);
+  transform: translateY(0.55em);
+  animation: revealWord 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--word-index) * 115ms + 650ms);
+}
+
+.textShimmer {
+  color: transparent;
+  background: linear-gradient(
+    105deg,
+    #1b2f29 20%,
+    #f7fff2 42%,
+    #73d8c8 50%,
+    #f7fff2 58%,
+    #1b2f29 80%
+  );
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: shimmerText 2.1s linear infinite;
+}
+
+.zephyr {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 72% 28%, rgb(151 225 210 / 64%), transparent 35%),
+    radial-gradient(circle at 18% 78%, rgb(199 187 244 / 45%), transparent 34%),
+    linear-gradient(145deg, #edf4e8, #f8f2e8 54%, #e6eff2);
+}
+
+.zephyr > span {
+  position: absolute;
+  top: calc(12% + var(--stream-index) * 18%);
+  left: -22%;
+  color: rgb(23 48 40 / 12%);
+  font: 650 clamp(18px, 3.5vw, 56px)/1 monospace;
+  letter-spacing: 0.35em;
+  white-space: nowrap;
+  animation: zephyrFlow calc(14s + var(--stream-index) * 2s) linear infinite;
+  animation-delay: calc(var(--stream-index) * -3s);
+}
+
+@keyframes auralisDrift {
+  to {
+    transform: translate(9vw, 7vh) rotate(18deg) scale(1.08);
+  }
+}
+
+@keyframes morphCharacter {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+@keyframes revealWord {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmerText {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@keyframes zephyrFlow {
+  to {
+    transform: translateX(145vw);
+  }
+}
+
+@media (max-width: 760px) {
+  .auralisOrbOne,
+  .auralisOrbTwo,
+  .auralisOrbThree {
+    width: 130vw;
+  }
+
+  .textMorph {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auralisOrbOne,
+  .auralisOrbTwo,
+  .auralisOrbThree,
+  .zephyr > span,
+  .textShimmer {
+    animation: none;
+  }
+
+  .textMorph > span,
+  .textReveal > span {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    animation: none;
+  }
+}

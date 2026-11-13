@@ -86,7 +86,7 @@ test("A/B/E — persistent save, account list, unsave and one map across detail 
     await expect(page).toHaveURL(/\/explore\?selected=uzupis-art-incubator$/);
     await page.getByRole("button", { name: "Close selected discovery" }).click();
     await page.getByRole("button", { name: "Quiet", exact: true }).click();
-    await page.getByRole("button", { name: /Make me a journey/ }).click();
+    await page.goto("/explore?mode=journey");
     await expect(page.locator('[data-map-status="ready"]')).toHaveAttribute(
       "data-map-initializations",
       "1",

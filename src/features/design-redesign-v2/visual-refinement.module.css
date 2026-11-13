@@ -1,0 +1,2186 @@
+@font-face {
+  font-family: "NE Familjen";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../assets/fonts/familjen-grotesk-variable.woff2") format("woff2");
+}
+
+.system {
+  --paper: #f6f7f3;
+  --ink: #18242c;
+  --muted: #637078;
+  --accent: #3157c7;
+  --surface: #e8ede9;
+  --v2r-paper: var(--paper);
+  --v2r-ink: var(--ink);
+  --v2r-soft-ink: var(--muted);
+  --v2r-mist: #d5ddd9;
+  --v2r-violet: var(--accent);
+  --v2r-signal: var(--accent);
+  --display: "NE Familjen", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "NE Familjen", "Avenir Next", "Segoe UI", sans-serif;
+  --line: #cdd6d2;
+  --raised: #fbfcf9;
+  --shadow: 0 16px 48px rgb(24 36 44 / 14%);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  overflow-x: clip;
+}
+
+.system :is(h1, h2, h3) {
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.system :is(p, a, button, input, textarea, select) {
+  text-wrap: pretty;
+}
+
+.system :is(a, button, input, textarea, select):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Global frame */
+.system :global([class*="__globalHeader"]) {
+  top: 12px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: min(1280px, calc(100% - 32px));
+  height: 58px;
+  padding: 0 18px;
+  background: rgb(251 252 249 / 84%);
+  border: 1px solid rgb(24 36 44 / 13%);
+  border-radius: 18px;
+  box-shadow: 0 12px 38px rgb(24 36 44 / 11%);
+  mix-blend-mode: normal;
+  transform: translateX(-50%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+.system :global([class*="__globalBrand"]) {
+  font: 700 17px/1 var(--body);
+  letter-spacing: -0.025em;
+}
+
+.system :global([class*="__globalBrand"]) span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.system :global([class*="__desktopNav"]) {
+  position: absolute;
+  left: 50%;
+  gap: 20px;
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+.system[data-home="true"] :global([class*="__desktopNav"]) {
+  display: flex;
+}
+
+.system :global([class*="__headerActions"]) {
+  margin-left: auto;
+}
+
+.system :global([class*="__desktopNav"]) a,
+.system :global([class*="__searchButton"]),
+.system :global([class*="__menuButton"]) {
+  min-height: 44px;
+  color: var(--ink);
+  font: 600 13px/1 var(--body);
+  letter-spacing: 0;
+}
+
+.system :global([class*="__desktopNav"]) a[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+
+.system :global([class*="__menuDialog"]) {
+  width: min(620px, 100%);
+  height: 100%;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--raised);
+  border: 0;
+  border-left: 1px solid var(--line);
+  box-shadow: -24px 0 64px rgb(15 25 32 / 18%);
+}
+
+.system :global([class*="__menuDialog"])::backdrop {
+  background: rgb(17 27 34 / 38%);
+  backdrop-filter: blur(3px);
+}
+
+.system :global([class*="__simpleMenuBody"]) {
+  min-height: 100%;
+  padding: 28px 36px 48px;
+}
+
+.system :global([class*="__menuTopline"]) {
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.system :global([class*="__menuTopline"]) button {
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  font-weight: 600;
+}
+
+.system :global([class*="__simpleMenuNavigation"]) h2,
+.system :global([class*="__simpleSearch"]) h2 {
+  max-width: 9ch;
+  margin: 56px 0 36px;
+  font: 500 clamp(48px, 7vw, 78px)/0.98 var(--display);
+  letter-spacing: -0.045em;
+}
+
+.system :global([class*="__simpleMenuNavigation"]) nav a {
+  font-family: var(--display);
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.system :global([class*="__simpleMenuNavigation"]) nav[aria-label="Account links"] a {
+  font: 600 14px/1.4 var(--body);
+}
+
+.system :global([class*="__simpleSearch"]) label input {
+  padding: 15px 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+/* Shared headings and controls */
+.system :global([class*="__pageHeading"]) {
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto 56px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.system :global([class*="__pageHeading"]) p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font: 600 12px/1.2 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.system :global([class*="__pageHeading"]) h1 {
+  max-width: 11ch;
+  margin: 0;
+  font: 500 clamp(60px, 7vw, 96px)/0.94 var(--display);
+}
+
+.system :global([class*="__pageHeading"]) > span {
+  position: absolute;
+  right: 0;
+  bottom: 34px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.system :global([class*="__action"]),
+.system :global([class*="__contributionFinish"]) button,
+.system :global([class*="__locationPickerDecision"]) button {
+  min-height: 48px;
+  padding: 13px 18px;
+  color: white;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: none;
+  font: 600 14px/1.2 var(--body);
+}
+
+.system :global([class*="__action"]):hover,
+.system :global([class*="__contributionFinish"]) button:hover,
+.system :global([class*="__locationPickerDecision"]) button:hover {
+  color: white;
+  background: #2448b7;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.system :global([class*="__action"])::after {
+  display: none;
+}
+
+/* Home: one clear invitation, with supporting information below it. */
+.system article:global([class*="__home"]) {
+  width: min(100%, 1600px);
+  min-height: 900px;
+  height: 100svh;
+  margin: 0 auto;
+  padding: 112px 32px 28px;
+}
+
+.system :global([class*="__homeCity"]) {
+  top: 112px;
+  left: 32px;
+  color: var(--muted);
+  font: 600 12px/1 var(--body);
+  letter-spacing: 0.08em;
+}
+
+.system :global([class*="__homeTitle"]) {
+  top: 136px;
+  left: 25%;
+  right: 4%;
+  color: var(--ink);
+  font: 500 clamp(104px, 13vw, 190px)/0.84 var(--display);
+  letter-spacing: -0.055em !important;
+}
+
+.system :global([class*="__homeNav"]) {
+  top: 166px;
+  left: 32px;
+  width: 164px;
+  gap: 2px;
+}
+
+.system :global([class*="__homeNav"]) > a {
+  min-height: 42px;
+  color: var(--ink);
+  font: 600 16px/1.2 var(--body);
+  text-decoration: none;
+}
+
+.system :global([class*="__portal"]) {
+  top: 330px;
+  right: 5%;
+  width: 42%;
+  height: 330px;
+  border: 1px solid rgb(24 36 44 / 16%);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  transform: none;
+}
+
+.system :global([class*="__portal"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(10 18 24 / 2%), rgb(10 18 24 / 62%));
+  z-index: 0;
+}
+
+.system :global([class*="__portal"]):is(:hover, :focus-visible) {
+  border-radius: 10px;
+  transform: translateY(-3px);
+}
+
+.system :global([class*="__portalWords"]) {
+  inset: auto 28px 74px;
+  display: block;
+  color: white;
+  font: 500 clamp(54px, 5vw, 78px)/0.9 var(--display);
+  text-align: left;
+  letter-spacing: -0.045em;
+  transform: none;
+  z-index: 1;
+}
+
+.system :global([class*="__portalCue"]) {
+  right: 28px;
+  bottom: 24px;
+  left: 28px;
+  color: white;
+  font: 600 13px/1 var(--body);
+  transform: none;
+  z-index: 1;
+}
+
+.system :global([class*="__homeLocation"]) {
+  top: 390px;
+  left: 25%;
+  width: min(24%, 300px);
+}
+
+.system :global([class*="__locationPreview"]) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.system :global([class*="__locationCaption"]) {
+  background: var(--raised);
+}
+
+.system :global([class*="__homePicks"]) {
+  right: 32px;
+  bottom: 28px;
+  left: 25%;
+}
+
+.system :global([class*="__homePicks"]) h2,
+.system :global([class*="__homePicks"]) header a {
+  font-size: 13px;
+}
+
+.system :global([class*="__pickPhoto"]) {
+  height: 104px;
+  border-radius: 6px;
+}
+
+.system :global([class*="__pick"])[aria-pressed="true"] :global([class*="__pickPhoto"]) {
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--accent);
+}
+
+.system :global([class*="__pick"]) strong {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+/* Map: quiet, legible tools that belong to the same interface. */
+.system :global([class*="__exploreContext"]) {
+  top: 96px;
+  left: 28px;
+  max-width: 220px;
+  padding: 14px 16px;
+  color: var(--ink);
+  background: rgb(251 252 249 / 91%);
+  border: 1px solid rgb(24 36 44 / 14%);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgb(24 36 44 / 11%);
+  text-shadow: none;
+  backdrop-filter: blur(10px);
+}
+
+.system :global([class*="__exploreContext"]) p {
+  margin: 0;
+  color: var(--muted);
+  font: 600 11px/1.2 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.system :global([class*="__exploreContext"]) h1 {
+  margin: 5px 0 0;
+  font: 500 34px/1 var(--display);
+}
+
+.system :global([class*="__mapControls"]),
+.system :global([class*="__waysButton"]) {
+  gap: 8px;
+}
+
+.system :global([class*="__mapControls"]) :is(button, a),
+.system :global([class*="__waysButton"]) {
+  min-height: 48px;
+  padding: 11px 14px;
+  color: var(--ink);
+  background: rgb(251 252 249 / 94%);
+  border: 1px solid rgb(24 36 44 / 16%);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgb(24 36 44 / 13%);
+  font: 600 13px/1.2 var(--body);
+  backdrop-filter: blur(12px);
+}
+
+.system :global([class*="__mapControls"]) :is(button, a):hover,
+.system :global([class*="__waysButton"]):hover {
+  color: var(--accent);
+  background: white;
+  box-shadow: 0 10px 30px rgb(24 36 44 / 16%);
+  transform: translateY(-1px);
+}
+
+.system :global([class*="__mapControls"]) span,
+.system :global([class*="__waysButton"]) span {
+  width: auto;
+  height: auto;
+  color: var(--accent);
+  background: transparent;
+  border-radius: 0;
+  font-size: 17px;
+}
+
+.system :global([class*="__exploreWays"]) {
+  width: min(480px, calc(100% - 32px));
+  color: var(--ink);
+  background: rgb(251 252 249 / 97%);
+  border-right: 1px solid var(--line);
+  box-shadow: 18px 0 48px rgb(24 36 44 / 16%);
+  backdrop-filter: blur(14px);
+}
+
+.system :global([class*="__exploreWays"]) header h2 {
+  font: 500 46px/1 var(--display);
+}
+
+.system :global([class*="__exploreWays"]) header > button {
+  width: 42px;
+  height: 42px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.system nav:global([class*="__exploreLenses"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.system nav:global([class*="__exploreLenses"]) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  color: var(--ink);
+  border-color: var(--line);
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 999px;
+  font: 600 15px/1 var(--body);
+}
+
+.system nav:global([class*="__exploreLenses"]) a[aria-current="page"] {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.system :global([class*="__exploreCandidates"]) strong {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.system :global([class*="__selectedPlace"]) {
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid rgb(24 36 44 / 15%);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.system :global([class*="__selectedPlace"]) > button {
+  color: var(--ink);
+  background: rgb(251 252 249 / 96%);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.system :global([class*="__selectedPlaceCopy"]) h2 {
+  font: 500 32px/1.02 var(--display);
+}
+
+/* Places index */
+.system article:global([class*="__places"]) {
+  padding: 118px 32px 80px;
+}
+
+.system :global([class*="__placesHeading"]) {
+  margin: 0 auto 48px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.system :global([class*="__placesHeading"]) > p {
+  color: var(--muted);
+  font: 600 12px/1.2 var(--body);
+  letter-spacing: 0.08em;
+}
+
+.system :global([class*="__placesHeading"]) h1 {
+  font: 500 clamp(64px, 8vw, 108px)/0.94 var(--display);
+}
+
+.system :global([class*="__indexNumber"]) {
+  font: 500 52px/1 var(--display);
+}
+
+.system :global([class*="__indexPhoto"]) {
+  width: 92%;
+  height: min(50vh, 520px);
+  margin-left: 0;
+  border-radius: 8px;
+}
+
+.system :global([class*="__previewCaption"]) {
+  padding-left: 0;
+}
+
+.system :global([class*="__previewCaption"]) strong {
+  font: 500 clamp(26px, 2.6vw, 40px)/1.05 var(--display);
+}
+
+.system :global([class*="__placeNames"]) li {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.system :global([class*="__placeNames"]) li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.system :global([class*="__placeNames"]) a {
+  padding: 22px 0;
+}
+
+.system :global([class*="__placeIdentity"]) h2 {
+  margin-bottom: 8px;
+  font: 500 clamp(28px, 3vw, 46px)/1.04 var(--display);
+}
+
+.system :global([class*="__placesLocation"]) {
+  top: auto;
+  right: 32px;
+  bottom: 24px;
+  left: auto;
+  width: 156px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgb(24 36 44 / 12%);
+}
+
+.system :global([class*="__placesLocation"]) > button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  color: var(--ink);
+  background: rgb(251 252 249 / 96%);
+  border: 0;
+  border-radius: 8px;
+  font: 600 13px/1.2 var(--body);
+  backdrop-filter: blur(10px);
+}
+
+.system :global([class*="__placesLocation"]) :global([class*="__locationPreview"]) {
+  display: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.system :global([class*="__placesLocation"])[data-open="true"] {
+  width: 280px;
+}
+
+.system
+  :global([class*="__placesLocation"])[data-open="true"]
+  :global([class*="__locationPreview"]) {
+  display: block;
+}
+
+/* Collections: visual index, not novelty folders. */
+.system :global([class*="__foldersPage"]) {
+  min-height: 100svh;
+  padding: 132px 4vw 72px;
+}
+
+.system :global([class*="__folderDesk"]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 38px 0 24px;
+}
+
+.system :global([class*="__folderObject"]) {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+  transform: none !important;
+}
+
+.system :global([class*="__folderObject"])::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+  background: var(--cover);
+  z-index: 4;
+}
+
+.system :global([class*="__folderObject"]):is(:hover, :focus-visible) {
+  box-shadow: 0 14px 36px rgb(24 36 44 / 12%);
+  transform: translateY(-3px) !important;
+}
+
+.system :global([class*="__folderTab"]) {
+  top: 22px;
+  right: 22px;
+  left: auto;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+}
+
+.system :global([class*="__folderPreviews"]) {
+  position: absolute;
+  inset: 24px 24px 140px;
+  display: grid;
+  grid-template-columns: 1fr 0.62fr;
+  gap: 6px;
+  transform: none;
+}
+
+.system :global([class*="__folderPreviews"]) > span {
+  position: relative;
+  inset: auto !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: hidden;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none;
+  transform: none !important;
+}
+
+.system :global([class*="__folderPreviews"]) > span:first-child {
+  grid-row: 1 / span 2;
+}
+
+.system :global([class*="__folderFront"]) {
+  position: absolute;
+  inset: auto 24px 20px;
+  min-height: 0;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.system :global([class*="__folderFront"]) > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.system :global([class*="__folderFront"]) strong {
+  font: 500 34px/1 var(--display);
+  letter-spacing: -0.035em;
+}
+
+.system :global([class*="__folderFront"]) small {
+  color: var(--muted);
+}
+
+.system :global([class*="__openFolder"]) {
+  max-width: 1280px;
+  margin: 28px auto 0;
+  padding: 24px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-top: 7px solid var(--cover);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.system :global([class*="__openFolder"]) ol {
+  gap: 18px;
+}
+
+.system :global([class*="__openFolder"]) li {
+  transform: none !important;
+}
+
+.system :global([class*="__openFolder"]) li h2 {
+  font: 500 28px/1.05 var(--display);
+}
+
+/* Route */
+.system :global([class*="__routePage"]) {
+  padding: 132px 4vw 70px;
+}
+
+.system :global([class*="__routePage"]) :global([class*="__pageHeading"]) h1 {
+  font-size: clamp(60px, 7vw, 96px);
+}
+
+.system :global([class*="__routeLayout"]) {
+  gap: 6%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.system :global([class*="__routeMap"]) {
+  top: 96px;
+}
+
+.system :global([class*="__routeStops"]) {
+  padding-left: 30px;
+}
+
+.system :global([class*="__routeStops"]) li {
+  padding: 0 0 54px 28px;
+  border-left: 1px solid var(--line);
+}
+
+.system :global([class*="__stopNumber"]) {
+  left: -19px;
+  width: 36px;
+  height: 36px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.system
+  :global([class*="__routeStops"])
+  li[data-active="true"]
+  :global([class*="__stopNumber"]) {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.system :global([class*="__stopPhoto"]) {
+  height: 250px;
+  border-radius: 8px;
+}
+
+.system :global([class*="__routeStops"]) strong {
+  margin: 8px 0 4px;
+  font: 500 clamp(30px, 3.7vw, 52px)/1.03 var(--display);
+}
+
+/* Events: calm programme rows with the date doing the orienting. */
+.system article:global([class*="__programme"]) {
+  padding: 132px 4vw 80px;
+}
+
+.system :global([class*="__programmeNote"]),
+.system :global([class*="__programmeNav"]),
+.system :global([class*="__programmeSection"]) {
+  max-width: 1280px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.system :global([class*="__programmeNote"]) {
+  max-width: 72ch;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.system :global([class*="__programmeNav"]) {
+  gap: 8px;
+}
+
+.system :global([class*="__programmeNav"]) a {
+  min-height: 42px;
+  padding: 11px 14px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.system :global([class*="__programmeMonth"]) h2 {
+  font: 500 30px/1.1 var(--display);
+}
+
+.system :global([class*="__eventList"]) {
+  gap: 14px;
+}
+
+.system :global([class*="__eventTicket"]) {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.system :global([class*="__eventDate"]) {
+  padding: 28px 24px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.system :global([class*="__eventDate"]) strong {
+  font: 500 54px/0.9 var(--display);
+}
+
+.system :global([class*="__eventMain"]) {
+  padding: 28px 30px 30px;
+}
+
+.system :global([class*="__eventMain"]) h3 {
+  max-width: 22ch;
+  margin: 18px 0 12px;
+  font: 500 clamp(30px, 3.4vw, 48px)/1.03 var(--display);
+}
+
+.system :global([class*="__eventGraphic"]) {
+  display: none;
+}
+
+/* Contribution: shorter chapters and conventional, confidence-building fields. */
+.system :global([class*="__contributionPage"]) {
+  grid-template-columns: minmax(240px, 29%) minmax(0, 720px);
+  justify-content: center;
+  gap: 7vw;
+  padding: 112px 4vw 70px;
+}
+
+.system :global([class*="__contributionRail"]) {
+  top: 98px;
+  height: calc(100svh - 126px);
+  padding-right: 30px;
+  border-right: 1px solid var(--line);
+}
+
+.system :global([class*="__contributionRail"]) h2 {
+  font: 500 44px/1 var(--display);
+}
+
+.system :global([class*="__contributionImage"]) {
+  width: 100%;
+  height: 24vh;
+  min-height: 170px;
+  margin: 24px 0;
+  overflow: hidden;
+  border-radius: 8px;
+  transform: none;
+}
+
+.system :global([class*="__contributionStory"]) > section {
+  min-height: 72svh;
+  padding: 72px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.system :global([class*="__contributionStory"]) :is(h1, h2) {
+  max-width: 11ch;
+  font: 500 clamp(48px, 6vw, 76px)/0.98 var(--display);
+}
+
+.system :global([class*="__storyField"]) {
+  gap: 10px;
+  margin-top: 46px;
+}
+
+.system :global([class*="__storyField"]) :is(input, textarea, select) {
+  min-height: 52px;
+  padding: 13px 14px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+  font: 16px/1.5 var(--body);
+}
+
+.system :global([class*="__storyField"]) :is(input, textarea, select):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(49 87 199 / 14%);
+}
+
+.system :global([class*="__phase2tLocationPicker"]) {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+/* Detail surfaces inherit the same editorial scale. */
+.system :global([class*="__detailIdentity"]) h1,
+.system :global([class*="__collectionHeading"]) h1 {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.system :global([class*="__detailCommunity"]) h2,
+.system :global([class*="__detailFacts"]) h2 {
+  font-family: var(--display);
+  font-weight: 500;
+}
+
+.system :global([class*="__packetCover"]),
+.system :global([class*="__packetSheet"]) {
+  border-radius: 8px;
+}
+
+/* Owner review: a compact, composed home instead of an absolute-positioned poster. */
+.system article.homePage {
+  box-sizing: border-box;
+  width: min(100%, 1500px);
+  min-height: 0;
+  height: auto;
+  padding: 104px 32px 64px;
+}
+
+.homeHero {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.72fr) minmax(560px, 1.6fr);
+  gap: clamp(28px, 5vw, 76px);
+  min-height: 0;
+  align-items: start;
+}
+
+.homeIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(40px, 7vh, 76px) 0 32px;
+}
+
+.system .homePage :global([class*="__homeCity"]),
+.system .homePage :global([class*="__homeTitle"]),
+.system .homePage :global([class*="__homeNav"]),
+.system .homePage :global([class*="__portal"]),
+.system .homePage :global([class*="__homeLocation"]),
+.system .homePage :global([class*="__homePicks"]) {
+  position: relative;
+  inset: auto;
+}
+
+.system .homePage :global([class*="__homeCity"]) {
+  order: 0;
+  margin: 0 0 22px;
+  color: var(--accent);
+  font: 650 12px/1 var(--body);
+  letter-spacing: 0.09em;
+}
+
+.system .homePage :global([class*="__homeTitle"]) {
+  order: 1;
+  margin: 0;
+  color: var(--ink);
+  font: 570 clamp(64px, 7vw, 104px)/0.84 var(--display);
+  letter-spacing: -0.07em !important;
+  writing-mode: horizontal-tb;
+}
+
+.homeSummary {
+  order: 2;
+  max-width: 31ch;
+  margin: 28px 0 34px;
+  color: var(--muted);
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.42;
+}
+
+.system .homePage :global([class*="__homeNav"]) {
+  order: 3;
+  display: grid;
+  width: 100%;
+  gap: 0;
+  margin-top: 0;
+  border-top: 1px solid var(--line);
+}
+
+.system .homePage :global([class*="__homeNav"]) > a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--line);
+  font: 620 15px/1 var(--body);
+}
+
+.system .homePage :global([class*="__homeNav"]) > a span {
+  color: var(--accent);
+}
+
+.system .homePage :global([class*="__homeNav"]) > div {
+  display: flex;
+  gap: 18px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.homeVisual {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  aspect-ratio: 1.45;
+  border-radius: 24px;
+  background: #dfe5e2;
+}
+
+.system .homePage :global([class*="__portal"]) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 26px 74px rgb(24 36 44 / 21%);
+}
+
+.system .homePage :global([class*="__portal"])::after {
+  background: linear-gradient(180deg, rgb(9 17 23 / 2%) 38%, rgb(9 17 23 / 76%) 100%);
+}
+
+.system .homePage :global([class*="__portal"]):is(:hover, :focus-visible) {
+  border-radius: 24px;
+  transform: translateY(-4px);
+}
+
+.system .homePage :global([class*="__portalWords"]) {
+  top: auto;
+  right: 34px;
+  bottom: 92px;
+  left: 34px;
+  height: auto;
+  color: white;
+  font: 590 clamp(48px, 4.8vw, 76px)/0.88 var(--display);
+  letter-spacing: -0.06em;
+}
+
+.system .homePage :global([class*="__portalCue"]) {
+  right: 34px;
+  bottom: 32px;
+  left: 34px;
+}
+
+.system .homePage :global([class*="__homeLocation"]) {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: min(260px, 38%);
+  z-index: 3;
+}
+
+.system .homePage :global([class*="__locationPreview"]) {
+  overflow: hidden;
+  border-color: rgb(255 255 255 / 42%);
+  border-radius: 14px;
+  box-shadow: 0 16px 44px rgb(12 20 25 / 27%);
+}
+
+.system .homePage :global([class*="__homePicks"]) {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.system .homePage :global([class*="__homePicks"]) ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  overflow: visible;
+}
+
+.system .homePage :global([class*="__homePicks"]) li {
+  min-width: 0;
+}
+
+.system .homePage :global([class*="__pickPhoto"]) {
+  height: 150px;
+  border-radius: 12px;
+}
+
+/* Place detail: human scale, practical map, and a calm community surface. */
+.system :global([class*="__detailPage"]) {
+  padding-top: 92px;
+  background: var(--paper);
+}
+
+.system :global([class*="__detailBack"]) {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: min(1240px, calc(100% - 64px));
+  margin: 0 auto 18px;
+}
+
+.system :global([class*="__detailBack"]) a {
+  font: 620 12px/1 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.system :global([class*="__detailHero"]) {
+  grid-template-columns: minmax(320px, 0.82fr) minmax(480px, 1.18fr);
+  gap: clamp(24px, 4vw, 64px);
+  width: min(1240px, calc(100% - 64px));
+  min-height: 0;
+  margin: 0 auto;
+  align-items: center;
+}
+
+.system :global([class*="__detailIdentity"]) {
+  align-self: center;
+  padding: 40px 0;
+}
+
+.system :global([class*="__detailIdentity"]) > p:first-child {
+  color: var(--accent);
+  font: 650 12px/1.2 var(--body);
+  letter-spacing: 0.06em;
+}
+
+.system :global([class*="__detailIdentity"]) h1 {
+  max-width: 11ch;
+  margin: 16px 0 24px;
+  font: 590 clamp(46px, 5.2vw, 72px)/0.94 var(--display);
+  letter-spacing: -0.055em;
+}
+
+.system :global([class*="__detailIdentity"]) > p:nth-of-type(2) {
+  max-width: 34ch;
+  font: 430 clamp(17px, 1.5vw, 21px)/1.43 var(--body);
+}
+
+.system :global([class*="__detailIdentity"]) > a {
+  margin-top: 26px;
+  font: 650 13px/1 var(--body);
+  text-transform: none;
+}
+
+.system :global([class*="__detailVisual"]) {
+  min-height: 520px;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.system :global([class*="__detailVisual"]) img {
+  filter: saturate(0.92) contrast(0.98);
+}
+
+.system :global([class*="__detailVisual"]) figcaption {
+  bottom: 12px;
+  left: 12px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+
+.system :global([class*="__detailFacts"]) {
+  grid-template-columns: minmax(220px, 0.6fr) minmax(260px, 0.78fr) minmax(380px, 1.25fr);
+  gap: clamp(28px, 4vw, 64px);
+  width: min(1240px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 84px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.system :global([class*="__detailFacts"]) h2,
+.system :global([class*="__detailCommunity"]) h2 {
+  margin: 0;
+  font: 580 clamp(34px, 3.6vw, 52px)/0.98 var(--display);
+  letter-spacing: -0.045em;
+}
+
+.system :global([class*="__detailFacts"]) dl div {
+  padding: 0 0 17px;
+}
+
+.system :global([class*="__detailFacts"]) dl div + div {
+  padding-top: 17px;
+}
+
+.system :global([class*="__detailFacts"]) dt {
+  color: var(--muted);
+  font: 650 11px/1.2 var(--body);
+  letter-spacing: 0.04em;
+}
+
+.system :global([class*="__detailFacts"]) dd {
+  margin-top: 7px;
+  font: 450 16px/1.4 var(--body);
+}
+
+.detailMap {
+  min-width: 0;
+}
+
+.detailMap :global([class*="__locationPreview"]) {
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgb(24 36 44 / 13%);
+}
+
+.detailMap :global([class*="__locationCanvas"]) {
+  height: 270px;
+}
+
+.system :global([class*="__detailCommunity"]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  width: min(1240px, calc(100% - 64px));
+  margin: 64px auto 0;
+  padding: 46px 50px;
+  color: var(--ink);
+  background: #edf2ff;
+  border: 1px solid #d9e2fb;
+  border-radius: 22px;
+}
+
+.system :global([class*="__detailCommunity"]) > div > span {
+  margin-top: 18px;
+  color: var(--muted);
+  font: 450 16px/1.5 var(--body);
+}
+
+.system :global([class*="__detailCommunity"]) nav {
+  min-width: 180px;
+}
+
+.system :global([class*="__detailCommunity"]) nav a {
+  color: var(--accent);
+  font: 650 13px/1.4 var(--body);
+  text-transform: none;
+}
+
+.system :global([class*="__detailNext"]) {
+  width: min(1240px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 76px 0 86px;
+}
+
+.system :global([class*="__detailNext"]) a {
+  max-width: 66%;
+  font: 570 clamp(34px, 4.5vw, 62px)/0.98 var(--display);
+  letter-spacing: -0.045em;
+}
+
+/* Events: image-led entry points, clear essentials, and an honest venue map. */
+.system .eventPage {
+  max-width: 1360px;
+}
+
+.eventFeatures,
+.eventMapSection {
+  max-width: 1280px;
+  margin: 60px auto 72px;
+}
+
+.eventSectionHeading {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.65fr) minmax(360px, 1.35fr);
+  gap: 10px 40px;
+  margin-bottom: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.eventSectionHeading p {
+  margin: 5px 0 0;
+  color: var(--accent);
+  font: 650 12px/1.2 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.eventSectionHeading h2 {
+  margin: 0;
+  font: 580 clamp(38px, 4.5vw, 62px)/0.96 var(--display);
+  letter-spacing: -0.05em;
+}
+
+.eventSectionHeading > span {
+  grid-column: 2;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.eventFeatureGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.eventFeature {
+  position: relative;
+  min-height: 390px;
+  overflow: hidden;
+  color: white;
+  border-radius: 16px;
+  text-decoration: none;
+  box-shadow: 0 15px 40px rgb(24 36 44 / 14%);
+}
+
+.eventFeature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(9 17 23 / 3%) 25%, rgb(9 17 23 / 88%) 100%);
+}
+
+.eventFeature:is(:hover, :focus-visible) img {
+  transform: scale(1.035);
+}
+
+.eventFeatureImage,
+.eventFeatureImage img {
+  position: absolute;
+  inset: 0;
+}
+
+.eventFeatureImage img {
+  object-fit: cover;
+  transition: transform 280ms ease;
+}
+
+.eventFeatureCopy {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1;
+}
+
+.eventFeatureCopy > span {
+  color: #c7d4ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.eventFeatureCopy strong {
+  font: 570 clamp(24px, 2.1vw, 34px)/1 var(--display);
+  letter-spacing: -0.04em;
+}
+
+.eventFeatureCopy small {
+  color: rgb(255 255 255 / 72%);
+  font-size: 11px;
+}
+
+.eventMap {
+  height: min(60vh, 600px);
+  min-height: 440px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 54px rgb(24 36 44 / 13%);
+}
+
+.eventMap :global(.mapboxgl-ctrl-logo),
+.eventMap :global(.mapboxgl-ctrl-attrib) {
+  display: block !important;
+}
+
+.eventMapPin {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: white;
+  background: var(--accent);
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 5px 16px rgb(24 36 44 / 28%);
+  font: 700 12px/1 var(--body);
+  text-decoration: none;
+  transition:
+    transform 150ms ease,
+    background 150ms ease;
+}
+
+.eventMapPin:is(:hover, :focus-visible) {
+  background: #172f87;
+  transform: scale(1.13);
+}
+
+.system .eventPage :global([class*="__programmeNav"]) {
+  margin-top: 44px;
+}
+
+.system .eventPage :global([class*="__eventTicket"]) {
+  grid-template-columns: 128px minmax(0, 1fr) minmax(190px, 25%);
+  min-height: 250px;
+  border-radius: 14px;
+}
+
+.system .eventPage :global([class*="__eventDate"]) {
+  justify-content: flex-start;
+  padding: 30px 20px;
+  border-right: 1px solid var(--line);
+}
+
+.system .eventPage :global([class*="__eventDate"]) strong {
+  margin: 8px 0;
+  font-size: 52px;
+}
+
+.system .eventPage :global([class*="__eventMain"]) {
+  padding: 28px 30px;
+}
+
+.system .eventPage :global([class*="__eventTime"]) strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.system .eventPage :global([class*="__eventStatus"]),
+.system .eventPage :global([class*="__eventCategory"]) {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 28px;
+  padding: 6px 10px;
+  color: var(--accent);
+  background: #edf2ff;
+  border: 1px solid #d9e2fb;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.system .eventPage :global([class*="__eventStatus"]) {
+  margin-left: auto;
+}
+
+.system .eventPage :global([class*="__eventMain"]) h3 {
+  max-width: 24ch;
+  margin: 18px 0 10px;
+  font: 570 clamp(27px, 3vw, 42px)/1.04 var(--display);
+  letter-spacing: -0.04em;
+}
+
+.system .eventPage :global([class*="__eventMain"]) p {
+  font-weight: 600;
+}
+
+.system .eventVisual {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  background: #dfe6fb;
+}
+
+.eventVisual img {
+  object-fit: cover;
+}
+
+.eventVisual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 52%, rgb(10 18 24 / 62%));
+  pointer-events: none;
+}
+
+.eventVenuePhoto {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  color: white;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  z-index: 1;
+}
+
+.eventVisual > span:first-child:not(.eventVenuePhoto) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--accent);
+  font: 600 150px/0.8 var(--display);
+  transform: translate(-50%, -50%);
+}
+
+.eventVisual > small {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .system :global([class*="__desktopNav"]) {
+    display: none;
+  }
+
+  .system :global([class*="__folderDesk"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .system :global([class*="__globalHeader"]) {
+    height: 64px;
+    padding: 0 16px;
+  }
+
+  .system :global([class*="__globalBrand"]) span {
+    display: none;
+  }
+
+  .system :global([class*="__simpleMenuBody"]) {
+    padding: 20px 20px 36px;
+  }
+
+  .system :global([class*="__menuDialog"]) {
+    width: 100%;
+  }
+
+  .system :global([class*="__simpleMenuNavigation"]) h2,
+  .system :global([class*="__simpleSearch"]) h2 {
+    margin-top: 36px;
+    font-size: 48px;
+  }
+
+  .system :global([class*="__pageHeading"]) {
+    margin-bottom: 34px;
+    padding-bottom: 22px;
+  }
+
+  .system :global([class*="__pageHeading"]) h1 {
+    max-width: 10ch;
+    font-size: clamp(52px, 16vw, 76px);
+  }
+
+  .system :global([class*="__pageHeading"]) > span {
+    position: static;
+    display: block;
+    margin-top: 16px;
+  }
+
+  .system article:global([class*="__home"]) {
+    min-height: 1080px;
+    height: auto;
+    padding: 88px 16px 28px;
+  }
+
+  .system :global([class*="__homeCity"]) {
+    top: 88px;
+    left: 16px;
+  }
+
+  .system :global([class*="__homeTitle"]) {
+    top: 118px;
+    right: 14px;
+    left: 14px;
+    font-size: clamp(76px, 21vw, 92px);
+    line-height: 0.86;
+  }
+
+  .system :global([class*="__homeNav"]) {
+    top: 232px;
+    left: 16px;
+    width: 132px;
+  }
+
+  .system :global([class*="__homeNav"]) > a {
+    min-height: 36px;
+    font-size: 15px;
+  }
+
+  .system :global([class*="__portal"]) {
+    top: 228px;
+    right: 16px;
+    width: calc(100% - 172px);
+    height: 280px;
+  }
+
+  .system :global([class*="__portalWords"]) {
+    right: 18px;
+    bottom: 64px;
+    left: 18px;
+    font-size: clamp(42px, 13vw, 62px);
+  }
+
+  .system :global([class*="__portalCue"]) {
+    right: 18px;
+    bottom: 20px;
+    left: 18px;
+    font-size: 12px;
+  }
+
+  .system :global([class*="__homeLocation"]) {
+    top: 546px;
+    left: 16px;
+    width: calc(100% - 32px);
+  }
+
+  .system :global([class*="__homePicks"]) {
+    top: 742px;
+    right: 16px;
+    bottom: auto;
+    left: 16px;
+  }
+
+  .system :global([class*="__homePicks"]) li {
+    flex-basis: 56%;
+  }
+
+  .system :global([class*="__pickPhoto"]) {
+    height: 156px;
+  }
+
+  .system :global([class*="__exploreContext"]) {
+    top: 80px;
+    left: 16px;
+    padding: 10px 12px;
+  }
+
+  .system :global([class*="__exploreContext"]) h1 {
+    font-size: 28px;
+  }
+
+  .system :global([class*="__waysButton"]) {
+    bottom: 24px;
+    left: 16px;
+    width: auto;
+    min-width: 0;
+    height: 48px;
+  }
+
+  .system :global([class*="__mapControls"]) {
+    right: 16px;
+    bottom: 24px;
+  }
+
+  .system :global([class*="__mapControls"]) button:first-child,
+  .system :global([class*="__mapControls"]) a {
+    width: auto;
+    min-width: 48px;
+    height: 48px;
+  }
+
+  .system :global([class*="__mapControls"]) a {
+    max-width: 126px;
+  }
+
+  .system :global([class*="__selectedPlace"]) {
+    border-radius: 10px;
+  }
+
+  .system article:global([class*="__places"]) {
+    padding: 96px 16px 92px;
+  }
+
+  .system :global([class*="__placesHeading"]) {
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+  }
+
+  .system :global([class*="__placesHeading"]) h1 {
+    font-size: clamp(52px, 16vw, 74px);
+  }
+
+  .system :global([class*="__mobileIndexPhoto"]) {
+    overflow: hidden;
+    border-radius: 7px;
+  }
+
+  .system :global([class*="__placeNames"]) a {
+    padding: 18px 0 22px;
+  }
+
+  .system :global([class*="__placeIdentity"]) h2 {
+    font-size: 32px;
+  }
+
+  .system :global([class*="__placesLocation"]) > button {
+    color: var(--ink);
+    background: rgb(251 252 249 / 95%);
+    border-radius: 8px;
+  }
+
+  .system :global([class*="__foldersPage"]),
+  .system :global([class*="__routePage"]),
+  .system article:global([class*="__programme"]) {
+    padding: 100px 16px 48px;
+  }
+
+  .system :global([class*="__folderDesk"]) {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .system :global([class*="__folderObject"]) {
+    min-height: 330px;
+  }
+
+  .system :global([class*="__openFolder"]) {
+    padding: 14px;
+  }
+
+  .system :global([class*="__routeLayout"]) {
+    display: block;
+  }
+
+  .system :global([class*="__routeMap"]) {
+    position: relative;
+    top: auto;
+    margin-bottom: 38px;
+  }
+
+  .system :global([class*="__routeStops"]) {
+    padding-left: 20px;
+  }
+
+  .system :global([class*="__routeStops"]) li {
+    padding-left: 24px;
+  }
+
+  .system :global([class*="__stopPhoto"]) {
+    height: 220px;
+  }
+
+  .system :global([class*="__routeStops"]) strong {
+    font-size: 36px;
+  }
+
+  .system :global([class*="__programmeNav"]) {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .system :global([class*="__programmeNav"])::-webkit-scrollbar {
+    display: none;
+  }
+
+  .system :global([class*="__programmeNav"]) a {
+    flex: 0 0 auto;
+  }
+
+  .system :global([class*="__eventTicket"]) {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .system :global([class*="__eventDate"]) {
+    padding: 22px 14px;
+  }
+
+  .system :global([class*="__eventDate"]) strong {
+    font-size: 42px;
+  }
+
+  .system :global([class*="__eventMain"]) {
+    padding: 22px 18px 24px;
+  }
+
+  .system :global([class*="__eventMain"]) h3 {
+    font-size: 30px;
+  }
+
+  .system :global([class*="__contributionPage"]) {
+    display: block;
+    padding: 88px 16px 48px;
+  }
+
+  .system :global([class*="__contributionRail"]) {
+    position: relative;
+    top: auto;
+    height: auto;
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 0 0 32px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .system :global([class*="__contributionStandard"]) {
+    margin-top: 0;
+  }
+
+  .system :global([class*="__contributionImage"]) {
+    height: 220px;
+  }
+
+  .system :global([class*="__contributionStory"]) > section {
+    min-height: 0;
+    padding: 64px 0;
+  }
+
+  .system :global([class*="__contributionStory"]) :is(h1, h2) {
+    font-size: 48px;
+  }
+}
+
+@media (max-width: 1060px) {
+  .system article.homePage {
+    padding-inline: 24px;
+  }
+
+  .homeHero {
+    grid-template-columns: minmax(230px, 0.65fr) minmax(440px, 1.35fr);
+    gap: 28px;
+  }
+
+  .system .homePage :global([class*="__homePicks"]) ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .system :global([class*="__detailFacts"]) {
+    grid-template-columns: minmax(190px, 0.65fr) minmax(240px, 0.85fr) minmax(300px, 1.1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .system :global([class*="__globalHeader"]) {
+    width: calc(100% - 24px);
+  }
+
+  .system[data-home="true"] :global([class*="__desktopNav"]),
+  .system :global([class*="__desktopNav"]) {
+    display: none;
+  }
+
+  .homeHero {
+    grid-template-columns: 1fr;
+  }
+
+  .homeIntro {
+    max-width: 620px;
+  }
+
+  .homeVisual {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1.5;
+  }
+
+  .system :global([class*="__detailHero"]) {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+
+  .system :global([class*="__detailFacts"]) {
+    grid-template-columns: 0.7fr 1.3fr;
+  }
+
+  .detailMap {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .system :global([class*="__globalHeader"]) {
+    top: 8px;
+    width: calc(100% - 16px);
+    height: 54px;
+    padding: 0 12px 0 14px;
+    border-radius: 15px;
+  }
+
+  .system article.homePage {
+    min-height: 0;
+    height: auto;
+    padding: 82px 16px 44px;
+  }
+
+  .homeHero {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .homeIntro {
+    padding: 26px 0 0;
+  }
+
+  .system .homePage :global([class*="__homeCity"]) {
+    margin-bottom: 16px;
+  }
+
+  .system .homePage :global([class*="__homeTitle"]) {
+    font-size: clamp(62px, 22vw, 88px);
+    line-height: 0.85;
+  }
+
+  .homeSummary {
+    margin: 22px 0 28px;
+    font-size: 17px;
+  }
+
+  .system .homePage :global([class*="__homeNav"]) {
+    margin-top: 0;
+  }
+
+  .homeVisual {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+
+  .system .homePage :global([class*="__portal"]) {
+    min-height: 0;
+    border-radius: 18px;
+  }
+
+  .system .homePage :global([class*="__portal"]):is(:hover, :focus-visible) {
+    border-radius: 18px;
+  }
+
+  .system .homePage :global([class*="__portalWords"]) {
+    right: 22px;
+    bottom: 76px;
+    left: 22px;
+    font-size: clamp(48px, 15vw, 64px);
+  }
+
+  .system .homePage :global([class*="__portalCue"]) {
+    right: 22px;
+    bottom: 24px;
+    left: 22px;
+  }
+
+  .system .homePage :global([class*="__homeLocation"]) {
+    top: 16px;
+    right: 16px;
+    width: min(190px, calc(100% - 32px));
+  }
+
+  .system
+    .homePage
+    :global([class*="__homeLocation"])
+    :global([class*="__locationCanvas"]) {
+    height: 104px;
+  }
+
+  .system
+    .homePage
+    :global([class*="__homeLocation"])
+    :global([class*="__locationCaption"]) {
+    padding: 10px;
+    font-size: 11px;
+  }
+
+  .system .homePage :global([class*="__homePicks"]) {
+    margin-top: 36px;
+  }
+
+  .system .homePage :global([class*="__homePicks"]) ol {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .system .homePage :global([class*="__homePicks"]) li {
+    flex: 0 0 74%;
+    scroll-snap-align: start;
+  }
+
+  .system .homePage :global([class*="__pickPhoto"]) {
+    height: 180px;
+  }
+
+  .system :global([class*="__detailPage"]) {
+    padding-top: 78px;
+  }
+
+  .system :global([class*="__detailBack"]),
+  .system :global([class*="__detailHero"]),
+  .system :global([class*="__detailFacts"]),
+  .system :global([class*="__detailCommunity"]),
+  .system :global([class*="__detailNext"]) {
+    width: calc(100% - 32px);
+  }
+
+  .system :global([class*="__detailHero"]) {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .system :global([class*="__detailIdentity"]) {
+    padding: 24px 0 12px;
+  }
+
+  .system :global([class*="__detailIdentity"]) h1 {
+    margin: 13px 0 20px;
+    font-size: clamp(42px, 13vw, 58px);
+  }
+
+  .system :global([class*="__detailIdentity"]) > p:nth-of-type(2) {
+    font-size: 17px;
+  }
+
+  .system :global([class*="__detailVisual"]) {
+    width: 100%;
+    min-height: 380px;
+    border-radius: 16px;
+  }
+
+  .system :global([class*="__detailFacts"]) {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 56px 0;
+  }
+
+  .system :global([class*="__detailFacts"]) h2,
+  .system :global([class*="__detailCommunity"]) h2 {
+    font-size: 38px;
+  }
+
+  .detailMap :global([class*="__locationCanvas"]) {
+    height: 240px;
+  }
+
+  .system :global([class*="__detailCommunity"]) {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 32px;
+    padding: 30px 26px;
+    border-radius: 16px;
+  }
+
+  .system :global([class*="__detailCommunity"]) nav {
+    align-self: stretch;
+  }
+
+  .system :global([class*="__detailNext"]) {
+    display: block;
+    padding: 58px 0 68px;
+  }
+
+  .system :global([class*="__detailNext"]) a {
+    display: block;
+    max-width: none;
+    margin-top: 14px;
+    font-size: 38px;
+  }
+
+  .eventFeatures,
+  .eventMapSection {
+    margin: 42px auto 52px;
+  }
+
+  .eventSectionHeading {
+    display: block;
+  }
+
+  .eventSectionHeading h2 {
+    margin-top: 10px;
+    font-size: 40px;
+  }
+
+  .eventSectionHeading > span {
+    display: block;
+    margin-top: 14px;
+  }
+
+  .eventFeatureGrid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .eventFeature {
+    flex: 0 0 82%;
+    min-height: 380px;
+    scroll-snap-align: start;
+  }
+
+  .eventMap {
+    height: 430px;
+    min-height: 0;
+    border-radius: 16px;
+  }
+
+  .system .eventPage :global([class*="__eventTicket"]) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .system .eventPage :global([class*="__eventDate"]) {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    justify-content: start;
+    align-items: baseline;
+    gap: 8px;
+    padding: 18px 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .system .eventPage :global([class*="__eventDate"]) strong {
+    margin: 0;
+    font-size: 32px;
+  }
+
+  .system .eventPage :global([class*="__eventMain"]) {
+    padding: 22px 20px 26px;
+  }
+
+  .system .eventPage :global([class*="__eventStatus"]) {
+    width: 100%;
+    margin: 8px 0 0;
+  }
+
+  .system .eventPage :global([class*="__eventMain"]) h3 {
+    margin-top: 16px;
+    font-size: 30px;
+  }
+
+  .system .eventVisual {
+    display: flex;
+    min-height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .system *,
+  .system *::before,
+  .system *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

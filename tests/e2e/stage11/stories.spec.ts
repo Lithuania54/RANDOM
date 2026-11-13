@@ -289,11 +289,10 @@ test("Flows C–E and F — authored route, one-map Journey, event truth, and pr
     );
     await capture(page, "05-authored-route-focused-stop");
 
-    await page.goto("/explore");
+    await page.goto("/explore?mode=journey");
     const map = page.locator('[data-map-status="ready"]');
     await expect(map).toBeVisible({ timeout: 30_000 });
     await expect(page.locator("canvas")).toHaveCount(1);
-    await page.getByRole("button", { name: /Make me a journey/ }).click();
     await expect(page.locator(".explore-experience")).toHaveAttribute(
       "data-mode",
       "journey",

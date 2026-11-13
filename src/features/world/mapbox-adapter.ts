@@ -3,6 +3,7 @@ import type {
   GeoJSONSource,
   LngLatLike,
   Map as MapboxMap,
+  MapLayerMouseEvent,
   MapOptions,
   Marker as MapboxMarker,
   MarkerOptions,
@@ -24,6 +25,7 @@ import {
 
 const BEACON_SOURCE_ID = "stage3-beacon-candidates";
 const BEACON_LAYER_ID = "stage3-beacon-echoes";
+const BEACON_HIT_LAYER_ID = "stage3-beacon-context-hit-area";
 const TERRAIN_SOURCE_ID = "stage3-vilnius-terrain";
 const JOURNEY_SOURCE_ID = "stage3-playful-journey";
 const JOURNEY_CASING_LAYER_ID = "stage3-playful-journey-casing";
@@ -43,6 +45,7 @@ interface MapboxAdapterCallbacks {
   onError: (message: string) => void;
   onMetrics: (metrics: MapPerformanceMetrics) => void;
   onLocationState: (message: string) => void;
+  onDiscoverySelect?: (id: string) => void;
 }
 
 interface MapboxAdapterOptions extends MapboxAdapterCallbacks {
@@ -225,6 +228,8 @@ export class MapboxAdapter {
   private movementStartedAt: number | null = null;
   private pendingBuildingSelection: WorldDiscovery | null = null;
   private selectedBuildingFeatures: TargetFeature[] = [];
+  private selectedContextId: string | null = null;
+  private contextInteractionBound = false;
   private ready = false;
 
   constructor(runtime: MapboxRuntime, options: MapboxAdapterOptions) {
@@ -237,6 +242,7 @@ export class MapboxAdapter {
       onError: options.onError,
       onMetrics: options.onMetrics,
       onLocationState: options.onLocationState,
+      onDiscoverySelect: options.onDiscoverySelect,
     };
     this.runtime.accessToken = options.accessToken;
   }
@@ -386,9 +392,18 @@ export class MapboxAdapter {
     this.map.setTerrain(null);
   }
 
-  syncDiscoveries(discoveries: readonly WorldDiscovery[]): BeaconPortalTarget[] {
+  syncDiscoveries(
+    discoveries: readonly WorldDiscovery[],
+    prominentDiscoveryIds?: readonly string[],
+  ): BeaconPortalTarget[] {
     if (!this.map || !this.ready) return [];
-    const activeIds = new Set(discoveries.map((discovery) => discovery.id));
+    const prominentIds = prominentDiscoveryIds
+      ? new Set(prominentDiscoveryIds)
+      : new Set(discoveries.map((discovery) => discovery.id));
+    const markerDiscoveries = discoveries.filter((discovery) =>
+      prominentIds.has(discovery.id),
+    );
+    const activeIds = new Set(markerDiscoveries.map((discovery) => discovery.id));
 
     this.markerRecords.forEach((record, id) => {
       if (!activeIds.has(id)) {
@@ -397,7 +412,7 @@ export class MapboxAdapter {
       }
     });
 
-    discoveries.forEach((discovery, index) => {
+    markerDiscoveries.forEach((discovery, index) => {
       const coordinates = toMapboxCoordinates(discovery.location);
       const current = this.markerRecords.get(discovery.id);
       if (current) {
@@ -421,16 +436,16 @@ export class MapboxAdapter {
       this.markerRecords.set(discovery.id, { marker, element });
     });
 
-    this.syncHybridLayer(discoveries);
+    this.syncHybridLayer(discoveries, prominentDiscoveryIds !== undefined);
     this.updateBeaconDisclosure();
     this.metrics.beaconCount = discoveries.length;
     const viewportWidth = this.container.getBoundingClientRect().width;
     this.metrics.visibleBeaconCount =
       viewportWidth > 0 && viewportWidth <= 760
-        ? Math.min(6, discoveries.length)
-        : discoveries.length;
+        ? Math.min(6, markerDiscoveries.length)
+        : markerDiscoveries.length;
     this.emitMetrics();
-    return discoveries.flatMap((discovery) => {
+    return markerDiscoveries.flatMap((discovery) => {
       const record = this.markerRecords.get(discovery.id);
       return record ? [{ id: discovery.id, element: record.element }] : [];
     });
@@ -444,7 +459,20 @@ export class MapboxAdapter {
     });
   }
 
-  private syncHybridLayer(discoveries: readonly WorldDiscovery[]) {
+  private readonly handleContextClick = (event: MapLayerMouseEvent) => {
+    const id = event.features?.[0]?.toJSON().properties?.id;
+    if (typeof id === "string") this.callbacks.onDiscoverySelect?.(id);
+  };
+
+  private readonly handleContextEnter = () => {
+    if (this.map) this.map.getCanvas().style.cursor = "pointer";
+  };
+
+  private readonly handleContextLeave = () => {
+    if (this.map) this.map.getCanvas().style.cursor = "";
+  };
+
+  private syncHybridLayer(discoveries: readonly WorldDiscovery[], denseContext: boolean) {
     if (!this.map) return;
     const data = discoveryFeatureCollection(discoveries);
     const source = this.map.getSource(BEACON_SOURCE_ID) as GeoJSONSource | undefined;
@@ -461,14 +489,42 @@ export class MapboxAdapter {
       source: BEACON_SOURCE_ID,
       slot: "top",
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 15, 10],
+        "circle-radius": denseContext
+          ? [
+              "case",
+              ["boolean", ["feature-state", "selected"], false],
+              7,
+              ["interpolate", ["linear"], ["zoom"], 11, 1.8, 15, 3.2],
+            ]
+          : ["interpolate", ["linear"], ["zoom"], 11, 4, 15, 10],
         "circle-color": WORLD_TREATMENTS[this.presentation.treatment].accent,
-        "circle-opacity": 0.05,
+        "circle-opacity": denseContext
+          ? ["case", ["boolean", ["feature-state", "selected"], false], 0.95, 0.52]
+          : 0.05,
         "circle-stroke-color": WORLD_TREATMENTS[this.presentation.treatment].accent,
-        "circle-stroke-opacity": 0.18,
-        "circle-stroke-width": 1,
+        "circle-stroke-opacity": denseContext ? 0.72 : 0.18,
+        "circle-stroke-width": denseContext ? 0.8 : 1,
       },
     });
+    if (denseContext) {
+      this.map.addLayer({
+        id: BEACON_HIT_LAYER_ID,
+        type: "circle",
+        source: BEACON_SOURCE_ID,
+        slot: "top",
+        paint: {
+          "circle-radius": 12,
+          "circle-color": "#000000",
+          "circle-opacity": 0,
+        },
+      });
+    }
+    if (denseContext && !this.contextInteractionBound) {
+      this.map.on("click", BEACON_HIT_LAYER_ID, this.handleContextClick);
+      this.map.on("mouseenter", BEACON_HIT_LAYER_ID, this.handleContextEnter);
+      this.map.on("mouseleave", BEACON_HIT_LAYER_ID, this.handleContextLeave);
+      this.contextInteractionBound = true;
+    }
   }
 
   syncJourney(
@@ -539,6 +595,19 @@ export class MapboxAdapter {
 
   frameDiscovery(discovery: WorldDiscovery | null) {
     if (!this.map) return;
+    if (this.selectedContextId && this.map.getSource(BEACON_SOURCE_ID)) {
+      this.map.setFeatureState(
+        { source: BEACON_SOURCE_ID, id: this.selectedContextId },
+        { selected: false },
+      );
+    }
+    this.selectedContextId = discovery?.id ?? null;
+    if (this.selectedContextId && this.map.getSource(BEACON_SOURCE_ID)) {
+      this.map.setFeatureState(
+        { source: BEACON_SOURCE_ID, id: this.selectedContextId },
+        { selected: true },
+      );
+    }
     if (!discovery) {
       this.pendingBuildingSelection = null;
       this.clearSelectedBuildingFeatures();
@@ -547,7 +616,14 @@ export class MapboxAdapter {
     }
     this.pendingBuildingSelection = discovery;
     const { width, height } = this.container.getBoundingClientRect();
-    const selectedCamera = getSelectedWorldCamera(width);
+    const selectedCamera =
+      this.presentation.pitchOverride !== null && this.presentation.pitchOverride <= 10
+        ? {
+            zoom: Math.max(this.map.getZoom(), width <= 760 ? 14.35 : 14.7),
+            pitch: this.presentation.pitchOverride,
+            bearing: this.presentation.bearingOverride ?? 0,
+          }
+        : getSelectedWorldCamera(width);
     this.map.easeTo({
       center: toMapboxCoordinates(discovery.location),
       ...selectedCamera,
@@ -680,6 +756,12 @@ export class MapboxAdapter {
     this.locationMarker = null;
     this.markerRecords.forEach(({ marker }) => marker.remove());
     this.markerRecords.clear();
+    if (this.contextInteractionBound) {
+      this.map?.off("click", BEACON_HIT_LAYER_ID, this.handleContextClick);
+      this.map?.off("mouseenter", BEACON_HIT_LAYER_ID, this.handleContextEnter);
+      this.map?.off("mouseleave", BEACON_HIT_LAYER_ID, this.handleContextLeave);
+      this.contextInteractionBound = false;
+    }
     this.map?.off("load", this.handleLoad);
     this.map?.off("error", this.handleError);
     this.map?.off("movestart", this.handleMoveStart);

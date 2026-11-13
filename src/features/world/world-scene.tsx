@@ -43,6 +43,7 @@ interface WorldSceneProps {
   eventDiscoveryId?: string | null;
   journeyPathCoordinates?: readonly (readonly [number, number])[] | null;
   visitedIds?: readonly string[];
+  prominentDiscoveryIds?: readonly string[];
 }
 
 export function WorldScene({
